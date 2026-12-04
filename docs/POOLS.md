@@ -49,3 +49,14 @@ Zincir `43114`, blok **102223716**, 5 Aralık 2026 **00:14:45 Türkiye saati**. 
 | Euler Re7 USDC | `0xEAF77Df5D03306bCA4EE8b58B6821E6acA76309d` | 2.897.099,567059 USDC toplam | Euler kaydında kullanım dışı |
 
 Euler `metadata?chainId=43114` sorgusunda 73 adresli kayıttan, tam dayanak adresine göre 10 USDC eşleşmesi bulundu. 10 sözleşme `asset()` ve `totalAssets()` ile zincirden okundu. BENQI `underlying()` ve `getCash()` ile doğrulandı. Spark ve Aave V4 dayanağı `asset()` ile doğrulandı. Morpho’nun V1 ve V2 keşif uçları `43114` sorgusuna HTTP 400 verdi. Bu sorgulardan havuz adresi doğrulanmadı. [Aave V3 adres kaydı](https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3Avalanche.sol) · [Aave V4 adres kaydı](https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV4Avalanche.sol) · [BENQI](https://docs.benqi.fi/resources/contracts/core-markets) · [Spark](https://data.spark.finance/savings/spusdc) · [Euler](https://docs.euler.finance/build/data-querying/perspectives/) · [Morpho](https://docs.morpho.org/developers/earn/tutorials/get-data/)
+
+## USDT getiri demosu
+
+Avalanche C-Chain `43114`, yerel USDT `0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7`. Demo cüzdan isteği açmadan aynı blokta rate, varlık ve likidite okur. Fuji–Dispatch test USDC yürütmesi ayrı akışta gösterilir.
+
+| Havuz | Adres | Getiri ve likidite okuması |
+|---|---|---|
+| Aave V3 USDT | `0x794a61358D6845594F94dc1DB02A252b5b4814aD` | `getReserveData` arz APR’si. Varlık, aToken nakdi, sanal rezerv, durum bayrakları ve arz limiti birlikte okunur. [Aave Pool](https://aave.com/docs/aave-v3/smart-contracts/pool) |
+| BENQI qiUSDTn | `0xd8fcDa6ec4Bdc547C0827B8804e89aCd817d56EF` | `supplyRatePerTimestamp` yıllığa çevrilir. `underlying`, `getCash`, liste durumu ve yatırma duraklatması kontrol edilir. [BENQI Core Markets](https://docs.benqi.fi/resources/contracts/core-markets) |
+
+Euler’in taranan yerel USDT havuz kaydında kullanım dışı olarak işaretlenmeyen tek eşleşme teminat emanet kasasıydı. Getiri sıralamasına alınmadı. Demo, iki doğrulanmış adaptörün okumasını sıralar. Beş dakika ve daha eski bloklar, uyuşmayan tokenlar ve örnek pozisyonu karşılamayan anlık likidite sıralamadan çıkarılır. Masraflar girilmezse brüt tahmin, girilirse tahmini net kazanç gösterilir. [Euler keşif kaydı](https://docs.euler.finance/build/data-querying/perspectives/)

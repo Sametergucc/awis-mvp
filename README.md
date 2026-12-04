@@ -91,6 +91,8 @@ Faz 2 başlangıcı, altı ondalıklı yerel token ve ERC-4626 test havuzuyla ha
 
 ## Hackathon · Üç dakikalık Türkçe demo
 
+Güncel USDT havuzlarını göstermek için `npm run dev` ile açılan sitede **USDT getiri demosu** bağlantısını seçin (`?usdt`). Tutarı ve 1–365 gün arasındaki vadeyi değiştirince Aave V3 ve BENQI qiUSDTn tahmini USDT kazancına göre sıralanır. Her iki havuz da Avalanche C-Chain ana ağındaki aynı yerel USDT’yi kullanır. Brüt tahmin, gözlenen yıllık arz faizinin seçilen vadede sabit ve doğrusal kaldığı varsayımıyla hesaplanır. Tüm uygun havuzlar için USDT cinsinden masraf girilirse sıralama tahmini net kazancı kullanır. [USDT referansları](docs/POOLS.md#usdt-getiri-demosu)
+
 AWIS, hazinenin ödeme rezervini koruyarak hangi rotanın masraflardan sonra avantajlı olduğunu değerlendirir. Hazine ilk tahsisi onaylar ve operatör yetkisini havuz, toplam açık anapara ve süreyle sınırlar. Kaynak, hedef ve dönüş durumları aynı pozisyon kimliğiyle izlenir.
 
 - `npm run demo:hackathon` aynı tutar ve vadede üç yerel varsayımı gösterir. Düşük giderde `taşıma öner`, yüksek giderde `yerinde kal`, eksik gider verisinde `veri yetersiz`. Çıktıda işlem çağrısı yok.
