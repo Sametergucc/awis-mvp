@@ -81,3 +81,10 @@ Node 22.15.1, npm 10.9.2 ve Foundry 1.5.1 kullanın. npm ci ve npm test çalış
 
 ## GitHub CI erişimi
 İlk push sırasında GitHub OAuth oturumu workflow yetkisine sahip değildi. CI tanımı .github/workflows/ci.yml.disabled olarak saklanıyor. Yetki sağlanınca dosya ci.yml adına çevrilip commit/push yapılmalı. GitHub Actions henüz çalıştırılmadı.
+
+## Hackathon kapanışı · 5 Aralık 2026
+
+- `?usdt` ekranı Aave V3 ve BENQI için 1–365 gün aralığında net USDT tahminini otomatik sıralar. Güncel gas fiyatı ve Chainlink kurları altı doğrulanmış gas makbuzuyla birleştirilir. Gas veya kur eksikse elle masraf girilebilir. Bir uygun havuzda masraf eksik kalırsa brüt karşılaştırma gösterilir. [Havuz ve gas kanıtları](POOLS.md#işlem-masrafı)
+- Chrome’da 1366 ve 390 piksel genişlikte canlı verilerle 7 ve 30 gün, iki otomatik masraf, makbuz bağlantıları ve manuel masrafın sonucu değiştirmesi doğrulandı. Yerel komut satırı demosu üç kararı da üretti. [Kabul](MVP-ACCEPTANCE.md#hackathon-kapanışı--5-aralık-2026) · [Üç dakikalık akış](../README.md#hackathon--üç-dakikalık-türkçe-demo)
+- Yerel operatör provası, kaynak makbuzu kesinleşmiş ve hedef teslimat henüz beklemedeyken yeniden başlatıldı. Bir tahsis oluştu ve çekim sonunda açık anapara sıfırdı. Test ağında mevcut teknik tur ve teslimattan sonra toparlanma kanıtı gösteriliyor. Teslimat öncesi yeniden başlatmayı aynı koşullarda sınamak için ekip denetimli test relayer erişimi bekleniyor. [Test ağı makbuzları](TESTNET-RUN.md#b--sürekli-operatörün-teknik-tahsisi)
+- Fuji’de aynı ağa yapılan bağımsız Aave testi zincirde tamamlandı. Dispatch sarılı test USDC’sini kabul eden bağımsız getiri havuzu ve doğrulanabilir ekonomik girdiler açık. C-Chain ana ağındaki USDT ekranı salt okunur. Fuji–Dispatch teknik turu test USDC ile yürütülür. [Fuji Aave makbuzları](TESTNET-RUN.md#aave-v3-fuji--hazine-yatırma-ve-çekme-testi) · [Havuz adayları](POOLS.md)

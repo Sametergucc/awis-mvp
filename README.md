@@ -91,7 +91,11 @@ Faz 2 başlangıcı, altı ondalıklı yerel token ve ERC-4626 test havuzuyla ha
 
 ## Hackathon · Üç dakikalık Türkçe demo
 
-Güncel USDT havuzlarını göstermek için `npm run dev` ile açılan sitede **USDT getiri demosu** bağlantısını seçin (`?usdt`). Tutarı ve 1–365 gün arasındaki vadeyi değiştirince Aave V3 ve BENQI qiUSDTn tahmini USDT kazancına göre sıralanır. Her iki havuz da Avalanche C-Chain ana ağındaki aynı yerel USDT’yi kullanır. Brüt tahmin, gözlenen yıllık arz faizinin seçilen vadede sabit ve doğrusal kaldığı varsayımıyla hesaplanır. Tüm uygun havuzlar için USDT cinsinden masraf girilirse sıralama tahmini net kazancı kullanır. [USDT referansları](docs/POOLS.md#usdt-getiri-demosu)
+Güncel USDT havuzlarını göstermek için `npm run dev` ile açılan sitede **USDT getiri demosu** bağlantısını seçin (`?usdt`). Tutarı ve 1–365 gün arasındaki vadeyi değiştirince Aave V3 ve BENQI qiUSDTn tahmini USDT kazancına göre sıralanır. Her iki havuz da Avalanche C-Chain ana ağındaki aynı yerel USDT’yi kullanır. Brüt tahmin güncel arz APR’sini vade boyunca doğrusal uygular. Net sıralama geçmiş izin, yatırma ve çekim makbuzlarından ölçülen gas kullanımı ile güncel gas fiyatı ve Chainlink kurlarını kullanır. Otomatik masraf eksikse elle girilebilir. Bir uygun havuzun masrafı hâlâ eksikse karşılaştırma brüttür. Bu ekran salt okunur çalışır. [USDT kaynakları ve makbuzlar](docs/POOLS.md#usdt-getiri-demosu)
+
+1. İlk dakikada USDT ekranında 1.000 USDT için vadeyi 7 ve 30 gün arasında değiştirin. Her havuzun tahmini masrafını ve net kazancını gösterin. **Toplam işlem masrafı** altında kaynakları açın.
+2. İkinci dakikada üç karar örneğini komut satırından çalıştırın. Kaynak stratejide kalma koşulunu ve eksik verinin gönderimi nasıl durdurduğunu gösterin.
+3. Son dakikada Fuji–Dispatch teknik gidiş-dönüş makbuzlarını ve Fuji’deki bağımsız Aave yatırma/çekme makbuzlarını açın. [Test ağı makbuzları](docs/TESTNET-RUN.md)
 
 AWIS, hazinenin ödeme rezervini koruyarak hangi rotanın masraflardan sonra avantajlı olduğunu değerlendirir. Hazine ilk tahsisi onaylar ve operatör yetkisini havuz, toplam açık anapara ve süreyle sınırlar. Kaynak, hedef ve dönüş durumları aynı pozisyon kimliğiyle izlenir.
 

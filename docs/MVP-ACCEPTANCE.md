@@ -96,3 +96,19 @@ Blok 21'de kaynak `Outbound`, hedef `Available` (henüz teslimat yok) durumunda 
 ### Ekonomik karşılaştırma kabulü
 
 `npm test` üretim derlemesi, **11 Node ve 10 Foundry testi** ile geçti. Üç seçenekli motorun deterministik çıktısı, eksik kur, eski rezerv, masraflı Aave, Aave’yi geçemeyen ve geçen hedef ile geciken dönüş yerelde doğrulandı. `route:economics` canlı salt okunur çıktısında cüzdanın neti 0, Aave ve Dispatch netleri `null`, `calls: null`. Anvil ve gerçek Fuji’de Aave izin, yatırma ve çekim tamamlandı. Gerçek turda hazine bakiyesi 20 → 19,9 → 20 test USDC, aToken ve harcama izni sonunda 0. Ekonomik operatör tahsisi açık. [Fuji Aave makbuzları](TESTNET-RUN.md#aave-v3-fuji--hazine-yatırma-ve-çekme-testi) · [Ölçümler ve karşılaştırma](ROUTE.md#üç-seçenekli-karşılaştırma-ve-gas-kanıtı)
+
+## Hackathon kapanışı · 5 Aralık 2026
+
+| Kanıt türü | Kontrol | Sonuç |
+|---|---|---|
+| Yerel otomatik testler | `npm test` | Üretim derlemesi, 15 Node ve 10 Foundry testi geçti. Ek testler gas dönüşümünün yukarı yuvarlanmasını, süresi dolan girdilerin reddini ve brüt sıralamayı doğruladı. |
+| Salt okunur ana ağ | Chrome 1366 px ve 390 px, 1.000 USDT, 7 ve 30 gün | İki havuzda otomatik masraf ve net sıralama göründü. Her iki ekranda vade net sonucu değiştirdi. BENQI masrafı 10 USDT girilince Aave öne geçti. Altı makbuz bağlantısı listelendi. |
+| Yerel karar demoları | `npm run demo:hackathon` | Avantajlı, pahalı ve eksik veri senaryoları beklenen üç kararı üretti. Üçünde de işlem çağrısı boş. |
+| Yerel Anvil | `npm run test:route-operator`, teslimatı duraklatan fixture | Kaynak aşaması 1, hedef 0 iken yeni süreç aynı hash'i buldu. Bir tahsis. Çekim sonunda açık anapara 0. Yerel hash `0xad37fe330c25b8182df24de107a9b6ff1a52724fb21929bd12cb9ba4099e7ce0`. |
+| Geçmiş gerçek test ağı | Fuji blok 62105739 ve Dispatch blok 34977 | Sürekli operatör teknik tahsisi ve yatırımı zincirde tamamlandı. Teslimat sonrası aynı pozisyon toparlandı ve fon hazineye döndü. |
+| Açık test ağı kabulü | Teslimat öncesi operatör yeniden başlatması | Anvil'de doğrulandı. Test ağında kontrollü teslimat penceresi bekleniyor. |
+| Açık ekonomik kabul | Dispatch'te bağımsız havuz | Sarılı test USDC için piyasa getirisi ve çekilebilir likiditesi doğrulanmış havuz bekleniyor. Salt okunur C-Chain USDT karşılaştırması demoda ayrıca gösteriliyor. |
+
+[Gas kaynakları](POOLS.md#işlem-masrafı) · [Test ağı makbuzları ve bakiye mutabakatı](TESTNET-RUN.md#bc--hazine-çekimi-ve-mutabakat)
+
+Kapanış kontrolünde Fuji tahsis makbuzu RPC üzerinden tekrar okundu. Dispatch RPC, hedef yatırım makbuzunun tekrar okumasına HTTP 429 döndürdü. Demo, önceki koşumda kayda alınan hedef makbuzunu kullanır.

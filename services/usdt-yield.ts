@@ -1,5 +1,8 @@
 import { createPublicClient, erc20Abi, http, isAddressEqual, parseAbi, parseUnits } from 'viem';
 import type { Address } from 'viem';
+import { estimateUsdtGas, gasPriceFeeds, priceFeedAbi } from './usdt-gas.ts';
+import type { FeedReading, GasQuote } from './usdt-gas.ts';
+import { gasSamples } from './usdt-gas-samples.ts';
 
 export const usdt='0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7';
 const rpc='https://api.avax.network/ext/bc/C/rpc';
@@ -21,6 +24,7 @@ export interface YieldSnapshot {
   block:bigint;
   observed:bigint;
   markets:Partial<Record<PoolId, Market>>;
+  gasQuote?:GasQuote;
 }
 type Pool = typeof usdtPools[number];
 type RankedPool = Pool & {market:Market;gross:bigint;net:bigint|null;reason?:never};
@@ -82,11 +86,31 @@ export async function readUsdtYields(url=rpc):Promise<YieldSnapshot> {
     return {asset,aprRay:rate*year*10n**9n,cash,acceptsSupply:listed&&!paused,supplyRoom:null};
   }
 
-  const [aave,benqi]=await Promise.allSettled([readAave(),readBenqi()]);
+  async function readFeed(address:Address):Promise<FeedReading> {
+    const [decimals,[round,answer,,observed,answeredInRound]]=await Promise.all([
+      client.readContract({address,abi:priceFeedAbi,functionName:'decimals',blockNumber}),
+      client.readContract({address,abi:priceFeedAbi,functionName:'latestRoundData',blockNumber})
+    ]);
+    return {decimals,round,answer,observed,answeredInRound};
+  }
+
+  async function readGasQuote():Promise<GasQuote> {
+    const observed=BigInt(Math.floor(Date.now()/1000));
+    const [weiPerGas,avax,usdt]=await Promise.all([
+      client.getGasPrice(),readFeed(gasPriceFeeds.avax),readFeed(gasPriceFeeds.usdt)
+    ]);
+    return {weiPerGas,observed,avax,usdt};
+  }
+
+  const [aave,benqi,gas]=await Promise.allSettled([readAave(),readBenqi(),readGasQuote()]);
   const markets:YieldSnapshot['markets']={};
   if(aave.status==='fulfilled') markets.aave=aave.value;
   if(benqi.status==='fulfilled') markets.benqi=benqi.value;
-  return {block:blockNumber,observed:head.timestamp,markets};
+  return {block:blockNumber,observed:head.timestamp,markets,gasQuote:gas.status==='fulfilled'?gas.value:undefined};
+}
+
+export function automaticUsdtCost(snapshot:YieldSnapshot, id:PoolId, now:bigint) {
+  return estimateUsdtGas(snapshot.gasQuote,gasSamples[id],now);
 }
 
 export function parseUsdt(value:string):bigint|null {

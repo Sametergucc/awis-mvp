@@ -59,4 +59,15 @@ Avalanche C-Chain `43114`, yerel USDT `0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c
 | Aave V3 USDT | `0x794a61358D6845594F94dc1DB02A252b5b4814aD` | `getReserveData` arz APR’si. Varlık, aToken nakdi, sanal rezerv, durum bayrakları ve arz limiti birlikte okunur. [Aave Pool](https://aave.com/docs/aave-v3/smart-contracts/pool) |
 | BENQI qiUSDTn | `0xd8fcDa6ec4Bdc547C0827B8804e89aCd817d56EF` | `supplyRatePerTimestamp` yıllığa çevrilir. `underlying`, `getCash`, liste durumu ve yatırma duraklatması kontrol edilir. [BENQI Core Markets](https://docs.benqi.fi/resources/contracts/core-markets) |
 
-Euler’in taranan yerel USDT havuz kaydında kullanım dışı olarak işaretlenmeyen tek eşleşme teminat emanet kasasıydı. Getiri sıralamasına alınmadı. Demo, iki doğrulanmış adaptörün okumasını sıralar. Beş dakika ve daha eski bloklar, uyuşmayan tokenlar ve örnek pozisyonu karşılamayan anlık likidite sıralamadan çıkarılır. Masraflar girilmezse brüt tahmin, girilirse tahmini net kazanç gösterilir. [Euler keşif kaydı](https://docs.euler.finance/build/data-querying/perspectives/)
+Euler’in taranan yerel USDT havuz kaydında kullanım dışı olarak işaretlenmeyen tek eşleşme teminat emanet kasasıydı. Demo, iki doğrulanmış getiri adaptörünün okumasını sıralar. Beş dakika ve daha eski bloklar, uyuşmayan tokenlar ve örnek pozisyonu karşılamayan anlık likidite sıralamadan çıkarılır. [Euler keşif kaydı](https://docs.euler.finance/build/data-querying/perspectives/)
+
+### İşlem masrafı
+
+Üç izin, yatırım ve çekim örneğinin toplam gas kullanımı güncel C-Chain `eth_gasPrice` okumasıyla çarpılır. Sonuç Chainlink AVAX/USD ve USDT/USD fiyatlarıyla USDT’ye çevrilir ve en küçük USDT birimine yukarı yuvarlanır. Fiyatlar havuzla aynı bloktan, gas fiyatı sorgu anında okunur. Gas fiyatı 5 dakika, fiyat akışları 24 saat ve makbuz örnekleri 90 gün geçerlidir. Zaman damgası gelecekte olan, süresi dolmuş veya fiyat cevabı geçersiz olan kaynaklar otomatik masrafı durdurur. Her uygun havuzda geçerli masraf varsa net sıralama gösterilir. Masraflar zincir durumuna, cüzdan iznine ve işlemin gerçekleştiği ana göre değişebilir. [Avalanche Chainlink kayıtları](https://docs.avax.network/integrations/chainlink-data-feeds)
+
+| Havuz | İzin gas | Yatırma gas | Çekim gas | Toplam gas |
+|---|---:|---:|---:|---:|
+| Aave V3 | 53.944 | 258.091 | 206.115 | 518.150 |
+| BENQI qiUSDTn | 36.508 | 217.986 | 499.081 | 753.575 |
+
+Örnekler 4 Aralık 2026 tarihli başarılı doğrudan çağrılardır. Aave’de `approve`, `supply`, `withdraw`; BENQI’de `approve`, `mint`, `redeemUnderlying` doğrulandı. Her adımın alıcısı, işlem çağrısı, olay kaydı, blok zamanı ve `gasUsed` değeri herkese açık Avalanche C-Chain RPC üzerinden okundu. [Altı makbuzun işlem kimlikleri](../services/usdt-gas-samples.ts) · [PublicNode Avalanche RPC](https://avalanche-c-chain-rpc.publicnode.com/)
