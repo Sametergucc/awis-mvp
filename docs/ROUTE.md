@@ -1,0 +1,63 @@
+# Fuji C-Chain → Dispatch Testnet → Fuji C-Chain
+
+İnceleme tarihi 3 Aralık 2026. Tek ağ çifti üzerinde iki kullanım biçimi değerlendirildi. Protokol havuzu kullanan ekonomik rota için, ICTT ile taşınacak tokenı kabul eden ve çekilebilir likiditesi doğrulanmış bir Dispatch havuzu saptanamadı. Bu nedenle bu rota üzerinden uygulanabilir bir piyasa getirisi teklif edilemiyor. Teknik gösterim rotası aynı iki ağı kullanır ve ekibin dağıtacağı havuza dayanır.
+
+| Bileşen | Durum | Kanıt, doğrulama yöntemi ve sonuç |
+|---|---|---|
+| Kaynak ağ | doğrulandı | Resmî Fuji C-Chain uç noktasında eth_chainId = 0xa869 (43113). |
+| Hedef Avalanche L1 | doğrulandı | Resmî Dispatch testnet uç noktasında eth_chainId = 0xbe598 (779672). |
+| Kaynak varlık | doğrulandı | Circle Fuji USDC adresi `0x5425890298aed601595a70AB815c96711a31Bc65`. Avalanche rehberinde 6 ondalık basamak. |
+| Kaynak karşılaştırması | doğrulandı | Seçilen davranış USDC’yi faiz üretmeyen hazine cüzdanında tutmak. Aynı vade için brüt baz getiri %0, kalma seçeneğinde yeni işlem masrafı sıfır. Mevcut faizli pozisyon ayrı bir ürün senaryosudur. |
+| ICM kaynak adresleri | doğrulandı | Ava Labs dağıtım tablosunda Fuji TeleporterRegistry `0xF86Cb19Ad8405AEFa7d09C778215D2Cb6eBfB228` ve yayımlanan TeleporterMessenger `0x253b2784c75e510dD0fF1da844684a1aC0aa5fcf`. RPC kontrolü registry'nin seçtiği sürümü ayrıca okur. |
+| ICM hedef yapılandırması | açık bağımlılık | Dispatch registry adresi, seçilen messenger sürümünün iki ağda uyumu ve güvenilen eş sözleşmeler Faz 4 öncesinde doğrulanacak. EVM zincir kimliklerine ek olarak iki ağın Warp blockchain ID değerleri gerekiyor. |
+| Relayer | açık bağımlılık | İki yön için validator imzalarının toplanması, gas fonlaması ve teslimat, karşı zincirdeki alındı kayıtlarıyla sınanacak. Faz 4. |
+| ICTT home ve remote | açık bağımlılık | Fuji’de test USDC’ye bağlı ERC20TokenHome ve Dispatch’te ERC20TokenRemote çifti için doğrulanmış kayıt yok. Sözleşme kodu, dayanak token, remote kaydı, varsa teminat gereksinimi ve geri dönüşte serbest bırakılabilen tutar kontrol edilecek. Faz 4. |
+| Hedef token | açık bağımlılık | Remote sözleşmesinin oluşturacağı sarılı test USDC. Adres ve gerçek decimals() dağıtım sonrası okunacak. Planlanan hassasiyet 6; birim dönüşümü ve küçük tutar gidiş-dönüşü Faz 4 kabulüne dahil. |
+| Piyasa havuzu | açık bağımlılık | Hedef tokenı kabul eden dağıtım, tutara göre getiri, çıkış likiditesi ve ücretler birincil protokol kaydı ve blok okumalarıyla doğrulanmalı. Ekonomik teklif için Faz 3 veri bağımlılığı. |
+| Teknik gösterim havuzu | test fixture’ı | Ekip tarafından dağıtılması planlanan ERC-4626, henüz adresi yok. Test sponsoru kendi köprülenmiş tokenından havuza ek bakiye aktarır. Sabit pay sayısında pay başına varlık artar. Faz 2’de yerelde, Faz 4’te hedef test ağında yatırma ve çekme bakiyeleriyle ölçülür. Sponsor katkısı piyasa APR’si olarak yıllıklaştırılmaz. |
+| Gas varlıkları | doğrulandı | Fuji’de test AVAX, Dispatch’te DIS gerekir. Gönderici ve ilgili teslimatları yapan relayer kendi zincirinde yerel gas öder. USDC bakiyesi bu gereksinimi karşılamaz. |
+| Gas, ücret ve süre bütçesi | açık bağımlılık | Faz 3 için gidiş, hedefte giriş/çıkış, dönüş, relayer ücreti ve kasadan çekim ayrı ölçülür. İşlem başına gas ve birim fiyat blokta kaydedilir. Test varlıklarının piyasa fiyatı varsayılmaz. Karşılaştırılabilir maliyet veya zaman tahmini yoksa karar veri yetersizdir. Fonlama ve gerçek süre Faz 4’te iki yönlü ölçülür. |
+
+## Kanıt ve tekrar kontrol
+
+3 Aralık 2026 tarihli salt okunur denetimin blok kayıtları:
+
+| Ağ | Blok ve hash | Gözlem |
+|---|---|---|
+| Fuji | 62039356 · `0x8b48e602b15890b6c467d8f881293677e50c20c8252f094f6d191037522dcc01` | USDC kodu mevcut, decimals() = 6. Registry ve messenger kodu mevcut. Registry’nin getLatestTeleporter() sonucu tablodaki messenger adresiyle eşleşti. |
+| Dispatch | 34953 · `0xeff47c8aafe9a8d5fe4d7459979a9ea370f98d8d17bf6bcf5ae03a2eeba0a6de` | Aynı messenger adresinde kod mevcut. Registry seçimi, relayer erişimi ve ICTT transferi ayrıca doğrulanmalı. |
+
+`npm run route:check` iki test ağında blok numarası/hash, ağ kimliği ve yayımlanan messenger adresinde kod varlığını okur. Fuji’de USDC decimals(), bytecode ve registry'nin getLatestTeleporter() sonucunu da kontrol eder. İşlem imzalamaz. Kod varlığı tek başına remote kaydı veya iki yönlü teslimat kanıtı sağlamaz.
+
+Faz 4’te zincir adı ve adresin yanına dağıtım işlemi, blok hash’i, sözleşme sürümü ve karşı zincir kaydı eklenir. En küçük kullanılabilir tutarla gidiş-dönüşte alınan paylar, hedefte kalan bakiye ve kaynak cüzdanına dönen tutar mutabık olunca teknik rota kabul edilir.
+
+## Birincil kaynaklar
+
+- Ağ uçları ve Dispatch’in kullanım amacı. [Avalanche ağ yapılandırması](https://build.avax.network/academy/blockchain/solidity-foundry/03-smart-contracts/03-foundry-quickstart)
+- İhraççıdaki testnet adresi ve token hassasiyeti. [Circle adres listesi](https://developers.circle.com/stablecoins/usdc-contract-addresses) · [Avalanche Fuji USDC rehberi](https://build.avax.network/academy/avalanche-l1/native-token-bridge/01-erc20-to-native/04-deploy-erc20-token-home)
+- Registry ve messenger adresleri ve sürüm uyumu. [Ava Labs dağıtım tablosu](https://github.com/ava-labs/icm-contracts/blob/main/contracts/teleporter/README.md)
+- İki yönlü relayer ve ERC-20 home/remote kaydı. [Avalanche ICM altyapısı](https://build.avax.network/academy/avalanche-l1/interchain-messaging/04-icm-setup/01-overview) · [ICTT örneği](https://build.avax.network/docs/tooling/interchain-kit/token-transfer)
+- Hedef ağın gas tokenı. [Avalanche Dispatch fonlama adımı](https://docs.avax.network/academy/avalanche-l1/erc20-bridge/04-tokens-on-multiple-chains/02-deploy-token-remote)
+
+## Faz 7 · 4 Aralık 2026 tarihli yeniden doğrulama
+
+Bu bölüm önceki incelemelerde açık bırakılan registry, Warp, token çifti ve tarihsel teslimat kayıtlarını günceller. Kontroller herkese açık RPC üzerinde blok, olay, bytecode ve view çağrılarıyla yapıldı.
+
+| Ağ | UTC örnekleme | Son iki yükseklik | Blokların UTC zamanı | Son hash |
+|---|---|---|---|---|
+| Fuji · EVM 43113 | 10:41:55 ve 10:42:16 | 62079945 → 62079962 | 10:41:53 → 10:42:13 | `0x6653d8ecb6177978a035d0603165a942c85992052b10e9480ccaeee580c69070` |
+| Dispatch · EVM 779672 | 10:41:55 ve 10:42:20 | 34956 → 34956 | her ikisi 07:14:19 | `0x38de48068f48a39a43bca861584dc2807833fd3f133fc61a5db0f640fb20cd8a` |
+
+Dispatch önceki 34953 kaydından üç blok ilerledi. Son blok ilk örnekte yaklaşık 3 saat 28 dakika yaşındaydı. Kısa gözlem aralığında yeni blok görülmedi. Bu bulgu düşük aktiviteyle uyumludur; yazma işlemlerinin bugün zamanında kabul edileceğini kanıtlamaz.
+
+**Warp ve ICM — doğrulandı.** Warp precompile getBlockchainID() Fuji'de `0x7fc93d85c6d62c5b2ac0b519c87010ea5294012d1e407030d6acd0021cac10d5`, Dispatch'te `0x9f3be606497285d0ffbb5ac9ba24aa60346a9b1812479ed66cb329f394a4b1c7` döndürdü. Fuji registry üst tablodaki adrestir. Ava Labs SDK Dispatch contracts.teleporterRegistry alanı `0x083e276d96ce818f2225d901b44e358dcfc5d606` gösteriyor. İkisinde de latestVersion() = 1 ve getLatestTeleporter() = `0x253b2784c75e510dD0fF1da844684a1aC0aa5fcf`. Messenger runtime Keccak özeti iki ağda aynı: `0x06d9cee6b0c6a62fea8e5c54e0ceb754a763147be31dcb336187ab473398d6d1`. Registry sürüm numarası bir paket semver değeri değildir. [Ava Labs SDK](https://github.com/ava-labs/avalanche-sdk-typescript) · [Registry ve sürüm modeli](https://github.com/ava-labs/icm-contracts/blob/main/contracts/teleporter/registry/README.md)
+
+**ICTT — mevcut aday zincirde eşleştirildi.** Dispatch blok 0–34956 arasında ERC-20 mint olayları tarandı. 132 yayıcı içinde USDC isimli adayların home adresi ayrıca sorgulandı. Dispatch `0xaf1bdce8b343dc0a34dd78919a78cccd0e4a7e99` için decimals() = 6, eski ABI'deki tokenHomeBlockchainID() = Fuji Warp ID ve tokenHomeAddress() = `0xfb1EaDC07C1c32DB63615D59a22aA59935F39c08`. Bu Fuji home'un tokenAddress() çağrısı Circle Fuji USDC adresini verdi. Remote isCollateralized() = true, tokenMultiplier() = 1. Home'un transferredBalances(Dispatch Warp ID, remote) kaydı **29,319996 USDC**, home'un toplam USDC bakiyesi **35,419996**, remote totalSupply **29,279996**. Farklı zincirlerden alınan bu anlık değerler bir gidiş-dönüş mutabakatı değildir. İki runtime içinde projenin sendAndCall seçicisi bulundu. Yeni getRemoteTokenTransferrerSettings çağrısı bu eski home üzerinde geri döndü. Canlı kullanımdan önce eski sürümün tam callback/gas/fallback davranışı sınanmalı. İlk tercih mevcut çifti kullanmak; uyumsuzluk çıkarsa yeni ERC20TokenHome/Remote dağıtıp kaydetmek. [Circle token listesi](https://developers.circle.com/stablecoins/usdc-contract-addresses) · [ICTT protokolü](https://github.com/ava-labs/avalanche-interchain-token-transfer)
+
+**Relayer — tarihsel olarak iki yön doğrulandı.** Dispatch messenger olaylarında Fuji Warp ID ile eşleşen mesajlar bulundu. Fuji → Dispatch için mesaj `0x316059fe2eca818bc7b51ae13d65b4020e51581f91e1c740ed27a2d2dd905cc2` Dispatch messageReceived() = true; Dispatch işlemi `0x2b34a18ce36d51c0c68d7b467d134ad22804d481a2ba8a8c1e37cbf6a063024e`. Ters yönde mesaj `0x457c94430668fe20c14605b310c052a1e5603b74379aed2c34eab5fbab794f65` Fuji messageReceived() = true; Dispatch gönderim işlemi `0xde90e9591e2885d4ea9ec6f2efb2d04852523406368407ceb99d0656f51e96ba`. Bunlar genel ICM mesajlarıdır. Proje callback başarısı, bu token çiftiyle test transferi ve ücretsiz relayer'ın güncel hizmet durumu ayrıca doğrulanmalı.
+
+**Havuz — açık bağımlılık.** Aynı Dispatch blok aralığında standart ERC-4626 Deposit(address,address,uint256,uint256) olayı için sıfır yayıcı bulundu. Henüz kullanılmamış bir havuz bu taramada görünmeyebilir. Doğrulanabilir havuz adresi bulunmadığından asset(), pay ondalığı, previewDeposit/maxDeposit ve previewRedeem/maxRedeem kabulü açık. Teknik rota için yereldeki test tokenını yeniden üretmek yerine mevcut remote tokenı dayanak alan tek ERC-4626 test havuzu ve iki ağda AsyncRoute uçları dağıtılmalı. Peer adresleri, alıcı fallback ve bağlı messenger/transferrer sabitlenmeli. Sponsor gerçekten köprülediği test USDC'yi havuza eklediğinde pay başına varlık artar. Bu katkı ayrı kaydedilir; piyasa getirisi varsayılmaz.
+
+**Fonlama ve mentor desteği.** Kaynak hazineye Circle Faucet üzerinden Avalanche Fuji test USDC, Fuji dağıtım ve hazine imzalarına test AVAX, Dispatch dağıtım ve çıkış imzalarına DIS gerekir. Kendi relayer'ımız kullanılacaksa Dispatch'e teslim eden hesabın DIS, Fuji'ye teslim eden hesabın test AVAX bakiyesi gerekir. Miktarlar dağıtım simülasyonu ve gas tahmininden sonra belirlenir. Mentor desteğinde öncelik Dispatch'in aktif RPC/validator durumu, bu messenger için çift yönlü relayer ve DIS faucet erişimidir. [Circle Faucet](https://faucet.circle.com/) · [Avalanche Console](https://build.avax.network/console) · [Dispatch DIS edinme adımı](https://docs.avax.network/academy/avalanche-l1/erc20-bridge/04-tokens-on-multiple-chains/02-deploy-token-remote)
+
+**Karar — şu bağımlılık bekleniyor:** Dispatch üzerinde güncel teslimat yapabilecek relayer ve gas erişimi, fonlanmış test hazine/dağıtım hesabı, hedef fixture havuzu ve iki uygulama ucu. Faz 8 dağıtım hazırlığı mevcut ICTT çiftiyle başlayabilir. Uçtan uca ödeme süresi ve geri çekim kanıtı açık kalır.

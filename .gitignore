@@ -1,0 +1,12 @@
+node_modules/
+.phase8/
+apps/web/public/panel-local.json
+dist/
+.env
+.env.*
+!.env.example
+contracts/out/
+contracts/cache/
+apps/web/public/phase6-local.json
+apps/web/public/operator-status.json
+.phase10-fixture.json

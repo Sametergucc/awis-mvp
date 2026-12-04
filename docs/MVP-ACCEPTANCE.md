@@ -1,0 +1,38 @@
+# MVP kabulü · 3 Aralık 2026
+
+## Yerel sonuç
+
+Anvil 31337 üzerinde iki mantıksal ağ, altı ondalıklı Dollar fixture, ERC-4626 havuzu ve iki bağımsız teslimat kuyruğu türü kullanıldı. Üretim derlemesi, 5 Node testi ve 10 Foundry testi geçti. Bunlara ek olarak operator tick fonksiyonunu ve gerçek yerel işlemleri kullanan A/B/C kabul koşumu çalıştırıldı.
+
+| Senaryo | Gözlenen sonuç | Yerel işlem kanıtı |
+|---|---|---|
+| A · Manuel | 100 TEST yatırıldı, geri çağrıldı ve 1.000 TEST başlangıç cüzdan bakiyesi yeniden görüldü | Gönderim `0xfc33089549915eecdd60c7d1fdf37a9e3088cadac2d1e0ecca5439c58bc04317`, havuz `0x5300bb6ee56800137523ccbb1a7944d5ac5886aa8e69266213eccd8c56e8db62`, dönüş `0xa280e29af13416b2fbd282bf7fc528ca372948ea753aad595ab69849678f543f`, çekim `0x286d39770ab28c2c39bdf4f84a81a8509c49e0b1097c5b25e1ed5228de392fc3` |
+| B · Operatör | Manuel yatırım teyidi sonrası sürüm 1 açıldı. 150 TEST limit içinde 100 TEST havuza yatırıldı. Edge panelinde politika 1 ve beklenen net 0,617519 TEST görüldü | Politika `0x405e36a7977f6edb343299f85d684c6d2e3214e0a8734ab9d93de7578472f7b2`, gönderim `0x94295f1b2f6eba38fd1b0c6667513140bec6e183bc4ad56850490073bbf4d163`, havuz `0xc4a8ccdb2d745684efc7cee383fd1f476d4808f588c9b029e41a5b50ac226ffc` |
+| C · Engelleme | B öncesinde her bacakta 10 TEST maliyet ve ayrı denemede 600 saniyelik eski veri gönderimi engelledi. B sonrasında ikinci 100 TEST kalan 50 TEST limiti aştı. Automated olay sayısı bir kaldı. | Aynı ilkeden yeni transfer çıkmadı. İptal `0x916827c23a551c3782ff1b178f09ec7a131dec4eb7b1cd3d2a9c06c7385bfe74` |
+
+## Politika ve güven
+
+Politika kaynak kasasına aittir. Kaynak ağ işlem zinciriyle, hedef ağ sabit otherChain ile, token sabit config.token ile bağlıdır. Bir kez bağlanan uzak kasa yalnızca kendi sabit havuzuna yatırım yapar. İlk başarılı havuz yatırımını kimliği doğrulanan ICM onayı bildirir; confirmedPool bu havuzu kaydeder. Hazine her politika değişikliğini imzalar. Operatör kendi limitini artıramaz, alıcı seçemez veya withdraw çağıramaz.
+
+Limit muhasebesi anaparadır. Manuel ve otomatik tahsisler gönderim işleminde eklenir. Kazanç veya zarar açık anaparayı değiştirmez. Kaynakta doğrulanmış teslimat orijinal anaparayı bir defa düşürür. İptal yeni otomatik gönderimleri durdurur; yoldaki pozisyonlar olay geçmişinde kalır ve önceden gönderilmiş komutlar tamamlanabilir. Manuel kullanım devam eder.
+
+Sözleşme sürümü, operatörü, limiti, kalan rezervi, yetkinin ve teklifin vadesini, teklifin tekrarını ve bildirilen net tutarın eşiği geçmesini kontrol eder. Bildirilen gözlemin en çok 300 saniyelik olması aranır. Gerçek piyasa oranı, veri zamanının doğruluğu ve ücret tahmini operatör/veri kaynağına bağlıdır. Yerel operatör kararı Faz 3 motorundan alır, olayları yeniden okuyarak önceki gönderim ve hedefteki yatırımı bulur. Fixture sürüm başına tek bir 30 günlük fırsat sunar. Uzun geçmişlerde olayları blok aralıklarında indeksleme ve gerçek veri sağlayıcısı pilot için açık işlerdir.
+
+## Avalanche test ağı
+
+Faz 4 salt okunur kontrolünde Fuji 62039568 ve Dispatch 34953 bloklarında messenger kodu görüldü. Faz 6 işlemleri yalnızca Anvil üzerindedir. Doğrulanmış ICTT çifti, fonlanan relayer ve iki ağdaki dağıtımlar üzerinden gidiş-dönüş işlem kanıtı hâlâ bekleniyor. Yerel MVP kabul edildi; Fuji–Dispatch ürün kabulü açık. Ayrıntılar PHASE4.md içindedir.
+
+## Faz 10 · Demo öncesi son kontrol (4 Aralık 2026)
+
+Son koşum için npm test sonucu 5 Node + 10 Foundry testi ve başarılı üretim derlemesidir. Yerel testler ayrı bir Anvil örneğinde yürütüldü. Aşağıdaki hash'ler yalnızca bu yerel koşumun makbuzlarıdır.
+
+| Senaryo | Kabul kanıtı |
+|---|---|
+| A · Yerel manuel | 100 TEST hazine imzasıyla gönderildi, havuza yatırıldı ve 100 TEST geri çekildi. Son cüzdan 1000 TEST. Gönderim `0xfc33089549915eecdd60c7d1fdf37a9e3088cadac2d1e0ecca5439c58bc04317`; çekim `0x286d39770ab28c2c39bdf4f84a81a8509c49e0b1097c5b25e1ed5228de392fc3`. |
+| B · Yerel otomasyon fixture | Manuel alındıdan sonra sürüm 1 ve 150 TEST limit. Otomatik 100 TEST gönderimi `0x15dc935624d80ef641cf17100294c16dc10dfeae2e44c40244df247d7ca7a826`; havuz `0x47eb23e194d95d03419a62d27c1f10074baa5be666875dee125909b021e74f3c`. Automated olayı hem pozisyonu hem sürümü taşıyor. Yerel panelin sürüm gösterimi Faz 6 kabulünde Edge ile doğrulandı. |
+| C · Yerel engelleme | 600 saniyelik eski veri ve bacak başına 10 TEST maliyetle gönderim sayısı sıfır. Başarılı B sonrasında kalan 50 TEST ikinci 100 TEST kararını engelledi. Servisin döndürdüğü neden yerel panelde operatör durum alanından okunur. |
+| Yeniden başlatma ve iptal | Kaynakta durum Outbound iken ilk operatör süreci sonlandı. Yeni Node süreci aynı id ve sürüm 1'i olaylardan buldu, hedef yatırımı tamamladı. İptal sonrası yeniden başlatılan süreç kapalı durumunu bildirdi. Sonda tam olarak bir Automated olayı, sıfır açık anapara ve cüzdanda 1000 TEST. İptal `0xa41d68df52c82808ab0d9f1d412ee09b93d5f48284f9fbf7b2ac90c1b23e35e1`; hazine çekimi `0xa044f29407de9b956026c5daf8d2de29cec4610f0c25a5ee71ebaa7805587dee`. |
+
+**Gerçek test ağı.** Fuji 62085320 ve Dispatch 34960 bloklarında operatör kontrolü yapıldı. Fuji peer doğru, Dispatch peer sıfır. Kaynak nonce, politika sürümü ve açık anapara sıfır. Edge gerçek RPC ile “Politika sürümü 0 · açık anapara 0 test USDC” gösterdi. Havuz ve iki uygulama ucu artık dağıtılmıştır. [İki ağdaki makbuzlar](TESTNET-RUN.md) · [Panel doğrulaması](PHASE9.md)
+
+**Açık kabul.** Test ağında A için karşı eşleme ve cüzdana geri dönüş eksik. B için ayrıca ilk gerçek yatırım teyidi, operatör yetkisi, doğrulanmış ekonomik veri ve gerçek yürütme kanıtı gerekir. Test ağı operatör komutu mevcut haliyle salt okunur; piyasa verisi veya canlı operatör imzalayıcısı bağlanmamıştır. Dolayısıyla test ağında C için gözlenen durum sıfır politika ve eksik veridir. Eski veri, pahalı rota, limit ve iptal senaryolarının işlemli kanıtları yereldir.

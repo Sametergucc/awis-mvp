@@ -1,0 +1,33 @@
+{
+  "name": "awis-mvp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@10.9.2",
+  "engines": {
+    "node": "22.15.1"
+  },
+  "scripts": {
+    "phase8": "node services/testnet-run.mjs",
+    "build": "tsc --noEmit && vite build apps/web",
+    "dev": "vite apps/web",
+    "test": "npm run build && node --experimental-strip-types --test services/startup.test.mjs services/decision.test.mjs && forge test --root contracts",
+    "route:check": "node --env-file-if-exists=.env services/check-route.mjs",
+    "panel:local": "forge build --root contracts && node services/panel-local.mjs",
+    "operator": "node --experimental-strip-types services/operator.mjs",
+    "test:automation": "node --experimental-strip-types services/automation.acceptance.mjs"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "5.4.0",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "viem": "2.38.5"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.10",
+    "@types/react-dom": "19.1.7",
+    "playwright-core": "1.55.1",
+    "typescript": "5.9.3",
+    "vite": "6.4.1"
+  }
+}
