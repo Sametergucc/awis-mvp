@@ -331,21 +331,27 @@ Expected result:
 - **17 / 17 Node unit & build tests** pass, including the USDT comparison, the read-only Dispatch endpoint, and the route report when one RPC is unavailable.
 - **10 / 10 Foundry tests** pass (`Treasury.t.sol` + `AsyncRoute.t.sol`)
 
-### 2. Run the Web Application (Landing + Testnet Cockpit + Local Sandbox)
+### 2. Run the Web Application (or Visit Live Vercel Deployment)
 ```sh
 npm run dev
 ```
-Open in your browser:
-- `http://localhost:5173/` — **Landing Page** (Alpine Parallax Hero, 3D Architecture, Live `decide.ts` Simulator, 6-Stage Rail, Verified Contracts, WebGL2 Mosaic, Optical Blinds CTA)
-- `http://localhost:5173/?testnet` — **Live Avalanche Fuji ↔ Dispatch Testnet Cockpit**
-- `http://localhost:5173/?app` — **Local Anvil 31337 Sandbox Cockpit**
-- `http://localhost:5173/?usdt` — **Read-only USDT yield comparison on Avalanche C-Chain**
+Live deployment (**[awis-mvp.vercel.app](https://awis-mvp.vercel.app/)**) or local dev (`http://localhost:5173`):
+- `/` — **Landing Page** (`awis` Alpine Parallax Hero, 3D Architecture, Live `decide.ts` Simulator, 6-Stage Rail, Verified Contracts, Proof Gallery, Optical Blinds CTA)
+- `/?usdt` — **Live Avalanche C-Chain Mainnet (`43114`) USDT Yield Terminal** (Aave V3 vs. BENQI + Chainlink gas net ranking)
+- `/?testnet` — **Live Avalanche Fuji ↔ Dispatch Testnet Treasury Terminal**
+- `/?app` — **Local Anvil 31337 Sandbox & Automation Terminal**
 
-### Vercel
+### Vercel & Read-Only Dispatch Proxy
 
-Use the repository root as the Vercel project root. The checked-in configuration installs the lockfile, runs the production build, and serves `apps/web/dist`. Vercel manages the Node.js 22 patch version. Local development and GitHub CI use the patch pinned in `.nvmrc`. The hosted app includes the landing page, the Fuji–Dispatch testnet cockpit at `/?testnet`, and the read-only USDT comparison at `/?usdt`. The Anvil sandbox at `/?app` uses a local fixture and is run from the development machine.
+Use the repository root as the Vercel project root (`vercel.json`). The checked-in configuration installs the lockfile, runs `npm run build`, and serves `apps/web/dist` alongside the hardened read-only serverless proxy [`api/dispatch-rpc.ts`](api/dispatch-rpc.ts). Vercel manages the Node.js 22 patch version, while local development and GitHub Actions CI use `.nvmrc`.
 
-### 3. Run the Full Local End-to-End Automation Demo (3 Terminals)
+### 3. Single-Command Hackathon Decision Demo
+```sh
+npm run demo:hackathon
+```
+Runs three deterministic local scenarios at the same amount and horizon (`taşıma öner` under low fees, `yerinde kal` under high fees, and `veri yetersiz` on missing cost feeds) with zero execution calls emitted.
+
+### 4. Run the Full Local End-to-End Automation Demo (3 Terminals)
 ```sh
 # Terminal 1 — Launches Anvil 31337 + deploys Token, ERC-4626 Pool, Home/Remote Vaults & Relayer
 npm run panel:local
