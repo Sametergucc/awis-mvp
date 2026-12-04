@@ -1,8 +1,6 @@
 # AWIS MVP
 
-Faz 13 durumu. Manuel 0,1 test USDC turu Fuji ve Dispatch makbuzlarıyla doğrulandı. Sürekli operatörle tek tahsis, teslimat öncesi yeniden başlatma ve iptal sonrası çekim Anvil üzerinde geçti. Sürekli operatörün test ağı koşumu ve ekonomik otomasyon açık. [Kabul ve kanıtlar](docs/MVP-ACCEPTANCE.md#faz-13--kabul-durumu-4-aralık-2026)
-
-Son test ağı ön kontrolünde ayrı operatör imzalayıcısı yerelde doğrulandı. Operatörün test gas fonlaması, Dispatch blok ilerlemesi ve yeni Fuji hazine yetkisi bekleniyor. [Güncel ön kontrol](docs/TESTNET-RUN.md#sürekli-operatör--ikinci-test-ağı-ön-kontrolü)
+Faz 13 durumu. Manuel tur ve şifreli operatörle teknik tur Fuji–Dispatch test ağında tamamlandı. Teknik turda 0,1 test USDC bir kez tahsis edildi, Dispatch'te bir kez yatırıldı ve politika iptalinden sonra Fuji'deki hazineye döndü. Açık anapara sıfır. Teslimat öncesi yeniden başlatma Anvil'de doğrulandı. Test ağında yeni süreç pozisyonu teslimat sonrasında okudu. Ekonomik otomasyon için piyasa girdileri bekleniyor. [Kabul ve kanıtlar](docs/MVP-ACCEPTANCE.md#sürekli-operatörün-test-ağı-koşumu-sonrası-kabul)
 
 ## Faz 12 · Sürekli test ağı operatörü
 
@@ -110,10 +108,10 @@ Test ayrı şifreli fixture imzalayıcısı ile çalışır. Kaynak tahsisi zinc
 
 | Süre | Anlatım ve ekrandaki kanıt |
 |---|---|
-| 0:00–0:30 | “Hazine 19,9 test USDC ödeme rezervi ayırdı. Kaynakta boşta kalmanın baz getirisi sıfır.” Salt okunur operatör çıktısında rezervi ve `veri yetersiz` kararını göster. |
+| 0:00–0:30 | “Hazine politika sürümü 2'de 19,9 test USDC ödeme rezervi ayırdı. Kaynakta boşta kalmanın baz getirisi sıfır.” Politika kaydını ve `veri yetersiz` kararını göster. |
 | 0:30–1:15 | “A senaryosunda 0,1 test USDC, Fuji'den Dispatch havuzuna gitti ve Fuji'deki hazine cüzdanına döndü.” TESTNET-RUN içindeki iki zincirdeki makbuzları, 20 → 19,9 → 20 bakiye mutabakatını ve ayrı gas giderlerini göster. |
-| 1:15–2:05 | “Yerel B senaryosunda şifreli operatör bir işlem imzaladı. Fon yoldayken yeni süreç aynı pozisyonu buldu ve hedefte tek yatırım gerçekleşti.” Kabul çıktısında `restart`, `allocation` ve `investment` alanlarını göster. |
-| 2:05–2:40 | “Yerel C senaryosunda eski veri, yüksek ücret, limit aşımı ve iptal yeni transferi engelledi. Hazine mevcut pozisyonunu geri çekti.” Kabul tablosunda nonce ve makbuzları göster. |
-| 2:40–3:00 | “Manuel test ağı turu tamamlandı. Yeni operatör hazır. Test ağında gas, Dispatch blok ilerlemesi ve yeni hazine yetkisi bekliyoruz.” Ön kontrolü göster. Ekonomik karar ekranında `veri yetersiz` sonucunu ve eksik piyasa girdilerini göster. |
+| 1:15–2:05 | “B senaryosunda şifreli operatör Fuji'de tek tahsis yaptı. Yeni süreç aynı pozisyonu buldu ve Dispatch'te tek yatırım imzaladı.” Kaynak ve hedef makbuzlarını, teslimat öncesi yeniden başlatma için ayrı yerel kanıtı göster. |
+| 2:05–2:40 | “C senaryosunda eski veri, yüksek masraf ve limit ayrı kontrollerde reddedildi. Hazine politikayı açık pozisyon varken iptal etti ve fondan çıkabildi.” İptal, çıkış ve 0,1 test USDC çekim makbuzlarını göster. |
+| 2:40–3:00 | “Teknik turda hazine bakiyesi tekrar 20 test USDC ve açık anapara sıfır. Ekonomik teklif için doğrulanmış getiri, maliyet kuru ve teslim tahmini bekliyoruz.” Bakiye kaydını ve `veri yetersiz` kararını göster. |
 
 [Güncel MVP kabulü ve kanıtlar](docs/MVP-ACCEPTANCE.md)

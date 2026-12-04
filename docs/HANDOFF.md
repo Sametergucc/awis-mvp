@@ -1,10 +1,10 @@
 # Nerede kaldık ve sıradaki adım
 
-Son durum 4 Aralık 2026. Yerel MVP çalışıyor. **Fuji–Dispatch manuel gidiş-dönüşü tamamlandı.** 0,1 test USDC havuza yatırıldı ve tamamı Fuji'deki hazine cüzdanına döndü. [Test ağı makbuzları](TESTNET-RUN.md)
+Son durum 4 Aralık 2026. **Fuji–Dispatch manuel ve sürekli operatörlü teknik turlar tamamlandı.** Her turda 0,1 test USDC havuzdan Fuji'deki hazine cüzdanına döndü. Sürekli operatör turu ardından hazine bakiyesi 20 test USDC, açık anapara sıfır ve politika sürümü 3 iptal edilmiş durumda. [Test ağı makbuzları](TESTNET-RUN.md)
 
 ## Sıradaki adım
 
-**Teknik operatör gidiş-dönüşü tamamlandı.** Politika sürümü 1 altında Account 2 MetaMask ile 0,1 test USDC tahsis etti. Hazine havuza yatırdı ve fonu geri çekti. Hazine bakiyesi 20 test USDC ve açık anapara sıfır. Politikanın bitişi 4 Aralık 2026 saat 18:05:28 Türkiye saati. [Kabul ve makbuzlar](MVP-ACCEPTANCE.md)
+Ekonomik rota için uyumlu bir Dispatch havuzunun çekilebilir likiditesi ve getiri kaynağı doğrulanmalı. Geçerli maliyet kurları ve teslim tahmini de gerek. Test ağında kaynak tahsisi ile hedef teslimatı arasında yeni sürecin pozisyonu okuması ayrıca açık. Bu turun yeniden başlatma kanıtı aynı pozisyonun teslimat sonrasında bulunmasını kapsıyor. [Kabul ve makbuzlar](MVP-ACCEPTANCE.md)
 
 ## Dağıtılmış sözleşmeler
 
@@ -49,19 +49,18 @@ Yerel kabulde Fuji ve Dispatch rolleri aynı Anvil üzerinde simüle edildi. Ayr
 
 Manuel A senaryosunun mevcut Fuji ve Dispatch makbuzları aynı pozisyon üzerinden yeniden doğrulandı. Tarihsel Fuji bakiyesi 20 → 19,9 → 20 test USDC. Faz 12 operatörünün yerel B kabulünde hem kaynak makbuzu öncesi hem kaynak makbuzu çıktıktan sonra hedef teslimatı bekletilerek aynı tahsis takip edildi. Hedefte tek yatırım, iptal sonrası hazine çekimi ve 0 açık anapara doğrulandı. C için eski veri, ücret, limit ve iptal testleri operatör nonce'u ile `Automated` sayısını değiştirmedi. `npm test` üretim derlemesi, 8 Node ve 10 Foundry testiyle geçti. [Kabul ve yerel makbuzlar](MVP-ACCEPTANCE.md#faz-13--kabul-durumu-4-aralık-2026)
 
-Test ağı ön kontrolünde Fuji `62104754`, Dispatch `34973` okundu. Fuji `eth_call` mevcut sürüm için `stale`, farklı sürüm için `policy` döndürdü. B/C'nin sürekli operatörle test ağı kabulü açık. Önceki Account 2 turu, cüzdan imzalı teknik deneme kaydı olarak duruyor. [A makbuzları ve salt okunur kontroller](TESTNET-RUN.md#faz-13--makbuzların-yeniden-doğrulanması)
+Sürekli operatör `0xf397da69778A49319DE0FC07993f958fC0f26142`, sürüm 2 ile Fuji blok 62105739'da tahsis yaptı ve Dispatch blok 34977'de aynı pozisyonu havuza yatırdı. Yeni süreç aynı teklif, tahsis ve pozisyonu buldu. Hazine Fuji blok 62106067'de politikayı iptal etti. Yeni tahsis kontrolleri reddedildi, pozisyon izlenebildi ve hazine Fuji blok 62106207'de 0,1 test USDC çekti. Eski Account 2 makbuzları ayrı tarihsel cüzdan imzalı teknik denemeye aittir. [B/C canlı makbuzları ve ücretler](TESTNET-RUN.md#bc--hazine-çekimi-ve-mutabakat)
 
 ### Test ağında açık bağımlılıklar
 
-1. Ayrı yerel test imzalayıcısı hazır, açık adresi `0xf397da69778A49319DE0FC07993f958fC0f26142`. İlk gereken işlem Dispatch Testnet'te bu adrese 0,01 DIS gönderip makbuz ve yeni blok görmek. Ardından aynı adresi Fuji'de test AVAX ile fonlayın. Son RPC okumalarında Dispatch aynı blokta kaldı. [Fonlama ve blok kanıtı](TESTNET-RUN.md#sürekli-operatör--ikinci-test-ağı-ön-kontrolü)
-2. Fonlama ve Dispatch blok ilerlemesi doğrulanınca `node --experimental-strip-types services/testnet-operator.ts --review --operator=<açık-adres>` ile yeni istekleri oluşturun. Hazine sınırlı politikayı ve 0,1 test USDC iznini imzalar. Yeni sürümle önce `--inspect-fixture` altında normal, eski ve pahalı veriyi kontrol edin. Ardından `--once --execute` ile ilk tahsisi bir kez yayınlayın ve aynı journal ile sürekli modu başlatın. Kaynak makbuzu ve hedef teslimatı arasında yeniden başlatma görülemiyorsa zamanlama kabulü açık kalır. İptali açık pozisyonla ve hazine çekimiyle kaydedin.
-3. Ekonomik yürütme için bağımsız havuz getirisi ve çekilebilir likidite, doğrulanmış gas tahminleri, relayer ücret beyanı, uygun kur ve güncel teslim tahmini bekleniyor.
+1. Ekonomik yürütme için bağımsız havuz getirisi ve çekilebilir likidite, doğrulanmış gas tahminleri, relayer ücret beyanı, uygun kur ve güncel teslim tahmini bekleniyor. Son kontrol `veri yetersiz`, `calls: null` döndürdü.
+2. Teslimat öncesi yeniden başlatmanın test ağı kabulü açık. İlk teknik turda relayer tokenı iki saniyede teslim etti. İlave bir teknik tur planlanırsa önce sonuca ulaşmış bu pozisyonu kapalı tutun ve yeni turun politika, izin ve teklif kimliğini ayrı kaydedin.
 
 ## Kanıtın kapsamı
 
 Yerelde manuel ve otomatik tahsis, iptal, eski veri, masraf, limit, süreç yeniden başlatma ve çift tahsisin engellenmesi çalıştı. A/B/C yerel Anvil üzerinde ayrıca çalıştırıldı. Yerel makbuzlar MVP-ACCEPTANCE.md içinde açıkça etiketlidir.
 
-Test ağında manuel ve cüzdanla imzalanan teknik operatör gidiş-dönüşleri doğrulandı. Fuji blok 62090153'te politika sürümü 1 oluşturuldu. Kullanılmış teklif, limit aşımı ve eski veri Fuji üzerinde imzasız çağrıda reddedildi.
+Test ağında manuel tur ile cüzdan imzalı ve şifreli operatörlü iki ayrı teknik tur doğrulandı. C için eski veri ve yüksek masraf salt okunur servis çıktıları, limit aşımı ve iptal sözleşme simülasyonları, hazine çekimi zincir makbuzuyla kanıtlandı.
 
 ## Başka bilgisayarda devam
 

@@ -98,3 +98,67 @@ Hazine 20 test USDC tutuyor. Anapara ve kasa izni 0. Kaynak kasa nonce'u ile bul
 Yeni imzalayıcının açık adresi repo dışındaki şifreli keystore'dan doğrulandı. `--review` Fuji hazinesi için 0,1 test USDC limitli, 0,01 test USDC asgari avantajlı, 19,9 test USDC rezervli bir saatlik politika ve ayrı 0,1 test USDC izni taslakları üretti. Fonlama doğrulandıktan sonra süreli taslak yeniden oluşturulmalı. `--inspect-fixture` Fuji blok 62105267 ve Dispatch 34973'te sürüm 1'in kullanılmış teklifini reddetti. Bu kontrolde yeni tahsis, C için yeni iptal veya çekim işlemi ve AVAX/DIS harcaması oluşmadı. Önceki MetaMask makbuzları tarihsel kayıt olarak duruyor.
 
 Dispatch `34954–34973` aralığındaki ERC-4626 `Deposit` olaylarının ikisi de fixture havuzundan geldi. Taramada başka bir aday görünmedi. Blok 34973'te `totalAssets`, `totalSupply` ve hedef kasanın `maxWithdraw` değeri 0, `previewDeposit(100000)` değeri 100000. Verinin geçerliliği 17:04:57 UTC'de sona erdi. Ekonomik kontrol `veri yetersiz`, `calls: null` döndürdü. Geçmiş gidiş teslimi iki turda da 3 saniye, dönüş teslimi sırasıyla 0 ve 1 saniye. İmzalar dahil toplam 523 ve 590 saniye. Geçerli ileri dönem süre ve ücret tahmini ile test AVAX/DIS dönüşüm kuru eksik. [Avalanche RPC yapılandırması](https://build.avax.network/academy/blockchain/solidity-foundry/03-smart-contracts/03-foundry-quickstart)
+
+### Operatörün Dispatch fonlaması
+
+Dispatch blok **34974**, 4 Aralık 2026 **20:14:20 UTC**. Hazine `0xe5a5fD12e3f9360838A5FD36372499db5999C041`, operatör `0xf397da69778A49319DE0FC07993f958fC0f26142` adresine **0,01 DIS** gönderdi. Makbuz başarılı, hazine gas gideri **0,0000315 DIS**. Operatörün blok 34974'teki bakiyesi **0,01 DIS**. RPC'de blok 34973'ten 34974'e ilerleme doğrulandı. Aynı kontrolde operatörün Fuji test AVAX bakiyesi 0. [Dispatch fonlama makbuzu](https://subnets-test.avax.network/dispatch/tx/0x26629620a697b3ab52df6bd9ec585318bdfd0da97711165222c5f5d318da03eb)
+
+### Operatörün Fuji fonlaması
+
+Fuji blok **62105463**, 4 Aralık 2026 **20:16:49 UTC**. Hazine aynı operatöre **0,01 test AVAX** gönderdi. Makbuz başarılı, hazine gas gideri **0,00000000000336 test AVAX**. Sonraki okumada operatörün Fuji bakiyesi **0,01 test AVAX**, Dispatch bakiyesi **0,01 DIS**. Hazine politikası ve ayrı token izni için `eth_estimateGas` sırasıyla 52128 ve 56240 gas döndürdü. İlk imzasız istek Fuji hazine nonce'u 10 ile hazırlandı. [Fuji fonlama makbuzu](https://testnet.snowtrace.io/tx/0xf00612e14210f3d4cf15b1d9523bb3b40325e09f9b8702e0ef997f093c616240)
+
+### Hazine politikası · Sürüm 2
+
+Fuji blok **62105588**, 4 Aralık 2026 **20:19:58 UTC**. Hazine nonce 10 ile operatör `0xf397da69778A49319DE0FC07993f958fC0f26142` adresine 0,1 test USDC açık anapara limiti tanımladı. Asgari bildirilen net 0,01 test USDC, rezerv 19,9 test USDC, son geçerlilik 21:18:02 UTC. İşlem imzasız istekle eşleşti, başarılı oldu ve hazine **0,0000000000082776 test AVAX** gas ödedi. Blok 62105621'de izin ve açık anapara 0. Tam 0,1 test USDC harcama izni hazine nonce 11 ile hazırlandı. [Fuji politika makbuzu](https://testnet.snowtrace.io/tx/0xb02f25abccac9f16f6f663370758dbdc40e6fc19b5a39dce92cb1e86c2e47761)
+
+### B · Sürekli operatörün teknik tahsisi
+
+Fuji blok **62105669** 20:21:45 UTC'de hazine tam **0,1 test USDC** izin verdi ve **0,00000000000886992 test AVAX** gas ödedi. Blok 62105695'te hazine bakiyesi 20 test USDC ve açık anapara 0. [Fuji izin makbuzu](https://testnet.snowtrace.io/tx/0x87a5fa2d3e28921b4693323e90cba346b127602b299bce8329c1b6437b0890ce)
+
+Pozisyon `0xedfb899af6e7d4fa7551c355034ad266d5a99044855bba2dc5792cb3f0af5a6c`, teklif `0xe26999f0032153cf53dd36d96d2ef2b7f5b8bddb02c2ef22d987f354db623f7b`, politika sürümü 2. Teklifte 100000 asgari pay ve 25000 alt birim varsayımsal net avantaj kullanıldı. Operatörün yerel şifreli imzalayıcısı tahsisi ve hedef yatırımı imzaladı.
+
+| Adım | Ağ / blok / UTC | Gönderen | Tutar ve gas | Makbuz |
+|---|---|---|---|---|
+| Tahsis | Fuji / 62105739 / 20:23:17 | Operatör | 0,1 test USDC, 0,00000000008387552 test AVAX | [Gönderim](https://testnet.snowtrace.io/tx/0x66576753645575a0c7b5907200c2ea63de0eae4bcf8f78502fcd5467c6d7167c) |
+| Token teslimi | Dispatch / 34975 / 20:23:19 | Relayer | 0,1 sarılı test USDC, 0,0007188105 DIS | [Teslimat](https://subnets-test.avax.network/dispatch/tx/0x94eec654b0f4017f20975a779e1950ec79d4ab4d04ade0483e9040c24574019f) |
+| ICM komutu | Dispatch / 34976 / 20:23:20 | Relayer | Token hareketi 0, 0,0005421735 DIS | [Komut](https://subnets-test.avax.network/dispatch/tx/0xe638b3fa71fc403938227a7e1a83175df61a23aebf0227922fbeb2f9ce2266c6) |
+| Havuz yatırımı | Dispatch / 34977 / 20:23:25 | Operatör | 0,1 sarılı test USDC, 100000 pay, 0,0003030555 DIS | [Yatırım](https://subnets-test.avax.network/dispatch/tx/0x30e429ab1d7066b3faf5b9ae3770761a7392122523ea6e81ac390dc8c45bfc2a) |
+
+İlk operatör süreci yayından sonra kapandı. Kaynak makbuzu alınırken Dispatch başı 34974 ve hedef durum boştu. Aynı journal ile başlayan yeni süreç aynı teklif, tahsis hash'i ve pozisyonu buldu. Sürecin ilk okumasında hedef teslimatı tamamlanmıştı. Hedef teslimatından önce yeni sürecin pozisyonu okuduğuna dair test ağı kabulü açık. Fuji makbuzunda bir `Automated`, Dispatch'te bir `Invested` olayı var. Hazine bakiyesi 19,9 test USDC, açık anapara ve hedefte payların varlık karşılığı ayrı ayrı 0,1 test USDC.
+
+### C · Etkin politikayla salt okunur engelleme
+
+| Kontrol | Fuji blok | Girdi ve sonuç |
+|---|---:|---|
+| Limit | 62105695 | Operatör gönderenli `eth_call`, 100001 alt birim için `principal limit`. |
+| Eski veri | 62105712 | `--inspect-fixture --age-seconds=301`, eski veri nedeniyle ret. |
+| Yüksek masraf | 62105713 | `--inspect-fixture --fee-units=100000`, net avantaj yok. |
+| Açık anapara | 62105778 | 0,1 test USDC açıkken ek 0,1 için operatör gönderenli `eth_call` sonucu `principal limit`. |
+| Teklif tekrarı | 62105780 | Aynı teklif için `--inspect-fixture` sonucu zincirde kullanılmış. |
+
+İlk inceleme grubunda Fuji blok 62105711–62105716 boyunca operatör nonce'u 0, kaynak pozisyon sayacı 2 ve açık anapara 0 kaldı. İlk tahsis ve hedef yatırımı sonrasında yapılan limit ve tekrar kontrollerinde operatörün Fuji nonce'u 1 kaldı. İptal için hazine nonce 12 ile imzasız istek hazırlandı. Fonun son doğrulanmış konumu Dispatch havuzu.
+
+### C · Politika iptali ve açık pozisyon
+
+Hazine, Fuji blok **62106067**, 4 Aralık 2026 **20:30:57 UTC**'de nonce 12 ile politikayı iptal etti. Yeni sürüm **3**, operatör adresi sıfır. Hazine gas gideri **0,00000000000899648 test AVAX**. Fuji blok 62106097'de önceki operatör adresinden `automate` simülasyonu `policy` ile geri döndü. Blok 62106101'de salt okunur operatör incelemesi etkin politika olmadığını bildirdi. Operatör nonce'u 1 kaldı. Eski sürümün journal'ı aynı pozisyonu Dispatch blok 34977'de havuzda izledi. Açık anapara 0,1 test USDC. Hazine hesabından `returnFunds` için **362606 gas** ve asgari **0,1 test USDC** dönüş simüle edildi. Dispatch nonce 9 ile çıkış imzası hazırlandı. [Fuji iptal makbuzu](https://testnet.snowtrace.io/tx/0x565681d226bc05c82ed7d4d5fd2d828604addeddd819b253e1bc7d25aa85929a)
+
+### B/C · Havuz çıkışı ve Fuji kasasına dönüş
+
+Dispatch blok **34978**, 4 Aralık 2026 **20:32:39 UTC**. Hazine, iptal sonrası 100000 pay alt birimini bozdurdu ve **0,1 sarılı test USDC** gönderdi. Pay ve teslim alınmış varlık bakiyeleri hedef pozisyonda 0 oldu. Hazine gas gideri **0,0005378895 DIS**. [Dispatch çıkış makbuzu](https://subnets-test.avax.network/dispatch/tx/0x78ad6a98c4898d5d0d87f46478c34820ae3023e449bc6b07ba78e85507fd77d3)
+
+Fuji blok **62106141**, 4 Aralık 2026 **20:32:40 UTC**. Relayer `0x09c00b61a37187c4762eaec92fed4a53d019702a`, aynı pozisyon için **0,1 test USDC** teslim etti. Relayer gas gideri **0,00000000011903296 test AVAX**. Blok 62106161'de Fuji kasasında 0,1 test USDC çekilebilir, açık anapara **0**, hazine cüzdanında **19,9 test USDC**. Son çekim için **62220 gas** simülasyonu geçti. Hazine nonce 13 ile imza isteği hazırlandı. [Fuji dönüş makbuzu](https://testnet.snowtrace.io/tx/0x42f1abc1610ba986d7cf4e3b4bc086cefdd32235cb241a96b93e542a6ce98b4f)
+
+### B/C · Hazine çekimi ve mutabakat
+
+Fuji blok **62106207**, 4 Aralık 2026 **20:34:15 UTC**. Hazine nonce 13 ile aynı pozisyondan **0,1 test USDC** çekti ve **0,0000000000098248 test AVAX** gas ödedi. Makbuz imza isteğiyle eşleşti. Fuji blok 62106232 ve Dispatch blok 34978'de hazine cüzdanı **20 test USDC**, kaynak kasa bakiyesi **0**, açık anapara **0**, hedef kasanın sarılı test USDC ve havuz payı bakiyeleri **0**. Kasa izni sıfır ve politika sürümü 3 iptal edilmiş durumda. [Fuji çekim makbuzu](https://testnet.snowtrace.io/tx/0x3b993098b49322fb60f1fc92629c691acbb471b3e86da4177ed9e0f5e71f833f)
+
+Gidiş, yatırım, bozdurma, Fuji teslimi ve hazine çekimi **100000 alt birim**. Gerçekleşen havuz getirisi **0 test USDC**. Zincir olaylarında kaynakta bir `Automated`, hedefte bir `Invested` doğrulandı. Operatör nonce'u Fuji ve Dispatch'te ayrı ayrı 1. Son salt okunur operatör çıktısı aynı teklif ve pozisyonla `Hazine çekimi tamamlandı`. İki hedef teslimi birlikte 3 saniye, dönüş 1 saniye, cüzdan imzaları dahil tur 658 saniye sürdü. Bunlar bu turun blok zamanı gözlemleridir.
+
+| Ödeyen | Fuji test AVAX gas | Dispatch DIS gas |
+|---|---:|---:|
+| Hazine, politika, izin, iptal, havuz çıkışı ve son çekim | 0,0000000000359688 | 0,0005378895 |
+| Operatör, tahsis ve hedef yatırım | 0,00000000008387552 | 0,0003030555 |
+| Relayer, gidiş mesajı, token teslimi ve dönüş teslimi | 0,00000000011903296 | 0,001260984 |
+| Hazine, operatör gas fonlama işlemleri | 0,00000000000336 | 0,0000315 |
+
+Operatöre aktarılan 0,01 test AVAX ve 0,01 DIS gas bakiyesidir. Yukarıdaki son satır bu iki fonlama işleminin makbuz giderini gösterir. Son ekonomik kontrolde Dispatch blok 34978 için çekilebilir bakiye 0 ve sonuç `veri yetersiz`, `calls: null`.

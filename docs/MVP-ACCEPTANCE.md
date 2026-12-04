@@ -45,6 +45,8 @@ Son koşum için npm test sonucu 5 Node + 10 Foundry testi ve başarılı üreti
 
 ## Faz 13 · Kabul durumu (4 Aralık 2026)
 
+Bu tablo ilk ön kontrolün kaydıdır. Son test ağı koşumunun sonuçları aşağıdaki kabul tablosundadır.
+
 | Senaryo | Kanıt ve sonuç |
 |---|---|
 | A · Fuji ve Dispatch işlem makbuzları | Faz 8'in manuel 0,1 test USDC turu tekrar okundu. Aynı pozisyon Dispatch'te yatırıldı ve bozduruldu. Fuji'deki hazine bakiyesi tur öncesi 20, gönderim sonrası 19,9, çekim sonrası 20 test USDC. Açık anapara 0. [Makbuzlar ve ayrı ağ ücretleri](TESTNET-RUN.md#faz-13--makbuzların-yeniden-doğrulanması) |
@@ -77,15 +79,16 @@ Blok 21'de kaynak `Outbound`, hedef `Available` (henüz teslimat yok) durumunda 
 
 `npm test` üretim derlemesi, 8 Node testi ve 10 Foundry testi ile geçti. `npm run test:route-operator` ile eşdeğer Node komutu, teslimat duraklatma dosyası etkin Anvil fixture'ında geçti. [Yeniden çalıştırma](../README.md#faz-13--üç-dakikalık-türkçe-demo)
 
-### Sürekli operatör ön kontrolü sonrası kabul
+### Sürekli operatörün test ağı koşumu sonrası kabul
 
 | Kontrol | Durum | Kanıt |
 |---|---|---|
 | A · Manuel test ağı | Geçti | Mevcut makbuzlar ve tarihsel 20 → 19,9 → 20 test USDC yeniden okundu. |
 | B · Yerel yeniden başlatma | Geçti | Anvil `31337`, kaynak blok 21, işlem `0xd17c43aae03c4486ff633c39ce7498bee076e1c327bbe63da6d2a19445db1e56`. Operatör `0x33653A459391eF5Bc5Bd1d7cEB35Be5AbD60F441`. Hedef blok 24'te tek yatırım, açık anapara sonunda sıfır. |
-| B · Sürekli operatör test ağı | Açık | Ayrı yerel imzalayıcı hazır. Yeni adreste iki gas bakiyesi 0, Dispatch blok ilerlemesi görülmedi ve geçerli politika/izin yok. |
+| B · Sürekli operatör test ağı | Teknik tur geçti | Politika 2 ile şifreli operatör Fuji'de bir tahsis ve Dispatch'te bir yatırım imzaladı. Yeni süreç aynı pozisyonu buldu. 0,1 test USDC Fuji'deki hazineye döndü, açık anapara ve hedef payları 0. |
+| B · Teslimattan önce yeni sürecin pozisyonu okuması | Test ağında açık | Kaynak makbuzu alındığında hedef henüz boştu. Yeni sürecin ilk okumasında hedef teslimatı tamamlanmıştı. Teslimat öncesi okuma Anvil'de doğrulandı. |
 | C · Yerel engeller ve salt okunur CLI | Geçti | Anvil blokları 19, 20 ve 25'te dört engel doğrulandı. Uygun, eski ve pahalı `--inspect-fixture` girdileri ek olarak sınandı. Uygun teklif incelemesinde nonce, `Automated` olay sayısı ve journal değişmedi. |
-| C · Test ağı | Kısmi, salt okunur | Fuji 62105267, Dispatch 34973 üzerinde eski sürümün kullanılmış teklif kimliği reddedildi. Etkin yeni politikayla dört ayrı engel, açık pozisyon sırasında iptal ve çekim açık. |
+| C · Test ağı son kontrolleri | Geçti | Etkin politika 2 ile eski ve pahalı teknik girdiler salt okunur servis yolunda reddedildi. Fuji `eth_call` limit aşımını, servis kullanılmış teklifi reddetti. Hazine pozisyon açıkken blok 62106067'de politikayı iptal etti. `eth_call` sonrasında `policy` döndü ve operatör nonce'u değişmedi. Eski pozisyon izlendi, çıkış ve hazine çekimi gerçek makbuzlarla doğrulandı. |
 | Ekonomik otomasyon | Açık | `route:economics` gözlemi `veri yetersiz`, `calls: null` döndürdü. |
 
-`npm test` üretim derlemesi, 8 Node ve 10 Foundry testi ile geçti. `npm run test:route-operator` duraklatılabilir Anvil fixture'ıyla geçti. [Test ağı ön kontrolü](TESTNET-RUN.md#sürekli-operatör--ikinci-test-ağı-ön-kontrolü)
+`npm test` üretim derlemesi, 8 Node ve 10 Foundry testi ile geçti. `npm run test:route-operator` duraklatılabilir Anvil fixture'ıyla geçti. [Canlı teknik turun makbuzları ve ayrı gas giderleri](TESTNET-RUN.md#bc--hazine-çekimi-ve-mutabakat)
