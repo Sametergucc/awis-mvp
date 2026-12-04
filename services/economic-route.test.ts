@@ -56,6 +56,7 @@ test('üç seçenek deterministik ve hedef avantajı en iyi doğrulanmış kayna
   const weaker=compareTreasuryOptions({...scenario,targetBps:provider(400n)},aave);
   assert.equal(weaker.decision,'yerinde kal');
   assert.equal(weaker.advantage,-1000008n);
+  assert.equal(weaker.calls,null);
 });
 
 test('Aave maliyeti brüt getiriyi aşınca cüzdan seçilir, eski veya eksik veri boş kalır',()=>{
@@ -102,6 +103,8 @@ test('eksik, yanlış, eski ve teknik girdiler ekonomik yolda kabul edilmez',()=
     {fx:{...scenario.fx,DIS:{...scenario.fx!.DIS!,validUntil:now}}},
     {gas:{...scenario.gas,withdrawal:undefined}},
     {gas:{...scenario.gas,entry:avax}},
+    {gas:{...scenario.gas,outbound:{...avax,kind:'historical',validUntil:null}}},
+    {relayFee:{...scenario.relayFee,outbound:{...scenario.relayFee!.outbound!,kind:'fixture'}}},
     {relayFee:{...scenario.relayFee,inbound:undefined}},
     {targetBps:{...scenario.targetBps!,kind:'fixture'}},
     {duration:{...scenario.duration!,kind:'historical',validUntil:null}},

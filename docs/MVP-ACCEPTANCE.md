@@ -120,3 +120,15 @@ Takip kontrolünde 16 Node ve 10 Foundry testi geçti. RPC kesinti sınaması, D
 - Temiz `npm ci`, 16 Node ve 10 Foundry testi ile tam `npm audit` geçti. Denetim sıfır bilinen açık raporladı. Ethers 6.17.0, viem 2.58.10, Vite 6.4.6 ve ortak `ws` 8.23.1 kullanıldı. Ethers için `ws` sürümü uyumlu düzeltmeye sabitlendi. [WebSocket güvenlik duyurusu](https://github.com/advisories/GHSA-37g9-w4hg-h9qr)
 - Yerel Anvil provasına 600 saniye eski hedef blok eklendi. Operatör sıfır nonce ve sıfır tahsisle yeni isteği durdurdu. Teslimat beklerken yeniden başlatılan süreç aynı `0xbd6e16b5d2d3733ddf4a1f1db9271587f6f0c77280ea761b01fc199fccc72b39` işlemini kaynak 1, hedef 0 durumunda izledi. Sonuç bir tahsis ve 0 açık anapara.
 - Canlı test ağında salt okunur politika 3 incelemesi Fuji 62111326 / Dispatch 34978 ile eski hedef blok engelini bildirdi. Politika 2 kaydından Fuji 62111328’de önceki `0x66576753645575a0c7b5907200c2ea63de0eae4bcf8f78502fcd5467c6d7167c` tahsisi bulundu. Kaynak aşaması 5 ve açık anapara 0, hazine çekimini gösterdi. Bu kontrol geçmiş canlı pozisyonun okunmasıdır. Test ağında teslimat öncesi kontrollü yeniden başlatma ve ekonomik tahsis kabulü açık. [Rota ve bağımlılıklar](ROUTE.md#test-ağı-teknik-kontrolü--5-aralık-2026)
+
+### İki açık kabulün tekrar sınanması
+
+| Kanıt türü | Kontrol | Sonuç |
+|---|---|---|
+| Yerel birim testleri | `npm test` | Tam sentetik girdilerde deterministik karşılaştırma. Tarihsel gas ve teknik relayer ücreti reddedildi. Masraf avantajı sildiğinde `yerinde kal` ve boş çağrı doğrulandı. |
+| Yerel Anvil fixture | `npm run test:route-operator`, teslimat duraklatma dosyası etkin | Kaynak blok 21 ve hedef aşama 0 iken yeni süreç aynı tahsis ve pozisyonu izledi. Blok 24’te tek hedef yatırım. Blok 31’de son çekim. Hazine 1000 → 1000 TEST ve açık anapara 0. |
+| Test ağı salt okunur | `npm run route:economics -- --candidate=0x7410da9d37bdb30f46e6dd1c3c1972745a8fa374` | Teknik havuzun dayanağı, yatırma ve bozdurma önizlemesi doğrulandı. Bağımsız havuz ve tam güncel ekonomik girdiler bekleniyor. Karar `veri yetersiz`, çağrı `null`. |
+| Test ağı simülasyonu | Gerçek hazine ile 0,1 test USDC onay çağrısı | Fuji 62112476’da gas tahmini alındı. Yeni izin verilmedi. Manuel gidiş, kasa harcama izni olmadığı için simüle edilemedi. |
+| Test ağı geçmiş makbuz ve salt okunur durum | Operatör politika 2 ve 3 incelemesi | Fuji 62112495 yeni tahsis için eski Dispatch bloğu engelini bildirdi. Fuji 62112497 önceki pozisyon için çekim tamamlandı ve açık anapara 0 döndürdü. Yeni canlı işlem yapılmadı. |
+
+Yerel tahsis `0xf1910a6c64d98f9805c9a8701d18fb3586272ad1624e05ac3990299a5f3e94ad`, yerel pozisyon `0x7d47a430feb449c615b4060dc805c038bce5f1e162eaac2d9f2a436eaf6ff0f2`. Test ağı teslimat öncesi yeniden başlatma kabulü açık. [Rota ölçümleri](ROUTE.md#ekonomik-rota-kabul-kontrolü--5-aralık-2026) · [Ayrı test dağıtımı taslağı](TESTNET-RUN.md#ayrı-test-dağıtımı-taslağı)
