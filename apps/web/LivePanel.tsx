@@ -4,6 +4,7 @@ import type { EIP1193Provider, Hex } from 'viem';
 import { owner, fuji, dispatch, token, wrapped, pool, amount, tracker, prepare, client } from './live-route';
 import type { Snapshot, Step } from './live-route';
 import { evaluateObservedRoute } from '../../services/decision';
+import { isRecentRouteBlock } from '../../services/economic-route';
 import { labels } from './panel-chain';
 import { NetworkPolicy } from './NetworkPolicy';
 import {
@@ -25,6 +26,7 @@ const pendingKey = 'awis-testnet-pending:' + fuji.addr;
 export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void }) {
   const [s, setSnapshot] = useState<Snapshot>();
   const [error, setError] = useState('');
+  const [syncError, setSyncError] = useState('');
   const [stale, setStale] = useState(true);
   const [acct, setAcct] = useState('');
   const [reserve, setReserve] = useState('0');
@@ -53,11 +55,12 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
         if (active) {
           setSnapshot(data);
           setStale(false);
+          setSyncError('');
         }
       } catch {
         if (active) {
           setStale(true);
-          setError('Zincir verisi okunamadı. Tekrar deneniyor.');
+          setSyncError('Zincir bağlantısı kesildi. Okuma tekrar deneniyor.');
         }
       } finally {
         if (active) timer = setTimeout(update, 6000);
@@ -106,7 +109,8 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
 
   function review(pos?: Snapshot['positions'][number]) {
     try {
-      if (!s || !tech || stale) return;
+      if (!s || !tech || stale || !s.historyComplete || !s.sourceFresh) return;
+      if (!s.targetFresh && pos?.phase !== 5) return;
       if (!/^\d+(\.\d{1,6})?$/.test(reserve)) throw Error('Rezerv için pozitif sayı veya sıfır girin.');
       setStep(prepare(s, parseUnits(reserve, 6), pos));
       setError('');
@@ -116,7 +120,9 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
   }
 
   async function sign() {
-    if (!step || !tech || lock.current || stale) return;
+    if (!step || !tech || lock.current || stale || !s?.historyComplete || !s.sourceFresh) return;
+    const needsDispatch = step.n.id === dispatch.id || step.requiresTarget;
+    if (needsDispatch && !s.targetFresh) return;
     lock.current = true;
     setBusy(true);
     try {
@@ -145,6 +151,10 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
       if ((await p.request({ method: 'eth_chainId' })) !== toHex(step.n.id)) {
         throw Error('Yanlış ağ: ' + step.n.name + ' gerekli.');
       }
+      const heads = await Promise.all((needsDispatch ? [fuji, dispatch] : [fuji]).map(n => client(n).getBlock()));
+      const wall = BigInt(Math.floor(Date.now() / 1000));
+      if (heads.some(head => !isRecentRouteBlock(head.timestamp, wall)))
+        throw Error('Ağın son bloğu eski. İmza isteği durduruldu.');
       await client(step.n).call({ account, to: step.to, data: step.data });
       if (Date.now() / 1000 >= step.expiry) throw Error('Teklif süresi doldu.');
       const hash = (await p.request({
@@ -183,7 +193,13 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
     s?.liquidity ?? null
   );
 
-  const tone = statusTone(error);
+  const networkNotice = syncError || (s && !s.sourceFresh
+    ? `Fuji son blok ${s.sourceBlock} eski. İmza adımları beklemede.`
+    : s && !s.targetFresh
+      ? `Dispatch son blok ${s.targetBlock} eski. Yeni transferler beklemede.`
+      : s && !s.historyComplete ? 'Zincir geçmişi yükleniyor.' : '');
+  const statusMessage = [networkNotice, error].filter(Boolean).join(' ');
+  const tone = statusTone(statusMessage);
   const isOwner = acct.toLowerCase() === owner.toLowerCase();
 
   return (
@@ -197,9 +213,9 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
         <header className="ws-header">
           <div className="ws-header-left">
             <div className="ws-status-line">
-              <span className={`sync-dot${stale ? ' loading' : ' live'}`} aria-hidden="true" />
+              <span className={`sync-dot${stale || !s?.sourceFresh || !s.targetFresh ? ' loading' : ' live'}`} aria-hidden="true" />
               <span>
-                Avalanche Testnet · {stale ? 'RPC bağlantısı yenileniyor' : s?.bound ? 'ICM eşlemesi aktif' : 'Eşleme bekleniyor'}
+                Avalanche Testnet · {stale ? 'RPC bağlantısı yenileniyor' : !s?.targetFresh ? 'Dispatch blok bekleniyor' : s.bound ? 'ICM eşlemesi aktif' : 'Eşleme bekleniyor'}
               </span>
             </div>
             <h1 className="editorial-h1">
@@ -229,7 +245,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
         </header>
 
         <p role="status" className={`status-banner${tone ? ` tone-${tone}` : ''}`}>
-          {error}
+          {statusMessage}
         </p>
 
         {/* HERO TREASURY STAGE (ASYMMETRIC BENTO + LIVE CORRIDOR) */}
@@ -290,6 +306,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
                 <strong className="decision-tag warn">{economic.decision}</strong>
               </div>
               <p>{economic.reason}</p>
+              <a href="?usdt">Canlı USDT getiri karşılaştırmasını aç</a>
             </div>
 
             <label className="glass-checkbox">
@@ -327,7 +344,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
               <button
                 type="button"
                 className="btn btn-primary btn-lg btn-full"
-                disabled={stale || busy}
+                disabled={stale || busy || !s.historyComplete || !s.sourceFresh || !s.targetFresh}
                 onClick={() => review()}
               >
                 Sonraki işlemi incele
@@ -395,7 +412,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
                     <button
                       type="button"
                       className="btn btn-primary btn-lg btn-full"
-                      disabled={busy || stale || !isOwner}
+                      disabled={busy || stale || !isOwner || !s?.historyComplete || !s.sourceFresh || ((step.n.id === dispatch.id || step.requiresTarget) && !s.targetFresh)}
                       onClick={sign}
                     >
                       MetaMask’ta incele ve imzala
@@ -453,7 +470,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
                         <button
                           type="button"
                           className="btn btn-primary"
-                          disabled={busy || stale}
+                          disabled={busy || stale || !s.historyComplete || !s.sourceFresh || (pos.phase !== 5 && !s.targetFresh)}
                           onClick={() => review(pos)}
                         >
                           Pozisyon işlemini incele
