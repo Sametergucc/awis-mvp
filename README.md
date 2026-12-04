@@ -308,7 +308,7 @@ awis-mvp/
 │   ├── components/ui/              # WebGL2 & interactive parallax/mosaic/optical-blinds components
 │   └── public/                     # Local brand assets (favicon.svg, awis-logo.svg, Alpine art, deployments JSON)
 └── docs/                           # Architecture, acceptance evidence, receipts & UI screenshots
-    ├── ARCHITECTURE.md / PRODUCT.md / ROUTE.md
+    ├── ARCHITECTURE.md / PRODUCT.md / ROUTE.md / POOLS.md
     ├── TESTNET-RUN.md / MVP-ACCEPTANCE.md / HANDOFF.md
     └── assets/                     # Brand banner & 4 live UI preview screenshots
 ```
@@ -451,6 +451,7 @@ Test ayrı şifreli fixture imzalayıcısı ile çalışır. Kaynak tahsisi zinc
 - [Product Scope (`docs/PRODUCT.md`)](docs/PRODUCT.md)
 - [Architectural Decisions (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)
 - [Cross-Chain Route & Feasibility (`docs/ROUTE.md`)](docs/ROUTE.md)
-- [Live Fuji–Dispatch Receipts & Gas Reconciliation (`docs/TESTNET-RUN.md`)](docs/TESTNET-RUN.md)
+- [Mainnet USDT Pool Sources & Gas Proofs (`docs/POOLS.md`)](docs/POOLS.md)
+- [Live Fuji–Dispatch & Aave V3 Fuji Receipts (`docs/TESTNET-RUN.md`)](docs/TESTNET-RUN.md)
 - [MVP Acceptance Evidence (`docs/MVP-ACCEPTANCE.md`)](docs/MVP-ACCEPTANCE.md)
 - [Current Status & Pilot Roadmap (`docs/HANDOFF.md`)](docs/HANDOFF.md)
