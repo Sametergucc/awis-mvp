@@ -20,7 +20,7 @@ export interface OperatorRoute {
   token: Address; wrapped: Address; pool: Address;
   sourceWarp: Hex; targetWarp: Hex;
 }
-type Mode = {kind:'economic'} | {kind:'fixture'; revision:bigint; age?:bigint; feeUnits?:bigint};
+type Mode = {kind:'economic'} | {kind:'fixture'; revision:bigint; age?:bigint; feeUnits?:bigint; inspectOnly?:boolean};
 
 export function routeOperator({source,target,route,account,dir,mode}:{
   source:PublicClient; target:PublicClient; route:OperatorRoute;
@@ -81,7 +81,8 @@ export function routeOperator({source,target,route,account,dir,mode}:{
     const investmentFile=join(dir,quote+'-invest.json');
     const authorized=!!account && isAddressEqual(account.address,operator) && !isAddressEqual(account.address,s.owner) &&
       s.revision===selectedRevision && operator!==zeroAddress && expiry>now;
-    const review={quote,requestedRevision:String(selectedRevision)};
+    const review={quote,requestedRevision:String(selectedRevision),
+      ...(mode.inspectOnly?{sourceBlock:String(s.head.number),targetBlock:String(s.dhead.number)}:{})};
     function blocked() {
       if (expiry<=now || operator===zeroAddress || s.revision!==selectedRevision)
         return 'Etkin ve seçilen sürümle eşleşen hazine politikası gerekiyor.';
@@ -100,7 +101,7 @@ export function routeOperator({source,target,route,account,dir,mode}:{
         decoded.args[3]<=s.head.timestamp && now-decoded.args[3]<=300n;
     }
 
-    let allocation=await readSubmission(allocationFile);
+    let allocation=mode.inspectOnly ? undefined : await readSubmission(allocationFile);
     if (!allocation) {
       if(await source.readContract({address:home,abi:probe,functionName:'usedQuote',args:[quote]}))
         return status('Teklif zincirde kullanılmış. Mevcut pozisyonu izleyin.',review);
@@ -116,6 +117,9 @@ export function routeOperator({source,target,route,account,dir,mode}:{
         outboundSeconds:0n,inboundSeconds:0n,idleSeconds:0n,fees:{outbound:fee,entry:fee,exit:fee,inbound:fee}});
       if(q.decision!=='taşıma öner'||q.net===null||q.net<minNet||!q.expiry)
         return status('Teknik teklif engellendi · '+q.reason,review);
+      if(mode.inspectOnly)
+        return status('Teknik teklif uygun. İşlem yayınlanmadı.',{...review,observed:String(observed),expiry:String(q.expiry),
+          minShares:String(s.shares),reportedNet:String(q.net)});
       allocation=await stageSubmission(source,account,sourceChain,allocationFile,home,
         encodeFunctionData({abi:routeAbi,functionName:'automate',args:[selectedRevision,quote,q.expiry,observed,amount,s.shares,q.net]}));
     }

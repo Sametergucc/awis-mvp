@@ -75,3 +75,26 @@ Hazine bakiyesi blok 62088954'te 20, blok 62088955'te 19,9 ve blok 62089342'de 2
 | Güncel teklif zamanı, etkin olmayan sürüm 2 | Fuji / 62104754 | Kayıtlı operatör | `automate` → `policy` |
 
 Simülasyonlar yayın ve gas harcaması üretmedi. Faz 10'un eski veri, limit ve teklif tekrarı için ayrı simülasyon kaydı korunuyor. Faz 13'te o tarihsel blokta yapılan `eth_call` tekrarına RPC HTTP hatası verdi. B için sürekli operatör yayını, süreç kesintisi ve çekim için yeni test ağı makbuzu yok. C için etkin politika altında bağımsız canlı engelleme koşumları ve yoldaki pozisyonla iptal ve çekim açık. Sürekli operatör ile yerel B/C ayrıntıları kabul raporunda. [Yerel fixture kayıtları](MVP-ACCEPTANCE.md#b-ve-c--yerel-işlem-kanıtları)
+
+## Sürekli operatör · İkinci test ağı ön kontrolü
+
+4 Aralık 2026 tarihinde salt okunur RPC kontrolleri yapıldı. Fuji `43113`, Dispatch `779672`. İki kasa ve köprü çifti karşılıklı eşleşti. Fuji kaynak tokenı `0x5425890298aed601595a70AB815c96711a31Bc65`. Dispatch havuzu `0x7410da9d37bdb30f46e6dd1c3c1972745a8fa374`, varlığı `0xaf1bdce8b343dc0a34dd78919a78cccd0e4a7e99`. Her iki token 6 ondalıklı.
+
+| Ağ | İlk gözlem bloğu, UTC | İkinci gözlem bloğu, UTC |
+|---|---|---|
+| Fuji | 62105200, 20:10:37 | 62105210, 20:11:01 |
+| Dispatch | 34973, 16:59:57 | 34973, 16:59:57 |
+
+Yaklaşık 25 saniye arayla yapılan gözlemlerde Dispatch RPC yanıt verdi ve aynı blok hash'ini döndürdü (`0x2bc82689d9f53d12c8ffef816629efdc9a9de82a7de5d7c2626185d0a17d3d2a`). Son gözlemde Dispatch başı Fuji başından yaklaşık 3 saat 11 dakika gerideydi. Bu gözlem aralığında Dispatch blok ilerlemesi doğrulanamadı.
+
+| Adres | Fuji test AVAX | Dispatch DIS |
+|---|---:|---:|
+| Hazine `0xe5a5fD12e3f9360838A5FD36372499db5999C041` | 0,399999999546076 | 1,993440524 |
+| Süresi dolmuş politika sürümü 1'in operatörü `0x04D4CFc0cB1A73e0806c2c10347780A31992aD68` | 0,099999999918590080 | 0 |
+| Yeni yerel imzalayıcının açık adresi `0xf397da69778A49319DE0FC07993f958fC0f26142` | 0 | 0 |
+
+Hazine 20 test USDC tutuyor. Anapara ve kasa izni 0. Kaynak kasa nonce'u ile bulunan iki pozisyon da Fuji'de dönmüş, çekilebilir bakiyesi 0 ve Dispatch'te payı 0. Hazine geçmiş bakiyesi 62088954, 62088955 ve 62089342 bloklarında 20 → 19,9 → 20 tekrar okundu. Yeni gidiş başlatılmadı.
+
+Yeni imzalayıcının açık adresi repo dışındaki şifreli keystore'dan doğrulandı. `--review` Fuji hazinesi için 0,1 test USDC limitli, 0,01 test USDC asgari avantajlı, 19,9 test USDC rezervli bir saatlik politika ve ayrı 0,1 test USDC izni taslakları üretti. Fonlama doğrulandıktan sonra süreli taslak yeniden oluşturulmalı. `--inspect-fixture` Fuji blok 62105267 ve Dispatch 34973'te sürüm 1'in kullanılmış teklifini reddetti. Bu kontrolde yeni tahsis, C için yeni iptal veya çekim işlemi ve AVAX/DIS harcaması oluşmadı. Önceki MetaMask makbuzları tarihsel kayıt olarak duruyor.
+
+Dispatch `34954–34973` aralığındaki ERC-4626 `Deposit` olaylarının ikisi de fixture havuzundan geldi. Taramada başka bir aday görünmedi. Blok 34973'te `totalAssets`, `totalSupply` ve hedef kasanın `maxWithdraw` değeri 0, `previewDeposit(100000)` değeri 100000. Verinin geçerliliği 17:04:57 UTC'de sona erdi. Ekonomik kontrol `veri yetersiz`, `calls: null` döndürdü. Geçmiş gidiş teslimi iki turda da 3 saniye, dönüş teslimi sırasıyla 0 ve 1 saniye. İmzalar dahil toplam 523 ve 590 saniye. Geçerli ileri dönem süre ve ücret tahmini ile test AVAX/DIS dönüşüm kuru eksik. [Avalanche RPC yapılandırması](https://build.avax.network/academy/blockchain/solidity-foundry/03-smart-contracts/03-foundry-quickstart)

@@ -53,8 +53,8 @@ Test ağı ön kontrolünde Fuji `62104754`, Dispatch `34973` okundu. Fuji `eth_
 
 ### Test ağında açık bağımlılıklar
 
-1. Ayrı bir test operatörü için korumalı yerel keystore yapılandırın ve açık adresini kaydedin. Kayıtlı adresin Fuji gas bakiyesi yaklaşık 0,1 test AVAX, Dispatch bakiyesi 0 DIS. Yeni operatör seçilirse iki ağda da gas kontrolü gerekir.
-2. İmzalayıcı ve gas hazır olunca `npm run testnet:operator -- --review --operator=<açık-adres>` ile yeni istekleri oluşturun. Hazine yeni sınırlı politikayı ve 0,1 test USDC iznini imzalar. Sürekli operatörü zincirden okunan yeni sürümle teknik modda başlatın. Tahsis makbuzu alınır alınmaz aynı journal ile yeniden başlatıp hedefte tek yatırımı doğrulayın. C için politika iptalini açık pozisyonla, yeni tahsise ait işlemleri arayarak ve hazine çekimiyle kaydedin.
+1. Ayrı yerel test imzalayıcısı hazır, açık adresi `0xf397da69778A49319DE0FC07993f958fC0f26142`. İlk gereken işlem Dispatch Testnet'te bu adrese 0,01 DIS gönderip makbuz ve yeni blok görmek. Ardından aynı adresi Fuji'de test AVAX ile fonlayın. Son RPC okumalarında Dispatch aynı blokta kaldı. [Fonlama ve blok kanıtı](TESTNET-RUN.md#sürekli-operatör--ikinci-test-ağı-ön-kontrolü)
+2. Fonlama ve Dispatch blok ilerlemesi doğrulanınca `node --experimental-strip-types services/testnet-operator.ts --review --operator=<açık-adres>` ile yeni istekleri oluşturun. Hazine sınırlı politikayı ve 0,1 test USDC iznini imzalar. Yeni sürümle önce `--inspect-fixture` altında normal, eski ve pahalı veriyi kontrol edin. Ardından `--once --execute` ile ilk tahsisi bir kez yayınlayın ve aynı journal ile sürekli modu başlatın. Kaynak makbuzu ve hedef teslimatı arasında yeniden başlatma görülemiyorsa zamanlama kabulü açık kalır. İptali açık pozisyonla ve hazine çekimiyle kaydedin.
 3. Ekonomik yürütme için bağımsız havuz getirisi ve çekilebilir likidite, doğrulanmış gas tahminleri, relayer ücret beyanı, uygun kur ve güncel teslim tahmini bekleniyor.
 
 ## Kanıtın kapsamı

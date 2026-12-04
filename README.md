@@ -2,6 +2,8 @@
 
 Faz 13 durumu. Manuel 0,1 test USDC turu Fuji ve Dispatch makbuzlarıyla doğrulandı. Sürekli operatörle tek tahsis, teslimat öncesi yeniden başlatma ve iptal sonrası çekim Anvil üzerinde geçti. Sürekli operatörün test ağı koşumu ve ekonomik otomasyon açık. [Kabul ve kanıtlar](docs/MVP-ACCEPTANCE.md#faz-13--kabul-durumu-4-aralık-2026)
 
+Son test ağı ön kontrolünde ayrı operatör imzalayıcısı yerelde doğrulandı. Operatörün test gas fonlaması, Dispatch blok ilerlemesi ve yeni Fuji hazine yetkisi bekleniyor. [Güncel ön kontrol](docs/TESTNET-RUN.md#sürekli-operatör--ikinci-test-ağı-ön-kontrolü)
+
 ## Faz 12 · Sürekli test ağı operatörü
 
 Varsayılan mod ekonomik girdileri denetler. Dispatch getiri kaynağı, doğrulanmış ücret ve kur verileri ile teslim süresi tahmini eksik olduğunda `veri yetersiz` döner. Mevcut `node --experimental-strip-types services/operator.ts --testnet` salt okunur politika komutu kullanılabilir.
@@ -15,6 +17,14 @@ node --experimental-strip-types services/testnet-operator.ts --fixture --revisio
 ```
 
 `--review` zincir durumunu ve gerekiyorsa Fuji'deki **imzasız hazine çağrılarını** gösterir. Örnek politika 1 saat, 0,1 test USDC açık anapara limiti, 0,01 test USDC asgari net avantaj ve 19,9 test USDC rezerv kullanır. Hazine politikayı ve kasaya verilecek tam 0,1 test USDC harcama iznini kendi hesabıyla imzalar. İmzadan sonra zincirdeki gerçek sürümü tekrar okuyun. `--execute` ve seçilen sürüm açıkça etiketli teknik moda izin verir. Demo bir yıllık %25 varsayımsal hedef APR ve sıfır varsayımsal maliyet kullanır. Fiilî ağ ücreti işlem sahibinin gas bakiyesinden ödenir.
+
+`--inspect-fixture` aynı teknik karar yolunu bir kez çalıştırıp sona erer. Geçerli politika ve fonlanmış operatörle, ilk yayın öncesi yaş ve maliyet kontrollerini ayrı çalıştırın. Bu seçenek journal ve işlem oluşturmaz. Ücret birimi altı ondalıklı test tokenının alt birimidir ve değer her maliyet kalemine uygulanır.
+
+```sh
+node --experimental-strip-types services/testnet-operator.ts --fixture --revision=<sürüm> --inspect-fixture
+node --experimental-strip-types services/testnet-operator.ts --fixture --revision=<sürüm> --inspect-fixture --age-seconds=301
+node --experimental-strip-types services/testnet-operator.ts --fixture --revision=<sürüm> --inspect-fixture --fee-units=100000
+```
 
 Servis `.phase12/` dizininde işlem hash'ini, nonce'u ve imzalanacak parametreleri yayın öncesi kaydeder. İmzalı işlem baytları bellekte kalır. Süreci aynı dizin ve sürümle yeniden başlatın. Makbuz gecikirse mevcut hash izlenir. Yeniden yayın gerekirse aynı nonce ve hash kullanılır. RPC nonce değişikliği veya geri dönen makbuz inceleme gerektirir. Operatör tahsisi ve teslim alınmış fonun havuza yatırılmasını imzalar. Yetki yatırım öncesi kapanırsa hazine teslim alınmış varlığı geri çağırabilir. Çıkış ve cüzdana çekim hazine tarafından imzalanır.
 
@@ -96,7 +106,7 @@ $env:PANEL_DELIVERY_PAUSE_FILE = '.phase12/phase13-delivery.pause'
 npm run test:route-operator
 ```
 
-Test ayrı şifreli fixture imzalayıcısı ile çalışır. Kaynak tahsisi zincire yazıldıktan sonra hedef teslimatı bekletilir ve yeni Node süreci aynı pozisyonu arar. Her koşum yeni yerel makbuzlar üretir. Fuji ve Dispatch ön kontrolü için `npm run testnet:operator -- --review --operator=0x04D4CFc0cB1A73e0806c2c10347780A31992aD68` salt okunur durum ve imzasız istekleri verir.
+Test ayrı şifreli fixture imzalayıcısı ile çalışır. Kaynak tahsisi zincire yazıldıktan sonra hedef teslimatı bekletilir ve yeni Node süreci aynı pozisyonu arar. Her koşum yeni yerel makbuzlar üretir. Fuji ve Dispatch ön kontrolü için `node --experimental-strip-types services/testnet-operator.ts --review --operator=<açık-adres>` salt okunur durum ve imzasız istekleri verir.
 
 | Süre | Anlatım ve ekrandaki kanıt |
 |---|---|
@@ -104,6 +114,6 @@ Test ayrı şifreli fixture imzalayıcısı ile çalışır. Kaynak tahsisi zinc
 | 0:30–1:15 | “A senaryosunda 0,1 test USDC, Fuji'den Dispatch havuzuna gitti ve Fuji'deki hazine cüzdanına döndü.” TESTNET-RUN içindeki iki zincirdeki makbuzları, 20 → 19,9 → 20 bakiye mutabakatını ve ayrı gas giderlerini göster. |
 | 1:15–2:05 | “Yerel B senaryosunda şifreli operatör bir işlem imzaladı. Fon yoldayken yeni süreç aynı pozisyonu buldu ve hedefte tek yatırım gerçekleşti.” Kabul çıktısında `restart`, `allocation` ve `investment` alanlarını göster. |
 | 2:05–2:40 | “Yerel C senaryosunda eski veri, yüksek ücret, limit aşımı ve iptal yeni transferi engelledi. Hazine mevcut pozisyonunu geri çekti.” Kabul tablosunda nonce ve makbuzları göster. |
-| 2:40–3:00 | “Manuel test ağı turu tamamlandı. Test ağında sürekli operatör için geçerli yetki ve gas, ekonomik karar için doğrulanmış piyasa girdileri bekliyoruz.” Salt okunur Fuji ön kontrolünü ve açık kabul maddelerini göster. |
+| 2:40–3:00 | “Manuel test ağı turu tamamlandı. Yeni operatör hazır. Test ağında gas, Dispatch blok ilerlemesi ve yeni hazine yetkisi bekliyoruz.” Ön kontrolü göster. Ekonomik karar ekranında `veri yetersiz` sonucunu ve eksik piyasa girdilerini göster. |
 
 [Güncel MVP kabulü ve kanıtlar](docs/MVP-ACCEPTANCE.md)

@@ -76,3 +76,16 @@ Blok 21'de kaynak `Outbound`, hedef `Available` (henüz teslimat yok) durumunda 
 | İptal | 25 | 2 → 2 | 1 → 1 | Sürüm 3'te etkin yetki yok. Sürüm 2'nin açık pozisyonu aynı kimlikle izlenip geri çekildi. |
 
 `npm test` üretim derlemesi, 8 Node testi ve 10 Foundry testi ile geçti. `npm run test:route-operator` ile eşdeğer Node komutu, teslimat duraklatma dosyası etkin Anvil fixture'ında geçti. [Yeniden çalıştırma](../README.md#faz-13--üç-dakikalık-türkçe-demo)
+
+### Sürekli operatör ön kontrolü sonrası kabul
+
+| Kontrol | Durum | Kanıt |
+|---|---|---|
+| A · Manuel test ağı | Geçti | Mevcut makbuzlar ve tarihsel 20 → 19,9 → 20 test USDC yeniden okundu. |
+| B · Yerel yeniden başlatma | Geçti | Anvil `31337`, kaynak blok 21, işlem `0xd17c43aae03c4486ff633c39ce7498bee076e1c327bbe63da6d2a19445db1e56`. Operatör `0x33653A459391eF5Bc5Bd1d7cEB35Be5AbD60F441`. Hedef blok 24'te tek yatırım, açık anapara sonunda sıfır. |
+| B · Sürekli operatör test ağı | Açık | Ayrı yerel imzalayıcı hazır. Yeni adreste iki gas bakiyesi 0, Dispatch blok ilerlemesi görülmedi ve geçerli politika/izin yok. |
+| C · Yerel engeller ve salt okunur CLI | Geçti | Anvil blokları 19, 20 ve 25'te dört engel doğrulandı. Uygun, eski ve pahalı `--inspect-fixture` girdileri ek olarak sınandı. Uygun teklif incelemesinde nonce, `Automated` olay sayısı ve journal değişmedi. |
+| C · Test ağı | Kısmi, salt okunur | Fuji 62105267, Dispatch 34973 üzerinde eski sürümün kullanılmış teklif kimliği reddedildi. Etkin yeni politikayla dört ayrı engel, açık pozisyon sırasında iptal ve çekim açık. |
+| Ekonomik otomasyon | Açık | `route:economics` gözlemi `veri yetersiz`, `calls: null` döndürdü. |
+
+`npm test` üretim derlemesi, 8 Node ve 10 Foundry testi ile geçti. `npm run test:route-operator` duraklatılabilir Anvil fixture'ıyla geçti. [Test ağı ön kontrolü](TESTNET-RUN.md#sürekli-operatör--ikinci-test-ağı-ön-kontrolü)

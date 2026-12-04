@@ -26,7 +26,8 @@ const position=(address:Address,id:Hex)=>client.readContract({address,abi:routeA
 if (process.argv.includes('--tick')) {
   const account=await loadOperatorSigner();
   const mode={kind:'fixture' as const,revision:BigInt(process.env.AWIS_TEST_REVISION!),
-    age:BigInt(process.env.AWIS_TEST_AGE??0),feeUnits:BigInt(process.env.AWIS_TEST_FEE??0)};
+    age:BigInt(process.env.AWIS_TEST_AGE??0),feeUnits:BigInt(process.env.AWIS_TEST_FEE??0),
+    inspectOnly:process.env.AWIS_TEST_INSPECT==='1'};
   console.log(JSON.stringify(await routeOperator({...context,account,mode,dir:process.env.AWIS_TEST_JOURNAL!})()));
 } else {
   const write=createWalletClient({...net,account:m.owner});
@@ -62,10 +63,11 @@ if (process.argv.includes('--tick')) {
   try {
     await writeFile(keyFile,await encryptKeystoreJson({address:account.address,privateKey},password),{mode:0o600});
     await writeFile(passwordFile,password,{mode:0o600});
-    async function tick(revision:bigint,age=0n,fee=0n){
+    async function tick(revision:bigint,age=0n,fee=0n,inspectOnly=false){
       const {stdout}=await promisify(execFile)(process.execPath,['--experimental-strip-types','services/route-operator.acceptance.ts','--tick'],
         {env:{...process.env,AWIS_KEYSTORE_FILE:keyFile,AWIS_KEYSTORE_PASSWORD_FILE:passwordFile,
-          AWIS_TEST_JOURNAL:dir,AWIS_TEST_REVISION:String(revision),AWIS_TEST_AGE:String(age),AWIS_TEST_FEE:String(fee)}});
+          AWIS_TEST_JOURNAL:dir,AWIS_TEST_REVISION:String(revision),AWIS_TEST_AGE:String(age),AWIS_TEST_FEE:String(fee),
+          AWIS_TEST_INSPECT:inspectOnly?'1':'0'}});
       return JSON.parse(stdout) as {reason:string;allocationHash?:Hex;position?:Hex;quote:Hex;investmentHash?:Hex;sourcePhase?:number;phase?:number};
     }
     const startingBalance=await ownerBalance();
@@ -104,6 +106,14 @@ if (process.argv.includes('--tick')) {
     await setPolicy(amount);
     await deny('limit',/limit/,1n); // Existing manual principal counts.
     await setPolicy(2n*amount);
+    const inspected=await tick(2n,0n,0n,true);
+    assert.match(inspected.reason,/uygun.*yayınlanmadı/);
+    assert.equal(inspected.allocationHash,undefined);
+    assert.equal(await client.getTransactionCount({address:account.address,blockTag:'pending'}),0);
+    assert.equal((await automated()).length,0);
+    await assert.rejects(readFile(join(dir,inspected.quote+'.json'),'utf8'),{code:'ENOENT'});
+    assert.match((await tick(2n,301n,0n,true)).reason,/eski/);
+    assert.match((await tick(2n,0n,amount,true)).reason,/net avantaj/);
     await deny('stale',/eski/,2n,301n);
     await deny('highFee',/net avantaj/,2n,0n,amount);
     const economic=await routeOperator({...context,dir,mode:{kind:'economic'}})();

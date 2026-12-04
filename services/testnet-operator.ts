@@ -21,17 +21,23 @@ const target = createPublicClient({transport:http(process.env.DISPATCH_RPC_URL||
 const flags=new Set(process.argv.slice(2));
 const fixture=flags.has('--fixture');
 const execute=flags.has('--execute');
+const inspect=flags.has('--inspect-fixture');
 const revision=process.argv.find(v=>v.startsWith('--revision='))?.slice(11);
 const publicOperator=process.argv.find(v=>v.startsWith('--operator='))?.slice(11);
+const age=process.argv.find(v=>v.startsWith('--age-seconds='))?.slice(14);
+const fee=process.argv.find(v=>v.startsWith('--fee-units='))?.slice(12);
 const dir='.phase12';
 
 async function run() {
   if (fixture && !/^[1-9]\d*$/.test(revision??'')) throw Error('Teknik mod için zincirdeki --revision=<sürüm> gerekli.');
   if (execute && (!fixture || flags.has('--review'))) throw Error('Yürütme için teknik mod ve açık politika sürümü gerekli.');
+  if (inspect && (!fixture || execute || flags.has('--review'))) throw Error('Teknik inceleme --fixture ile ve yürütme kapalıyken kullanılabilir.');
+  if ([age,fee].some(value=>value!==undefined && (!inspect || !/^\d+$/.test(value))))
+    throw Error('Teknik yaş ve ücret girdileri salt okunur incelemede negatif olmayan tamsayı olmalı.');
   if (publicOperator && !isAddress(publicOperator)) throw Error('Operatörün açık adresi geçersiz.');
-  const account=execute?await loadOperatorSigner():undefined;
+  const account=execute||inspect?await loadOperatorSigner():undefined;
   const tick=routeOperator({source,target,route,account,dir,
-    mode:fixture?{kind:'fixture',revision:BigInt(revision!)}:{kind:'economic'}});
+    mode:fixture?{kind:'fixture',revision:BigInt(revision!),inspectOnly:inspect,age:BigInt(age??0),feeUnits:BigInt(fee??0)}:{kind:'economic'}});
 
   if (flags.has('--review')) {
     const state=await tick();
@@ -65,9 +71,9 @@ async function run() {
       const summary=error instanceof Error && error.name==='Error'?error.message:'Test ağı RPC işlemi tamamlanamadı. Aynı işlem sonraki turda yeniden kontrol edilecek.';
       if (summary!==last) console.error(summary);
       last=summary;
-      if (flags.has('--once')) process.exitCode=1;
+      if (flags.has('--once') || inspect) process.exitCode=1;
     }
-    if (flags.has('--once')) return;
+    if (flags.has('--once') || inspect) return;
     await wait(15000);
   } while (true);
 }
