@@ -61,3 +61,52 @@ Dispatch önceki 34953 kaydından üç blok ilerledi. Son blok ilk örnekte yakl
 **Fonlama ve mentor desteği.** Kaynak hazineye Circle Faucet üzerinden Avalanche Fuji test USDC, Fuji dağıtım ve hazine imzalarına test AVAX, Dispatch dağıtım ve çıkış imzalarına DIS gerekir. Kendi relayer'ımız kullanılacaksa Dispatch'e teslim eden hesabın DIS, Fuji'ye teslim eden hesabın test AVAX bakiyesi gerekir. Miktarlar dağıtım simülasyonu ve gas tahmininden sonra belirlenir. Mentor desteğinde öncelik Dispatch'in aktif RPC/validator durumu, bu messenger için çift yönlü relayer ve DIS faucet erişimidir. [Circle Faucet](https://faucet.circle.com/) · [Avalanche Console](https://build.avax.network/console) · [Dispatch DIS edinme adımı](https://docs.avax.network/academy/avalanche-l1/erc20-bridge/04-tokens-on-multiple-chains/02-deploy-token-remote)
 
 **Karar — şu bağımlılık bekleniyor:** Dispatch üzerinde güncel teslimat yapabilecek relayer ve gas erişimi, fonlanmış test hazine/dağıtım hesabı, hedef fixture havuzu ve iki uygulama ucu. Faz 8 dağıtım hazırlığı mevcut ICTT çiftiyle başlayabilir. Uçtan uca ödeme süresi ve geri çekim kanıtı açık kalır.
+
+## Ekonomik rota · 4 Aralık 2026 salt okunur fizibilite
+
+**Karar: Dispatch’te veri veya havuz bekleniyor.** Mevcut teknik rota ile tamamlanan turlar ayrı kabul kaydında duruyor. RPC taraması uygun getiri havuzu doğrulamadı. Karar motoru `veri yetersiz` ve `calls: null` üretti. [Teknik turun makbuzları](TESTNET-RUN.md#bc--hazine-çekimi-ve-mutabakat)
+
+### Ağ ve sözleşme eşleşmesi
+
+| Ağ | EVM | İlk baş ve blok saati UTC | İkinci baş ve blok saati UTC |
+|---|---:|---|---|
+| Fuji C-Chain | 43113 | 62106454 · 20:40:20 | 62106465 · 20:40:37 |
+| Dispatch | 779672 | 34978 · 20:32:39 | 34978 · 20:32:39 |
+
+Fuji ilerledi. Dispatch iki okumada aynı `0x872b4a8ace56f707cd9ccfcc687375d9306e23b3df44823582035bbb479694b5` hash’ini verdi. Bu kısa gözlem yeni bir Dispatch bloğunun oluştuğunu göstermedi. İki Warp kimliği Faz 7 değerleriyle eşleşti. [Resmî RPC yapılandırması](https://build.avax.network/academy/blockchain/solidity-foundry/03-smart-contracts/03-foundry-quickstart)
+
+| Ağ ve rol | Adres | RPC doğrulaması ve kaynak |
+|---|---|---|
+| Fuji test USDC | `0x5425890298aed601595a70AB815c96711a31Bc65` | `decimals() = 6`, kaynak kasanın token alanı ve ICTT home `tokenAddress()` eşleşti. [Avalanche kaynak token kaydı](https://academy.avax.network/academy/avalanche-l1/native-token-bridge/01-erc20-to-native/02-create-l1) |
+| Fuji ICTT home | `0xfb1EaDC07C1c32DB63615D59a22aA59935F39c08` | Kaynak kasa `config().bridge`, Dispatch remote `tokenHomeAddress()` ve test transferindeki ICTT çifti eşleşti. [ICTT home tasarımı](https://academy.avax.network/academy/avalanche-l1/erc20-bridge/02-avalanche-interchain-token-transfer/04-token-home) |
+| Dispatch ICTT remote ve sarılı USDC | `0xaf1bdce8b343dc0a34dd78919a78cccd0e4a7e99` | Hedef kasa `config().token` ve `bridge`, havuz `asset()`, remote `tokenHomeBlockchainID()`, `isCollateralized() = true` ve `decimals() = 6`. |
+| Fuji kaynak kasa | `0x7410da9d37bdb30f46e6dd1c3c1972745a8fa374` | Dağıtım kaydı, karşılıklı `peer()` ve `confirmedPool()`. |
+| Dispatch hedef kasa | `0x4ca4a300d18f7f1f6889e923e1c32db4cf1a55ce` | Dağıtım kaydı ve `config().pool`. Her iki kasada messenger `0x253b2784c75e510dD0fF1da844684a1aC0aa5fcf`. |
+| Dispatch teknik ERC-4626 | `0x7410da9d37bdb30f46e6dd1c3c1972745a8fa374` | Dispatch dağıtım makbuzu, kaynak `confirmedPool()` ve hedef `config().pool`. Varlık ve pay hassasiyeti 6. |
+
+### Havuz taraması ve çekim kanıtı
+
+Dispatch blok 0–34978 aralığı, 2.000 blokluk sorgularla standart ERC-4626 `Deposit` ve sarılı USDC `Transfer` konuları üzerinden tarandı. Üç `Deposit` olayı da teknik havuzdan geldi (34964, 34970, 34977). Sarılı token 254 transfer ve sıfır adres hariç 103 farklı karşı taraf üretti. Son blokta kodu bulunan üç karşı taraf sarılı tokenın kendisi, hedef kasa ve teknik havuzdu. Teknik havuz `asset()` ile eşleşti. Token ve kasa `asset()` çağrısından değer vermedi ve dağıtım kayıtlarında sırasıyla köprü ve uygulama kasası olarak yer alıyor. Olay taraması kullanılmamış sözleşmeleri veya farklı olay şemalarını kapsamayabilir. Resmî Dispatch açıklaması ağı ICM testleri için tanımlıyor. [Avalanche Dispatch açıklaması](https://build.avax.network/academy/blockchain/solidity-foundry/03-smart-contracts/03-foundry-quickstart)
+
+| Havuz okuması, alt birim | 34977 · 20:23:25 UTC, hedef kasada pay varken | 34978 · 20:32:39 UTC, çıkıştan sonra |
+|---|---:|---:|
+| `totalAssets` / `totalSupply` | 100000 / 100000 | 0 / 0 |
+| Hedef kasa pay bakiyesi | 100000 | 0 |
+| `previewDeposit(100000)` / `previewRedeem(100000)` | 100000 / 100000 | 100000 / 100000 |
+| Hedef kasa `maxRedeem` / `maxWithdraw` | 100000 / 100000 | 0 / 0 |
+| `maxDeposit` | `uint256.max` | `uint256.max` |
+
+34978’deki sıfır çekim limiti, pozisyonu kapatılmış hedef kasanın limitidir. Aynı blokta toplam varlığın sıfır olduğu ayrıca okundu. 34977 ve gerçek çıkış makbuzu 0,1 test USDC için bire bir bozdurmayı gösteriyor. `TestnetPool` temel ERC-4626 davranışını kullanıyor. Ayrı giriş/çıkış ücreti, kilit veya kuyruk eklemiyor. Havuzun pay başına değerini artırabilecek mekanizma token bağışı. Bu koşumda gerçekleşen getiri sıfır. Ekonomik APR girişi boş. Mevcut hedef kasa sabit havuz adresine bağlı, yeni bir aday hedef kasa ve strateji bağının yeniden değerlendirilmesini gerektirir. [Havuz kodu](../contracts/src/TestnetPool.sol) · [Dispatch çıkışı](https://subnets-test.avax.network/dispatch/tx/0x78ad6a98c4898d5d0d87f46478c34820ae3023e449bc6b07ba78e85507fd77d3)
+
+### İki alternatif L1
+
+| Aday | Doğrulanan | Bu ürün için açık kalan |
+|---|---|---|
+| Fuji ↔ Echo Testnet | EVM 173750, blok 31954 (16:59:49 UTC), test gas ECH. 29955–31954 taramasında aynı ICM messenger’da üç Fuji kaynaklı `MessageExecuted`, sıfır ERC-4626 `Deposit` görüldü. | Dispatch remote adresinde kod yok. Bu Fuji tokenına bağlı kayıtlı Echo remote, uygun havuz, çekim ve iki yönlü relayer kanıtı doğrulanmadı. Üç ICM olayı yalnızca gözlenen yönde genel mesaj kanıtı. [Echo RPC](https://academy.avax.network/docs/rpcs/other/guides/issuing-api-calls) · [Fuji relayer seçenekleri](https://academy.avax.network/academy/avalanche-l1/interchain-messaging/04-icm-setup/04-relayer-setup) |
+| Fuji ↔ Dexalot Testnet | EVM 432201, baş 5933534 (20:40:21 UTC), test gas ALOT. 5931544–5933543 aralığında kontrol edilen messenger’da Fuji kaynaklı `MessageExecuted` ve ERC-4626 `Deposit` görülmedi. Protokolün testnet yatırma/çekme akışı ayrı bir Portfolio mimarisi kullanıyor. | Dispatch remote adresinde kod yok. Mevcut ICTT home’a bağlı Dexalot remote, bu varlığı alan testnet OmniVault ve bu token için geri alma doğrulanmadı. OmniVault, emir defteri stratejisi ve dönemsel mutabakat ile çalışıyor. Fiat karşılığı getirisi ve ödeme günü çekimi için ayrı adaptör ve kanıt gerekir. [Dexalot testnet dağıtım kaydı](https://github.com/Dexalot/dexalot-public-chain-assets) · [Portfolio](https://docs.dexalot.com/en/contracts/Portfolio.html) · [OmniVault](https://docs.dexalot.com/en/articles/omnivaults/) |
+
+### Karar girdileri
+
+Örnek aynı 0,1 test USDC ve 30 günlük vade için kaynakta boşta kalma baz getirisi %0. `npm run route:economics` üç teknik turun makbuzlarını zaman ve blokla ölçüyor. Son turda izin, gidiş ve hazine çekimi giderleri sırasıyla 8869920, 83875520 ve 9824800 wei test AVAX. Havuz girişi ve çıkışla birleştirilmiş dönüş gönderimi 0,0003030555 ve 0,0005378895 DIS. Dönüş gönderimi için ayrı işlem yok. Relayer gidişte 0,001260984 DIS, dönüş tesliminde 119032960 wei test AVAX gas ödedi. Bunlar makbuz giderleri. Hazineye yansıtılacak ileri dönem relayer ücreti ayrıca doğrulanmalı. [Makbuz ve ücret tablosu](TESTNET-RUN.md#bc--hazine-çekimi-ve-mutabakat)
+
+Üç turun gidiş teslimleri 3/3/3 saniye, dönüş teslimleri 0/1/1 saniye ve imzalar dahil toplam süreleri 523/590/658 saniye. Tarihsel ölçümlerin ileriye dönük geçerlilik süresi yok. Son havuz okuması 34978 için 20:32:39 UTC gözlemi ve 20:37:39 UTC son geçerlilik kaydı taşır. Doğrulanmış piyasa getirisi, ileriye dönük gas ve relayer teklifi, test AVAX/DIS → USDC kurları ve güncel teslim tahmini eksik. Bu veriler gelene kadar ekonomik tahsis çağrısı üretilmez.

@@ -14,7 +14,7 @@ const amount = 100000n;
 const fuji = createPublicClient({transport:http(process.env.FUJI_RPC_URL || 'https://api.avax-test.network/ext/bc/C/rpc',{retryCount:0,timeout:12000})});
 const dispatch = createPublicClient({transport:http(process.env.DISPATCH_RPC_URL || 'https://subnets.avax.network/dispatch/testnet/rpc',{retryCount:0,timeout:12000})});
 
-// Receipt references from the two settled 0.1 test USDC round trips.
+// Receipt references from settled 0.1 test USDC round trips.
 const receipts = [
   {
     name:'manual',
@@ -37,6 +37,17 @@ const receipts = [
     exitAndReturn:'0xf1fa1dd7531b7038f3402364c0fb8263de207784700c8cb420487d84e63ea11e',
     returnDelivery:'0x7926b66276efa429bec8ef80a897007174fc3752b33d3d91f1dae79c14f03c97',
     withdrawal:'0x5fcd6af5eb72e12a9c04dcc659162211a78c6684247542720861902dbb66e1fc'
+  },
+  {
+    name:'continuous-operator-fixture',
+    approval:'0x87a5fa2d3e28921b4693323e90cba346b127602b299bce8329c1b6437b0890ce',
+    outbound:'0x66576753645575a0c7b5907200c2ea63de0eae4bcf8f78502fcd5467c6d7167c',
+    command:'0xe638b3fa71fc403938227a7e1a83175df61a23aebf0227922fbeb2f9ce2266c6',
+    delivery:'0x94eec654b0f4017f20975a779e1950ec79d4ab4d04ade0483e9040c24574019f',
+    entry:'0x30e429ab1d7066b3faf5b9ae3770761a7392122523ea6e81ac390dc8c45bfc2a',
+    exitAndReturn:'0x78ad6a98c4898d5d0d87f46478c34820ae3023e449bc6b07ba78e85507fd77d3',
+    returnDelivery:'0x42f1abc1610ba986d7cf4e3b4bc086cefdd32235cb241a96b93e542a6ce98b4f',
+    withdrawal:'0x3b993098b49322fb60f1fc92629c691acbb471b3e86da4177ed9e0f5e71f833f'
   }
 ] as const;
 

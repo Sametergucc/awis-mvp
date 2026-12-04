@@ -4,7 +4,9 @@ Son durum 4 Aralık 2026. **Fuji–Dispatch manuel ve sürekli operatörlü tekn
 
 ## Sıradaki adım
 
-Ekonomik rota için uyumlu bir Dispatch havuzunun çekilebilir likiditesi ve getiri kaynağı doğrulanmalı. Geçerli maliyet kurları ve teslim tahmini de gerek. Test ağında kaynak tahsisi ile hedef teslimatı arasında yeni sürecin pozisyonu okuması ayrıca açık. Bu turun yeniden başlatma kanıtı aynı pozisyonun teslimat sonrasında bulunmasını kapsıyor. [Kabul ve makbuzlar](MVP-ACCEPTANCE.md)
+**Dispatch’te veri veya havuz bekleniyor.** Blok 0–34978 taramasında mevcut sarılı test USDC’yi kabul eden yalnızca teknik havuz doğrulandı. Echo ve Dexalot’ta AWIS varlığı için çalışır bir ekonomik rota doğrulanamadı. Bir sonraki adım, uyumlu bir protokolden havuz adresi ve çekim kanıtı almak. Ardından test varlığı maliyet kurları, ileri dönem relayer teklifi ve teslim tahmini doğrulanmalı. [Havuz araştırması ve alternatifler](ROUTE.md#ekonomik-rota--4-aralık-2026-salt-okunur-fizibilite)
+
+`npm run route:economics` tamamlanan üç test turunu tarihsel maliyet ve süre gözlemi olarak okur. 0,1 test USDC ve 30 gün için kaynak baz getirisi %0, sonuç `veri yetersiz`, `calls: null`. Test ağında teslimat öncesi operatör yeniden başlatma kabulü ayrı açık. Son teknik turda yeni süreç aynı pozisyonu hedef teslimatı sonrasında buldu. [Kabul ve makbuzlar](MVP-ACCEPTANCE.md)
 
 ## Dağıtılmış sözleşmeler
 
