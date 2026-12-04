@@ -64,9 +64,9 @@ Faz 2 başlangıcı, altı ondalıklı yerel token ve ERC-4626 test havuzuyla ha
 | Süre | Anlatım ve ekrandaki kanıt |
 |---|---|
 | 0:00–0:35 | “Hazine önce ödeme rezervini ayırıyor. Kalma seçeneğinin baz getirisi sıfır.” Test ağı panelinde Ekonomik teklif, bakiye ve veri yetersiz kararını göster. |
-| 0:35–1:10 | “Havuz Dispatch'te, kaynak kasa Fuji'de dağıtıldı. Karşı eşleme hâlâ bekliyor.” TESTNET-RUN.md içindeki iki ağın işlem kimliklerini ve Test ağı operatörü bölümündeki nedenleri göster. |
+| 0:35–1:10 | “Havuz Dispatch'te, kaynak kasa Fuji'de dağıtıldı. Karşı eşlemeyi tamamladık ve 0,1 test USDC hazineye döndü.” TESTNET-RUN.md içindeki iki ağın işlem kimliklerini ve Test ağı operatörü bölümündeki nedenleri göster. |
 | 1:10–1:45 | “Şimdi yerel fixture'a geçiyorum. Manuel 100 TEST yatırımı hazineye döndü.” Faz 10 kabul tablosunda A gönderim ve çekim makbuzlarını göster. |
 | 1:45–2:25 | “Aynı havuza sürüm 1 ile 150 TEST toplam limit verdik. Operatör 100 TEST gönderdi. Yeniden başlayan süreç aynı pozisyonu buldu.” B makbuzunu, panelde politika sürümünü ve test:automation çıktısını göster. |
-| 2:25–3:00 | “Fixturedaki ücret yükselince, veri eskidiğinde veya limit aşılınca yeni tahsis oluşmadı. İptalden sonra geri çekebildik.” Üç engelleme nedenini ve son çekim makbuzunu göster. Gerçek ekonomik otomasyon ve gerçek test ağı gidiş-dönüşü açık kabul olarak kapat. |
+| 2:25–3:00 | “Fixturedaki ücret yükselince, veri eskidiğinde veya limit aşılınca yeni tahsis oluşmadı. İptalden sonra geri çekebildik.” Üç engelleme nedenini ve son çekim makbuzunu göster. Gerçek ekonomik otomasyonun açık kaldığını belirt. |
 
 [Güncel MVP kabulü ve kanıtlar](docs/MVP-ACCEPTANCE.md)

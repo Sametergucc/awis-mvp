@@ -1,12 +1,10 @@
 # Nerede kaldık ve sıradaki adım
 
-Son durum 4 Aralık 2026. Yerel MVP çalışıyor. Gerçek Fuji–Dispatch gidiş-dönüşü henüz tamamlanmadı.
+Son durum 4 Aralık 2026. Yerel MVP çalışıyor. **Fuji–Dispatch manuel gidiş-dönüşü tamamlandı.** 0,1 test USDC havuza yatırıldı ve tamamı Fuji'deki hazine cüzdanına döndü. [Test ağı makbuzları](TESTNET-RUN.md)
 
-## Önceki son mesajdaki kritik adım
+## Sıradaki imza
 
-**Dispatch üzerinde “Hedef kasayı Fuji kasasına bağla” işlemi imzalanmalı.** Son salt okunur kontrolde Dispatch kasasının peer değeri sıfırdı. Fuji kasası Dispatch eşini tanıyor. Henüz USDC taşınmadı.
-
-Paneli başlatıp ?testnet görünümünü açın. Hazine cüzdanını bağlayın, teknik test transferini seçin ve sonraki işlemi inceleyin. Beklenen ağ Dispatch Testnet (779672), çağrılacak kasa 0x4ca4a300d18f7f1f6889e923e1c32db4cf1a55ce, bind çağrısına verilecek Fuji eş adresi 0x7410da9d37bdb30f46e6dd1c3c1972745a8fa374. Gönderim tutarı sıfırdır; gas DIS ile ödenir. İmzadan önce peer() yeniden okunmalıdır. Eşleme zaten tamamlandıysa tekrar çağırmayın.
+**Başarılı manuel yatırımın teyidini Dispatch'ten Fuji'ye gönder.** Dispatch kasasında investedOnce doğrulandı, confirmationSent henüz false. Panelin test ağı operatörü bölümündeki manuel yatırım teyidi confirmInvestment çağrısını hazırlar. Bu işlem USDC taşımaz. Fuji teyidi aldıktan sonra hazine bir operatör politikası imzalayabilir.
 
 ## Dağıtılmış sözleşmeler
 
@@ -20,18 +18,15 @@ Aynı adres farklı ağlarda farklı sözleşmelere aittir. Gerçek dağıtım m
 
 ## Kalan işler
 
-1. Dispatch eşlemesini doğrula. Fuji USDC iznini tam 0,1 test USDC ile sınırla. Gidişi bir kez başlat.
-2. Dispatch'te ICM komutu ve ICTT token teslimini aynı pozisyon kimliğiyle doğrula. Teslim gecikirse yeniden gidiş başlatmadan mesaj ve fallback kayıtlarını incele.
-3. Havuza yatır, payları bozdur, Fuji'ye dön ve hazine cüzdanına çek. Her iki zincirin işlem hash'leri, blok zamanları ve bakiye farklarını TESTNET-RUN.md içine ekle. AVAX ve DIS gas harcamalarını ayrı tut.
-4. İlk gerçek yatırım teyidini Fuji'ye ulaştır. Operatör hesabı ve sınırlı politika yetkisini hazine imzasıyla tanımla.
-5. Gerçek getiri, çekilebilir likidite, gas dönüşüm kuru ve teslim süresi verilerini sağla. Test havuzundaki sponsor katkısı piyasa getirisi değildir. Ekonomik otomasyon bu veriler sağlanana kadar açık kabuldür.
-6. Test ağında operatör imzalayıcısını bağla, A/B/C ve yeniden başlatma senaryolarını gerçek işlem kanıtlarıyla tekrarla.
+1. Başarılı manuel yatırımın teyidini Dispatch'ten Fuji'ye ulaştır.
+2. Gerçek getiri, çekilebilir likidite, gas dönüşüm kuru ve teslim süresi verilerini sağla. Test havuzu teknik doğrulama için kullanıldı.
+3. Operatör hesabını ve sınırlı politika yetkisini tanımla. Test ağında operatör imzalayıcısını bağla ve otomasyon ile yeniden başlatma senaryolarını gerçek işlem kanıtlarıyla tekrarla.
 
 ## Kanıtın kapsamı
 
 Yerelde manuel ve otomatik tahsis, iptal, eski veri, masraf, limit, süreç yeniden başlatma ve çift tahsisin engellenmesi çalıştı. Son genel koşumda 5 Node ve 10 Foundry testi geçti. A/B/C yerel Anvil üzerinde ayrıca çalıştırıldı. Yerel makbuzlar MVP-ACCEPTANCE.md içinde açıkça etiketlidir.
 
-Test ağında havuz ve iki kasa dağıtıldı, Fuji eşlemesi doğrulandı. Son kontrol Fuji 62085320 ve Dispatch 34960 bloklarında yapıldı; kaynak nonce 0, politika sürümü 0 ve açık anapara 0. Test ağı operatörü şu anda salt okunur durum denetimidir. İki ağda uçtan uca yatırım ve dönüş kabulü açık kalır.
+Test ağında havuz ve iki kasa dağıtıldı, karşılıklı eşleme ve manuel gidiş-dönüş doğrulandı. Son kontrolde kaynak nonce 1, politika sürümü 0 ve açık anapara 0. Test ağı operatörü şu anda salt okunur durum denetimidir.
 
 ## Başka bilgisayarda devam
 

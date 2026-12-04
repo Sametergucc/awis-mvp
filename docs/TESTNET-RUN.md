@@ -1,6 +1,14 @@
 # Faz 8 · Fuji–Dispatch gidiş-dönüş kaydı
 
-**Durum: fonlama bekleniyor.** 4 Aralık 2026'da hazine `0xe5a5fD12e3f9360838A5FD36372499db5999C041` için Fuji blok 62080219 ve Dispatch blok 34956 civarında kontrol yapıldı. Fuji test USDC 0, Fuji AVAX 0, Dispatch DIS 0. Başlatılan transfer veya yoldaki fon yok. Hedef deneme tutarı 0,1 test USDC.
+**Tamamlandı.** 4 Aralık 2026 saat 13:59:51 UTC’de Fuji blok 62089342’de hazineye 0,1 test USDC aktarıldı. Çekim gas gideri 9824800 wei AVAX. Hazine bakiyesi 20 test USDC olarak doğrulandı. [Fuji çekim makbuzu](https://testnet.snowtrace.io/tx/0x93a1f16931bd0a9ba49642a8c658873cef5fa537f5928c0f9576c3949f61f765)
+
+Dispatch çıkışı 4 Aralık 2026 saat 13:57:09 UTC'de blok 34965'te onaylandı, 0,1 sarılı test USDC bozduruldu ve geri gönderildi. Gas 0,0005378895 DIS. Fuji kasasına aynı UTC saniyesinde blok 62089234'te tam 0,1 test USDC teslim edildi; teslimat gas gideri 119032960 wei AVAX. [Dispatch çıkışı](https://subnets-test.avax.network/dispatch/tx/0x76c1874687bb6375d18857c43074a18aa2ccf34d67fc54d7bd042a5688f610ef) · [Fuji teslimatı](https://testnet.snowtrace.io/tx/0x34408de781c48cbf99e792526cce90101046528a316c3c92b7b434cc3acd42b2)
+
+Fuji gidişi blok 62088955'te saat 13:51:08 UTC'de onaylandı, 0,1 test USDC ve 78189760 wei AVAX gas. Dispatch saat 13:51:11 UTC'de komutu blok 34963'te, tokenı blok 34962'de aldı. Pozisyon `0xfb6339decb7f13440981198b516b7a6c5419c42ad4f1ee4febbdf56a42b312c9` için beklenen ve teslim edilen tutarlar 100000 alt birim. Teslimat işlemlerinde 0,0005142195 ve 0,0007188105 DIS gas harcandı. [Fuji gönderimi](https://testnet.snowtrace.io/tx/0x242be6e3697c9307d4cbaba958cd007d90816a0d64c3dbe20eaaadf301f883ab) · [Dispatch komutu](https://subnets-test.avax.network/dispatch/tx/0xcd9d5a6a1bf163ce230d321157af62463651d2a430458716bd279c1f74ef2faf) · [Dispatch token teslimi](https://subnets-test.avax.network/dispatch/tx/0x77f564d3150ad0f4ff2ae6b6a582ca35a73b5f12b830bb8613afdd6847f22c40)
+
+Dispatch kasası 4 Aralık 2026 saat 13:40:14 UTC'de Fuji kasasına bağlandı. Blok 34961, gas 0,0000693675 DIS, taşınan USDC 0. Karşılıklı eşler Fuji 62088505 ve Dispatch 34961 bloklarında doğrulandı. [Dispatch eşleme işlemi](https://subnets-test.avax.network/dispatch/tx/0x8690943a938ff3660d5f251a8849e3cf37597bde8c99c8bcabf921eaa5bbcf13)
+
+**İlk fonlama kontrolü.** 4 Aralık 2026'da hazine `0xe5a5fD12e3f9360838A5FD36372499db5999C041` için Fuji blok 62080219 ve Dispatch blok 34956 civarında kontrol yapıldı. Fuji test USDC 0, Fuji AVAX 0, Dispatch DIS 0. Başlatılan transfer veya yoldaki fon yok. Hedef deneme tutarı 0,1 test USDC.
 
 ## Gerçek sözleşme ön kontrolü
 
@@ -16,20 +24,23 @@ Komut her imza için özeti terminalde, tam EVM isteğini .phase8/next.json içi
 
 Her makbuz .phase8/journal.json içinde ağ, hash, blok, UTC, gerçekleşen olaylar ve gasUsed × effectiveGasPrice ile saklanır. Teslimat gecikirse hedef pozisyon kaydı okunur. Teslimat görünmüyorsa messenger ve transferrer olaylarından CallFailed, fallback hazine bakiyesi ve relayer durumu ayrıca incelenir. Başka bir gidiş başlatılmaz.
 
-| Aşama | Ağ | İşlem hash / blok zamanı | Gerçekleşen tutar |
-|---|---|---|---|
-| Dağıtımlar ve eş bağlama | Dispatch ve Fuji | Bekliyor | — |
-| İzin ve gidiş | Fuji | Bekliyor | — |
-| Komut, token teslimi ve havuza giriş | Dispatch | Bekliyor | — |
-| Payların bozdurulması ve dönüş | Dispatch | Bekliyor | — |
-| Kaynak kasaya teslim ve cüzdana çekim | Fuji | Bekliyor | — |
+## Son bakiye ve ücret mutabakatı
 
-Bu koşuma ait hazine gas harcaması şu ana kadar 0 AVAX ve 0 DIS. Gerçekleşen yatırım getirisi ve son bakiye mutabakatı açık. Tamamlamada hazine makbuzlarına iki yöndeki relayer makbuzları da ayrı ödeyen ve ücretle eklenmeli. Kabul, Fuji USDC Transfer olayı ile hazine cüzdanı bakiye okumasının birlikte doğrulanmasına bağlıdır.
+Hazine cüzdanı başlangıçta ve bitişte **20 test USDC** tuttu. Gönderilen, yatırılan, bozdurulan ve cüzdana dönen tutar **0,1 test USDC**. Gerçekleşen havuz getirisi 0 test USDC ve kaynak açık anapara 0. Gidişten hedef kasaya token teslimi 3 saniye, gidişten son cüzdan çekimine 8 dakika 43 saniye sürdü. Süreler blok zamanlarından ölçüldü.
+
+| Ödeyen | Fuji test AVAX | Dispatch DIS |
+|---|---:|---:|
+| Hazine, dağıtım ve eşleme dahil | 0,00000000040583168 | 0,005376297 |
+| Relayer, teslimat makbuzları | 0,00000000011903296 | 0,00123303 |
 
 ## Fonlama güncellemesi · 4 Aralık 2026
 Fuji blok 62080574 ve Dispatch blok 34957 kontrolünde hazine 0,5 test AVAX ve 2 DIS tuttu. Dispatch havuz dağıtımı simülasyonu 1.078.898 gas verdi. İlk imza bekleniyor; henüz koşum işlemi gönderilmedi.
 
-Dispatch havuz dağıtımı doğrulandı. Blok 34958, 4 Aralık 2026 10:59:33 UTC, işlem 0x3d6e5341ff0645fa354985f391aab5e10f7eaa44f889535ae64c9a8775e4421a, havuz 0x7410da9d37bdb30f46e6dd1c3c1972745a8fa374. Gönderilen USDC 0, gas gideri 0,0016038675 DIS. Fuji kaynak kasa imzası bekleniyor.
+Dispatch havuz dağıtımı doğrulandı. Blok 34958, 4 Aralık 2026 10:59:33 UTC, işlem 0x3d6e5341ff0645fa354985f391aab5e10f7eaa44f889535ae64c9a8775e4421a, havuz 0x7410da9d37bdb30f46e6dd1c3c1972745a8fa374. Gönderilen USDC 0, gas gideri 0,0016038675 DIS.
 Fuji kaynak kasa dağıtımı. Hash 0xb4c45a46b4a5b8d8d092e42055a35cbcae67d5bc0e0e0bf264f21f45fdd6efc7, blok 62081023, UTC 2026-12-04 11:04:24Z, kasa 0x7410da9d37bdb30f46e6dd1c3c1972745a8fa374, ücret 301549920 wei AVAX, taşınan USDC 0.
 Dispatch hedef kasa dağıtımı. Hash 0x60d236b3fbebb12d60863e4dcb4483666c9d49b45d7b32cf21c0b1d202871e2f, blok 34959, UTC 2026-12-04 11:06:06Z, kasa 0x4ca4a300d18f7f1f6889e923e1c32db4cf1a55ce, ücret 2862117000000000 wei DIS, taşınan USDC 0.
 Fuji kaynak eşlemesi. Hash 0x3b53efa6a0541b6289fd96215e5f6e8c8344223b7049df662e488de9d0e01291, blok 62081403, UTC 2026-12-04 11:12:03Z, ücret 7397280 wei AVAX, taşınan USDC 0. peer() Dispatch kasası 0x4ca4a300D18F7f1f6889e923E1c32db4cf1a55Ce döndürdü.
+
+Fuji harcama izni 4 Aralık 2026 saat 13:49:05 UTC'de blok 62088861'de onaylandı. İzin 0,1 test USDC ve gas 8869920 wei AVAX. İşlem 0x97af68192e34dbe642667af7d14060ddcd1f5c929b60eff4e741a46cdcb6a9f5.
+
+Dispatch havuz girişi 4 Aralık 2026 saat 13:53:02 UTC'de blok 34964'te onaylandı. 0,1 sarılı test USDC havuza girdi ve hedef kasaya 100000 pay alt birimi basıldı. Gas 0,0003030555 DIS. İşlem 0x4c0462358e61c72a450516724c3dc1d15d1addaacecb2f582e2634c3f88fb42c.
