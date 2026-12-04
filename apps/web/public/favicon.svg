@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="awisBg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#DCE3EE"/>
+    </linearGradient>
+    <linearGradient id="awisPeak" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#050608"/>
+      <stop offset="100%" stop-color="#1E222B"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#awisBg)"/>
+  <!-- Faceted Alpine Prism "A" + Cross-Chain Orbital Bridge -->
+  <path d="M13 48L28.6 15H35.4L51 48H42.8L38.6 38.6H25.4L21.2 48H13ZM28.2 32.2H35.8L32 23.4L28.2 32.2Z" fill="url(#awisPeak)"/>
+  <path d="M17 36.2C23.5 31.2 40.5 31.2 47 36.2" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
