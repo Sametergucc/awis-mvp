@@ -35,4 +35,4 @@ Son koşum için npm test sonucu 5 Node + 10 Foundry testi ve başarılı üreti
 
 **Gerçek test ağı.** Manuel A senaryosu 4 Aralık 2026'da tamamlandı. 0,1 test USDC Fuji'den Dispatch havuzuna yatırıldı ve tamamı Fuji'deki hazine cüzdanına çekildi. Son cüzdan bakiyesi 20 test USDC, açık anapara sıfır. [İki ağdaki makbuzlar ve ücretler](TESTNET-RUN.md)
 
-**Açık kabul.** B için manuel yatırımın ayrı ICM teyidi, operatör yetkisi, doğrulanmış ekonomik veri ve gerçek yürütme kanıtı gerekir. Test ağı operatörü salt okunur. Eski veri, pahalı rota, limit ve iptal senaryolarının işlemli kanıtları yereldir.
+**Açık kabul.** Manuel yatırımın ayrı ICM teyidi Fuji'de işlendi. B için operatör yetkisi, doğrulanmış ekonomik veri ve gerçek yürütme kanıtı gerekir. Test ağı operatörü salt okunur. Eski veri, pahalı rota, limit ve iptal senaryolarının işlemli kanıtları yereldir.

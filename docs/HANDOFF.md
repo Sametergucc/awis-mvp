@@ -2,9 +2,9 @@
 
 Son durum 4 Aralık 2026. Yerel MVP çalışıyor. **Fuji–Dispatch manuel gidiş-dönüşü tamamlandı.** 0,1 test USDC havuza yatırıldı ve tamamı Fuji'deki hazine cüzdanına döndü. [Test ağı makbuzları](TESTNET-RUN.md)
 
-## Sıradaki imza
+## Sıradaki adım
 
-**Başarılı manuel yatırımın teyidini Dispatch'ten Fuji'ye gönder.** Dispatch kasasında investedOnce doğrulandı, confirmationSent henüz false. Panelin test ağı operatörü bölümündeki manuel yatırım teyidi confirmInvestment çağrısını hazırlar. Bu işlem USDC taşımaz. Fuji teyidi aldıktan sonra hazine bir operatör politikası imzalayabilir.
+**Operatör hesabını belirle.** Yatırım teyidi Fuji blok 62089484'te işlendi ve kaynak kasanın confirmedPool değeri Dispatch test havuzuyla eşleşti. Test ağı operatörüne politika vermek için açık cüzdan adresi ve işlem gönderecek imzalayıcı gerekir. [Yatırım teyidi](TESTNET-RUN.md)
 
 ## Dağıtılmış sözleşmeler
 
@@ -18,9 +18,9 @@ Aynı adres farklı ağlarda farklı sözleşmelere aittir. Gerçek dağıtım m
 
 ## Kalan işler
 
-1. Başarılı manuel yatırımın teyidini Dispatch'ten Fuji'ye ulaştır.
+1. Operatör hesabını belirle ve sınırlı politika yetkisini tanımla.
 2. Gerçek getiri, çekilebilir likidite, gas dönüşüm kuru ve teslim süresi verilerini sağla. Test havuzu teknik doğrulama için kullanıldı.
-3. Operatör hesabını ve sınırlı politika yetkisini tanımla. Test ağında operatör imzalayıcısını bağla ve otomasyon ile yeniden başlatma senaryolarını gerçek işlem kanıtlarıyla tekrarla.
+3. Test ağında operatör imzalayıcısını bağla ve otomasyon ile yeniden başlatma senaryolarını gerçek işlem kanıtlarıyla tekrarla.
 
 ## Kanıtın kapsamı
 

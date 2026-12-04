@@ -26,6 +26,8 @@ Her makbuz .phase8/journal.json içinde ağ, hash, blok, UTC, gerçekleşen olay
 
 ## Son bakiye ve ücret mutabakatı
 
+Operatör kurulumu için ayrı yatırım teyidi 4 Aralık 2026 saat 14:02:56 UTC'de Dispatch blok 34966'da gönderildi ve saat 14:02:57 UTC'de Fuji blok 62089484'te işlendi. Fuji kasasının `confirmedPool()` değeri Dispatch test havuzuyla eşleşti. Teyit için hazine 0,000342234 DIS, relayer 0,0000000000808032 test AVAX harcadı. Bu giderler aşağıdaki gidiş-dönüş toplamlarına dahil değildir. [Dispatch teyidi](https://subnets-test.avax.network/dispatch/tx/0xfcac761b9d50fe964000d69de35314e1d5ec74d6bac7463a58e268f0a0b985b7) · [Fuji teyit teslimatı](https://testnet.snowtrace.io/tx/0x56b328eb77164350f82b5e85dc583aa172dcc3c00df5748335532ec9dedb684d)
+
 Hazine cüzdanı başlangıçta ve bitişte **20 test USDC** tuttu. Gönderilen, yatırılan, bozdurulan ve cüzdana dönen tutar **0,1 test USDC**. Gerçekleşen havuz getirisi 0 test USDC ve kaynak açık anapara 0. Gidişten hedef kasaya token teslimi 3 saniye, gidişten son cüzdan çekimine 8 dakika 43 saniye sürdü. Süreler blok zamanlarından ölçüldü.
 
 | Ödeyen | Fuji test AVAX | Dispatch DIS |
