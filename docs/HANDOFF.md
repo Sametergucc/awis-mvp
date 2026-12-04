@@ -89,3 +89,9 @@ GitHub Actions etkin. İş, Node 22.15.1 ve Foundry 1.5.1 ile `npm ci` ve `npm t
 - Yerel operatör provası, kaynak makbuzu kesinleşmiş ve hedef teslimat henüz beklemedeyken yeniden başlatıldı. Bir tahsis oluştu ve çekim sonunda açık anapara sıfırdı. Test ağında mevcut teknik tur ve teslimattan sonra toparlanma kanıtı gösteriliyor. Teslimat öncesi yeniden başlatmayı aynı koşullarda sınamak için ekip denetimli test relayer erişimi bekleniyor. [Test ağı makbuzları](TESTNET-RUN.md#b--sürekli-operatörün-teknik-tahsisi)
 - Fuji’de aynı ağa yapılan bağımsız Aave testi zincirde tamamlandı. Dispatch sarılı test USDC’sini kabul eden bağımsız getiri havuzu ve doğrulanabilir ekonomik girdiler açık. C-Chain ana ağındaki USDT ekranı salt okunur. Fuji–Dispatch teknik turu test USDC ile yürütülür. [Fuji Aave makbuzları](TESTNET-RUN.md#aave-v3-fuji--hazine-yatırma-ve-çekme-testi) · [Havuz adayları](POOLS.md)
 - Son rota kontrolünde Fuji 62110391’den 62110451’e ilerledi. Dispatch iki sorguda da 34978’de kaldı. RPC hatasında diğer zincirin kanıtı ve eksik kalemler raporlanır. [Yeni rota ölçümleri](ROUTE.md#ekonomik-rota-yeniden-kontrolü--5-aralık-2026)
+
+### Teknik takip
+
+- Operatör eski kaynak veya hedef blokta yeni tahsisi engeller. Önceki işlemin aynı makbuz ve pozisyon üzerinden takibi yerelde ve geçmiş test ağı kaydıyla doğrulandı. [Kabul sonuçları](MVP-ACCEPTANCE.md#eski-blok-koruması-ve-bağımlılık-güncellemeleri)
+- Sabit bağımlılık sürümleri temiz kurulumda test edildi ve `npm audit` sıfır bilinen açık bildirdi.
+- Dispatch blok üretimi ve bağımsız uyumlu havuz açık. Yeni bir aday geldiğinde `route:economics` üzerinden varlık, arz kapasitesi ve pozisyon sahibi çekimi tek blokta okunabilir. Fuji hazine izin maliyetinin canlı simülasyonu var. Tam maliyet tablosu, geçerli kur ve teslimat tahmini ekonomik yürütme için hâlâ gerekli. [Kontrol ve ölçümler](ROUTE.md#test-ağı-teknik-kontrolü--5-aralık-2026)

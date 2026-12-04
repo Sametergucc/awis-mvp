@@ -27,7 +27,8 @@ test('Dispatch RPC kesildiğinde Fuji gözlemi yazılır ve ekonomik çağrı ü
   try {
     const base = 'http://127.0.0.1:' + (rpc.address() as AddressInfo).port;
     const { stdout } = await promisify(execFile)(process.execPath,
-      ['--experimental-strip-types', 'services/route-economics-check.ts'], {
+      ['--experimental-strip-types', 'services/route-economics-check.ts',
+        '--candidate=0x7410da9d37bdb30f46e6dd1c3c1972745a8fa374'], {
         env: { ...process.env, FUJI_RPC_URL: base + '/fuji', DISPATCH_RPC_URL: base + '/dispatch?rpc-secret-fixture' },
         timeout: 10000
       });
@@ -38,6 +39,8 @@ test('Dispatch RPC kesildiğinde Fuji gözlemi yazılır ve ekonomik çağrı ü
     assert.equal(report.readiness.gas.dispatch, null);
     assert.ok(report.readiness.failed.some((failure: { http?: number }) => failure.http === 429));
     assert.equal(report.technicalPool, null);
+    assert.equal(report.candidate, null);
+    assert.equal(report.readiness.approvalEstimate, null);
     assert.equal(report.economic.decision, 'veri yetersiz');
     assert.equal(report.economic.calls, null);
     assert.doesNotMatch(stdout, /rpc-secret-fixture/);
