@@ -265,6 +265,11 @@ AWIS integrates and verifies real on-chain contracts across **three Avalanche ne
 
 ```text
 awis-mvp/
+├── .github/workflows/
+│   └── ci.yml                      # GitHub Actions CI: npm ci + full npm test (tsc, Vite, 17 Node, 10 Foundry)
+├── api/
+│   └── dispatch-rpc.ts             # Hardened Vercel serverless Dispatch read-only batched RPC proxy
+├── vercel.json                     # Vercel Vite production build & routing configuration
 ├── contracts/                      # Foundry Solidity 0.8.30 workspace (OpenZeppelin 5.4.0)
 │   ├── src/
 │   │   ├── AsyncRoute.sol          # Core cross-chain ICM/ICTT vault + 6-stage FSM + versioned operator policy
@@ -273,50 +278,39 @@ awis-mvp/
 │   └── test/
 │       ├── AsyncRoute.t.sol        # 4 cross-chain lifecycle, policy concurrency, origin spoofing & rejection tests
 │       └── Treasury.t.sol          # 6 reserve rollback, quote approval, gain/loss rounding & permission tests
-├── services/                       # TypeScript core engine, operators & verification harness
-│   ├── decision.ts                 # Pure BigInt deterministic yield/cost/downtime/break-even quote engine
-│   ├── decision.test.ts            # Unit tests for multi-leg FX rounding, stale data & unprofitable routes
-│   ├── economic-route.ts           # Wallet vs. Aave V3 Fuji vs. cross-chain route economics evaluator
-│   ├── economic-route.test.ts      # Unit tests for live route economics & multi-option comparison
-│   ├── aave-fuji-observation.ts    # On-chain Aave V3 Fuji Pool (`0x8B9b...bb40`) reserve & APY reader
-│   ├── route-economics-check.ts    # Live Fuji/Aave/Dispatch economics & historical receipt inspector
-│   ├── operator.ts                 # Stateless policy-bounded operator with event-replay crash recovery
-│   ├── testnet-operator.ts         # Continuous encrypted-keystore Fuji ↔ Dispatch testnet operator CLI
-│   ├── route-operator.ts           # Nonce/journal-safe submission & pre-receipt restart recovery engine
-│   ├── operator-submission.ts      # Encrypted Ethereum keystore transaction signer & receipt watcher
-│   ├── route-operator.acceptance.ts# End-to-end Anvil acceptance test for continuous operator & crash recovery
-│   ├── network-policy.ts           # Live Fuji/Dispatch policy & confirmation state reader
-│   ├── panel-local.ts              # Local Anvil 31337 two-endpoint + ERC-4626 + relayer launcher
-│   ├── automation.acceptance.ts    # Full automated A/B/C acceptance suite (manual, auto, rejection, restart, revoke)
-│   ├── testnet-run.ts              # Journaled Fuji–Dispatch deployment & round-trip runner
-│   ├── testnet-operator-demo.ts    # Policy revision 1 technical operator round-trip preparer
-│   ├── check-route.ts              # Read-only RPC verification of Fuji & Dispatch deployments
-│   ├── startup.test.ts             # Production build & HTTP serving smoke tests
-│   ├── panel.browser.ts            # Playwright desktop (1280px) & mobile (390px) E2E test for Local Sandbox
-│   └── phase9.browser.ts           # Playwright desktop (1280px) & mobile (390px) E2E test for Testnet Cockpit
-├── apps/web/                       # React 19 + Vite 6 + viem v2 Frontend (Zero UI framework bloat)
-│   ├── main.tsx                    # Client router: / (Landing) · ?testnet (LivePanel) · ?app (Panel)
-│   ├── LandingPage.tsx             # 5-act interactive WebGL2 & Liquid Glass landing experience
-│   ├── LivePanel.tsx               # Live Avalanche Fuji ↔ Dispatch testnet treasury cockpit
+├── services/                       # TypeScript core engine, mainnet yield feeds, operators & test suites
+│   ├── decision.ts / decision.test.ts             # Pure BigInt deterministic quote engine & unit tests
+│   ├── usdt-yield.ts / usdt-yield.test.ts         # Live C-Chain Aave V3 vs BENQI net-yield ranking & tests
+│   ├── usdt-gas.ts / usdt-gas-samples.ts          # Chainlink FX gas pricing + 6 verified Snowtrace gas receipts
+│   ├── economic-route.ts / economic-route.test.ts # Multi-option wallet vs Aave Fuji vs cross-chain evaluator
+│   ├── aave-fuji-observation.ts                   # On-chain Aave V3 Fuji reserve & APY reader
+│   ├── route-economics-check.ts / *.test.ts       # Live economics & partial-RPC readiness verifier
+│   ├── dispatch-rpc.test.ts                       # Unit tests for api/dispatch-rpc.ts proxy allowlist & limits
+│   ├── hackathon-demo.ts                          # Single-command end-to-end hackathon demo runner
+│   ├── operator.ts / testnet-operator.ts          # Stateless & continuous encrypted-keystore operators
+│   ├── route-operator.ts / operator-submission.ts # Nonce/journal-safe submission & crash-restart recovery
+│   ├── route-operator.acceptance.ts               # Anvil acceptance suite for continuous operator & restart
+│   ├── automation.acceptance.ts                   # Automated local A/B/C acceptance suite
+│   ├── panel-local.ts / check-route.ts            # Local Anvil two-endpoint launcher & live RPC checker
+│   ├── testnet-run.ts / testnet-operator-demo.ts  # Journaled Fuji–Dispatch runner & policy rev 1 preparer
+│   ├── startup.test.ts                            # Production build & HTTP serving smoke tests
+│   └── panel.browser.ts / phase9.browser.ts       # Playwright desktop (1280px) & mobile (390px) E2E suites
+├── apps/web/                       # React 19 + Vite 6 + viem v2 Unified 4-View Frontend
+│   ├── main.tsx                    # Client router: / · ?usdt · ?testnet · ?app
+│   ├── LandingPage.tsx             # 5-act landing experience with live decide.ts simulator & contracts table
+│   ├── UsdtYieldDemo.tsx           # Live Avalanche C-Chain (43114) Aave V3 vs BENQI yield terminal
+│   ├── LivePanel.tsx               # Live Fuji ↔ Dispatch ICM/ICTT treasury terminal
 │   ├── NetworkPolicy.tsx           # On-chain operator policy & ICM pool confirmation panel
-│   ├── Panel.tsx                   # Local Anvil 31337 two-endpoint interactive sandbox cockpit
-│   ├── Automation.tsx              # Local operator policy management & status monitor
+│   ├── Panel.tsx / Automation.tsx  # Local Anvil 31337 sandbox terminal & policy automation UI
 │   ├── TestnetHistory.tsx          # On-demand Fuji/Dispatch event log reader
-│   ├── ui.tsx / LiquidGlass.tsx    # Shared brand mark, RouteCorridorVisual, PhaseStepper & Liquid Glass defs
-│   ├── panel.css                   # Unified monochrome obsidian & brushed-titanium design system
-│   ├── components/ui/              # Self-contained WebGL2 & interactive hero/CTA components
-│   │   ├── cloud-ledge-hero.tsx    # Multi-layer Alpine parallax hero with variable-axis typography
-│   │   ├── tessera-vista-hero.tsx  # WebGL2 coarse-to-fine live mosaic shader with pointer loupe
-│   │   └── final-cta-banner.tsx    # WebGL2 interactive optical blinds CTA with click ripples
+│   ├── ui.tsx / LiquidGlass.tsx    # Shared 4-page navigation, BrandMark, PhaseStepper & glass defs
+│   ├── panel.css                   # Unified Alpine obsidian, Avalanche crimson & hairline terminal styles
+│   ├── components/ui/              # WebGL2 & interactive parallax/mosaic/optical-blinds components
 │   └── public/                     # Local brand assets (favicon.svg, awis-logo.svg, Alpine art, deployments JSON)
-└── docs/                           # Deep engineering docs, acceptance reports & preview assets
-    ├── ARCHITECTURE.md             # Architectural decisions & trust boundaries
-    ├── PRODUCT.md                  # Product scope & user model
-    ├── ROUTE.md                    # Avalanche Fuji ↔ Dispatch route feasibility & phase dependencies
-    ├── TESTNET-RUN.md              # Block-by-block live Fuji–Dispatch & Aave V3 Fuji gas reconciliation
-    ├── MVP-ACCEPTANCE.md           # Local A/B/C & Testnet acceptance evidence
-    ├── HANDOFF.md                  # Current milestone status & remaining production-pilot tasks
-    └── assets/                     # Banner & live UI screenshots
+└── docs/                           # Architecture, acceptance evidence, receipts & UI screenshots
+    ├── ARCHITECTURE.md / PRODUCT.md / ROUTE.md
+    ├── TESTNET-RUN.md / MVP-ACCEPTANCE.md / HANDOFF.md
+    └── assets/                     # Brand banner & 4 live UI preview screenshots
 ```
 
 ---
