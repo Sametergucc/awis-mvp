@@ -13,13 +13,21 @@
   </p>
 
   <p>
+    <a href="https://awis-mvp.vercel.app/"><strong>Live App ↗</strong></a> ·
+    <a href="https://awis-mvp.vercel.app/?usdt"><strong>Live C-Chain USDT Comparator ↗</strong></a> ·
+    <a href="https://awis-mvp.vercel.app/?testnet"><strong>Fuji ↔ Dispatch Testnet ↗</strong></a> ·
+    <a href="https://awis-mvp.vercel.app/?app"><strong>Local Sandbox ↗</strong></a>
+  </p>
+
+  <p>
     <img src="https://img.shields.io/badge/Avalanche-ICM%20%26%20ICTT-E84142?style=flat-square&logo=avalanche&logoColor=white" alt="Avalanche ICM & ICTT" />
+    <img src="https://img.shields.io/badge/C--Chain%20Mainnet-Aave%20V3%20%C2%B7%20BENQI-E84142?style=flat-square" alt="C-Chain Mainnet Aave V3 and BENQI" />
     <img src="https://img.shields.io/badge/Solidity-0.8.30-111318?style=flat-square&logo=solidity&logoColor=white" alt="Solidity 0.8.30" />
     <img src="https://img.shields.io/badge/OpenZeppelin-5.4.0%20ERC--4626-111318?style=flat-square" alt="OpenZeppelin 5.4.0 ERC-4626" />
     <img src="https://img.shields.io/badge/Foundry-10%2F10%20Passing-166534?style=flat-square" alt="Foundry 10/10 Passing" />
     <img src="https://img.shields.io/badge/Node%20Tests-17%2F17%20Passing-166534?style=flat-square" alt="Node Tests 17/17 Passing" />
-    <img src="https://img.shields.io/badge/Frontend-React%2019%20%C2%B7%20Vite%206%20%C2%B7%20viem%202-111318?style=flat-square" alt="React 19 Vite 6 viem 2" />
-    <img src="https://img.shields.io/badge/Fuji%20%E2%86%94%20Dispatch-Live%20Verified-065f46?style=flat-square" alt="Fuji Dispatch Live Verified" />
+    <img src="https://img.shields.io/badge/CI-GitHub%20Actions-065f46?style=flat-square&logo=githubactions&logoColor=white" alt="GitHub Actions CI" />
+    <img src="https://img.shields.io/badge/Deploy-Vercel%20Live-111318?style=flat-square&logo=vercel&logoColor=white" alt="Vercel Deployment" />
   </p>
 
   <p>
@@ -28,8 +36,9 @@
     <a href="#system-architecture">Architecture &amp; Diagrams</a> ·
     <a href="#deterministic-decision-engine">Decision Math</a> ·
     <a href="#smart-contract-security-invariants">Security Invariants</a> ·
-    <a href="#verified-live-avalanche-testnet-proofs">Live Testnet Proofs</a> ·
-    <a href="#quickstart--verification">Quickstart</a>
+    <a href="#verified-live-avalanche-on-chain-proofs">Live On-Chain Proofs</a> ·
+    <a href="#quickstart--verification">Quickstart</a> ·
+    <a href="#verifier-checklist">Verifier Checklist</a>
   </p>
 </div>
 
