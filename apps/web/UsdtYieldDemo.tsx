@@ -46,9 +46,9 @@ export function UsdtYieldDemo() {
   const comparison=snapshot&&valid&&!invalidCosts?rankUsdtYields(snapshot,amount,days,now,costs):undefined;
   const leader=comparison?.leaders[0];
 
-  return <><header><b>AWIS</b><span>USDT getiri demosu</span><small>Avalanche C-Chain · Salt okunur</small></header>
+  return <div className="usdt-demo"><header><b>AWIS</b><span>USDT getiri demosu</span><small>Avalanche C-Chain · Salt okunur</small></header>
     <main>
-      <a href="?">Hazine demosuna dön</a>
+      <a href="?">AWIS ana sayfasına dön</a>
       <h1>USDT havuzlarını karşılaştır</h1>
       <p>Aynı tutar ve vadede Aave V3 ile BENQI’nin güncel arz faizini kullanarak tahmini kazancı karşılaştır.</p>
       <section>
@@ -63,7 +63,7 @@ export function UsdtYieldDemo() {
           {usdtPools.map(({id,name})=><p key={id}>{name} gas örnekleri {gasSamples[id]?.map(sample=>
             <span key={sample.hash}> · <a href={`https://snowtrace.io/tx/${sample.hash}`}>{sample.operation} ({String(sample.units)} gas)</a></span>)}</p>)}
         </details>
-        <button onClick={()=>setRefresh(value=>value+1)}>Havuz verisini yenile</button>
+        <button type="button" className="btn btn-primary" onClick={()=>setRefresh(value=>value+1)}>Havuz verisini yenile</button>
       </section>
       <p role="status">{error || (!snapshot?'Havuz verileri okunuyor…':'')}</p>
       {snapshot&&<small>Blok {String(snapshot.block)} · {date(snapshot.observed)} TSİ</small>}
@@ -81,5 +81,5 @@ export function UsdtYieldDemo() {
           <small>{row.source}</small><code>{row.address}</code>
         </article>)}
       </section>}
-    </main></>;
+    </main></div>;
 }
