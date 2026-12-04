@@ -13,11 +13,11 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Avalanche-ICM%20%26%20ICTT-050608?style=flat-square&logo=avalanche&logoColor=white" alt="Avalanche ICM & ICTT" />
+    <img src="https://img.shields.io/badge/Avalanche-ICM%20%26%20ICTT-E84142?style=flat-square&logo=avalanche&logoColor=white" alt="Avalanche ICM & ICTT" />
     <img src="https://img.shields.io/badge/Solidity-0.8.30-111318?style=flat-square&logo=solidity&logoColor=white" alt="Solidity 0.8.30" />
     <img src="https://img.shields.io/badge/OpenZeppelin-5.4.0%20ERC--4626-111318?style=flat-square" alt="OpenZeppelin 5.4.0 ERC-4626" />
     <img src="https://img.shields.io/badge/Foundry-10%2F10%20Passing-166534?style=flat-square" alt="Foundry 10/10 Passing" />
-    <img src="https://img.shields.io/badge/Node%20Tests-5%2F5%20Passing-166534?style=flat-square" alt="Node Tests 5/5 Passing" />
+    <img src="https://img.shields.io/badge/Node%20Tests-11%2F11%20Passing-166534?style=flat-square" alt="Node Tests 11/11 Passing" />
     <img src="https://img.shields.io/badge/Frontend-React%2019%20%C2%B7%20Vite%206%20%C2%B7%20viem%202-111318?style=flat-square" alt="React 19 Vite 6 viem 2" />
     <img src="https://img.shields.io/badge/Fuji%20%E2%86%94%20Dispatch-Live%20Verified-065f46?style=flat-square" alt="Fuji Dispatch Live Verified" />
   </p>
@@ -39,7 +39,7 @@
 
 **AWIS** solves a concrete institutional Web3 treasury problem: DAOs, protocols, and on-chain companies hold operational stablecoins on one chain (e.g., Avalanche C-Chain) to cover upcoming payroll and vendor payouts, leaving idle capital earning **0%**, while higher-yield ERC-4626 vaults exist on another Avalanche L1 (e.g., Dispatch). Moving funds manually across chains risks breaching payment reserves, losing money to hidden 4-leg bridge/gas fees, suffering bridge downtime past payment due dates, or granting unbounded custody to bots.
 
-**AWIS eliminates every one of these failure modes through three layers working in concert:**
+**AWIS addresses these failure modes with three coupled components:**
 1. **Atomic On-Chain Reserve Enforcement (`AsyncRoute.sol` & `Treasury.sol`):** At funding time, if the treasury wallet's post-transfer balance falls even 1 base unit below the declared payment reserve, the entire transaction reverts atomically.
 2. **Deterministic Conservative Decision Engine (`services/decision.ts`):** Pure `BigInt` valuation computing exact interest spread (rounded down), 4-leg FX-converted costs (`outbound`, `entry`, `exit`, `inbound`, each rounded up), bridge transit downtime, break-even seconds, and a canonical `keccak256` quote ID. Missing or stale data (`> 300s`) strictly fails closed (`veri yetersiz`).
 3. **Policy-Bounded Cross-Chain Automation (`AsyncRoute.sol` + `services/operator.ts`):** After a first manual deposit is cryptographically acknowledged from the target L1 back to the source chain via **Avalanche ICM (Teleporter)**, the treasury owner can sign a versioned policy (`operator`, `limit`, `minNet`, `expiry`, `reserve`). Operators can never raise limits, redirect funds, replay quotes, bypass freshness/reserve checks, or call `withdraw()`.
@@ -48,16 +48,16 @@
 |---|---|
 | **Avalanche Native Stack** | Native **Avalanche ICM (Teleporter)** cross-chain messaging (`sendCrossChainMessage`, `receiveTeleporterMessage`) + **ICTT** (`sendAndCall`, 6-arg `receiveTokens`) live between **Fuji C-Chain (`43113`)** and **Dispatch L1 (`779672`)**. |
 | **Smart Contracts** | Solidity `0.8.30`, OpenZeppelin `5.4.0`, ERC-4626 vault standard. [AsyncRoute.sol](contracts/src/AsyncRoute.sol) (6-stage cross-chain state machine + versioned operator policy) & [Treasury.sol](contracts/src/Treasury.sol) (single-chain ERC-4626 vault + guardian pause). |
-| **Live Testnet Verification** | **Completed real Fuji ↔ Dispatch round-trips** on Dec 4, 2026: manual deployment, ICM peer binding, `0.1 test USDC` outbound → Dispatch ERC-4626 deposit → ICM pool confirmation → Policy Rev 1 → operator-initiated allocation → full redemption & return to Fuji treasury (`20.00` start → `20.00` end, `0` outstanding). All tx hashes linked below. |
+| **Live Testnet Verification** | **Completed real Fuji ↔ Dispatch & Aave V3 Fuji round-trips** on Dec 4–5, 2026: manual deployment, ICM peer binding, `0.1 test USDC` outbound → Dispatch ERC-4626 deposit → ICM pool confirmation → encrypted-keystore continuous operator allocation, policy revocation & withdrawal, plus an Aave V3 Fuji source-chain supply/withdraw round-trip (`20.00` start → `20.00` end, `0` outstanding). All tx hashes linked below. |
 | **Deterministic Engine** | Zero floating-point math (`BigInt` only). Canonical sorted-JSON `keccak256("awis-quote-v1:" + record)` quote IDs, conservative ceiling/floor rounding, strict 300s observation freshness window, fail-closed `veri yetersiz` on incomplete public market feeds. |
-| **Frontend & UX** | Zero-bloat React 19 + Vite 6 + `viem` v2 application featuring an Alpine monochrome WebGL2 landing experience (`/`), live **Fuji ↔ Dispatch Testnet Cockpit** (`/?testnet`), and **Anvil 31337 Local Sandbox** (`/?app`) with EIP-6963 wallet detection, pre-send `eth_call` simulation, and pending tx locks. |
-| **Automated Verification** | `npm test` verifies TypeScript (`tsc --noEmit`), Vite production build, **5/5 Node unit & HTTP tests**, and **10/10 Foundry contract tests**. Playwright E2E scripts verify `1280px` desktop & `390px` mobile layouts with zero horizontal overflow. |
+| **Frontend & UX** | Direct React 19 + Vite 6 + `viem` v2 application with an interactive landing page (`/`), live **Fuji ↔ Dispatch Testnet Cockpit** (`/?testnet`), and **Anvil 31337 Local Sandbox** (`/?app`) featuring EIP-6963 wallet detection, pre-send `eth_call` simulation, and pending tx locks. |
+| **Automated Verification** | `npm test` verifies TypeScript (`tsc --noEmit`), Vite production build, **11/11 Node unit & HTTP tests**, and **10/10 Foundry contract tests**. Playwright E2E scripts verify `1280px` desktop & `390px` mobile layouts with zero horizontal overflow. |
 
 ---
 
 ## Interface Preview
 
-AWIS pairs a monochrome obsidian & brushed-titanium editorial landing page with high-contrast, institutional treasury cockpits for both live Avalanche testnets (`?testnet`) and local two-chain simulation (`?app`).
+AWIS pairs an Alpine obsidian and Avalanche crimson landing page with high-contrast treasury cockpits for both live Avalanche testnets (`?testnet`) and local two-chain simulation (`?app`).
 
 ### 1. Landing Page — Layered Alpine Parallax & Live Protocol Showcase (`/`)
 <img src="docs/assets/preview-landing.png" alt="AWIS Landing Page — Alpine Horizon Parallax Hero" width="100%" />
@@ -215,7 +215,7 @@ All contracts below are deployed and verified on **Avalanche Fuji C-Chain (`4311
 
 ### Completed Live Round-Trip Receipts (Dec 4–5, 2026)
 
-> **Reconciliation:** Starting treasury balance `20.00 test USDC` → `0.10 test USDC` bridged, deposited into Dispatch ERC-4626 pool, redeemed, bridged back, and withdrawn (both manually and via encrypted-keystore continuous operator with policy revocation), plus a real **Aave V3 Fuji** source-chain supply/withdraw round-trip → Ending treasury balance **`20.00 test USDC`**, open principal **`0`**. Outbound token delivery completed in **3 seconds** across Fuji → Dispatch! Full gas & block accounting in [`docs/TESTNET-RUN.md`](docs/TESTNET-RUN.md) and [`docs/MVP-ACCEPTANCE.md`](docs/MVP-ACCEPTANCE.md).
+> **Reconciliation:** Starting treasury balance `20.00 test USDC` → `0.10 test USDC` bridged, deposited into Dispatch ERC-4626 pool, redeemed, bridged back, and withdrawn (both manually and via encrypted-keystore continuous operator with policy revocation), plus a real **Aave V3 Fuji** source-chain supply/withdraw round-trip → Ending treasury balance **`20.00 test USDC`**, open principal **`0`**. Outbound token delivery completed in **3 seconds** across Fuji → Dispatch. Full gas & block accounting in [`docs/TESTNET-RUN.md`](docs/TESTNET-RUN.md) and [`docs/MVP-ACCEPTANCE.md`](docs/MVP-ACCEPTANCE.md).
 
 | Stage | Network & Block | Transaction Receipt |
 |---|---|---|
@@ -363,7 +363,7 @@ AWIS maintains strict transparency between **verified MVP evidence** and **remai
   - Real completed Fuji (`43113`) ↔ Dispatch (`779672`) manual and encrypted-keystore continuous operator round-trips with policy revocation via live Avalanche ICM/ICTT relayers (`20.00` → `20.00 test USDC`, `0` open principal).
   - Real completed **Aave V3 Fuji** source-chain treasury round-trip (`0.1 test USDC` approve/supply/withdraw, `20 → 19.9 → 20 test USDC`, `448,314 gas`).
   - Full local A/B/C automation, pre-receipt crash-restart recovery (`test:route-operator`), and deterministic rejection proofs.
-  - Production-grade, responsive frontend across Landing, Testnet Cockpit, and Local Sandbox.
+  - Responsive React 19 frontend across Landing, Testnet Cockpit, and Local Sandbox.
 - **Next Milestones for Mainnet Pilot:**
   1. Connect a live production destination-chain ERC-4626 yield source & verified real-time FX/relayer-fee oracle feeds to enable autonomous economic execution beyond `veri yetersiz`.
   2. Migrate the encrypted-keystore operator signer to HSM/KMS or MPC infrastructure for production custody.
@@ -375,9 +375,9 @@ AWIS maintains strict transparency between **verified MVP evidence** and **remai
 
 | Time | Screen | Key Talking Points & Proof |
 |---|---|---|
-| **0:00 – 0:35** | `/` → `/?testnet` | Open Landing Page (`hazine` Alpine parallax + live `decide.ts` simulator), then click **Launch App**. Show Fuji balance (`20 USDC`), zero baseline idle yield, and fail-closed **`veri yetersiz`** badge proving AWIS never fakes market rates. |
+| **0:00 – 0:35** | `/` → `/?testnet` | Open Landing Page (`awis` Alpine parallax + live `decide.ts` simulator), then click **Launch App**. Show Fuji balance (`20 USDC`), zero baseline idle yield, and fail-closed **`veri yetersiz`** badge proving AWIS never fakes market rates. |
 | **0:35 – 1:10** | `/?testnet` + [`TESTNET-RUN.md`](docs/TESTNET-RUN.md) | Point to verified Fuji `43113` & Dispatch `779672` contracts, 3-second outbound ICTT delivery, ICM pool confirmation, and reconciled `0.1 test USDC` round-trip receipts on Snowtrace & Subnets Explorer. |
-| **1:10 – 1:50** | `/?app` (`panel:local`) | Switch seamlessly via the floating Liquid Glass segmented toggle to **Yerel 31337**. Connect test wallet (`1000 TEST`), compare routes (`decide.ts`), sign allocation, invest in ERC-4626 Pool B, recall, and withdraw back to `1000 TEST`. |
+| **1:10 – 1:50** | `/?app` (`panel:local`) | Switch via the top segmented toggle to **Yerel 31337**. Connect test wallet (`1000 TEST`), compare routes (`decide.ts`), sign allocation, invest in ERC-4626 Pool B, recall, and withdraw back to `1000 TEST`. |
 | **1:50 – 2:30** | `/?app` (Otomasyon tab) + `npm run test:automation` | Activate Policy Revision 1 (`150 TEST` limit, `0.01 TEST` minNet, `24h` expiry). Watch stateless operator allocate `100 TEST`, survive process restart via on-chain event replay, and track open principal. |
 | **2:30 – 3:00** | `test:automation` output | Show deterministic blocking on high fees, stale `600s` data, and limit overflow, followed by instant `revokePolicy()` and full treasury withdrawal back to `1000 TEST`. |
 

@@ -19,12 +19,12 @@ const STYLES = `
 }
 
 .fcb-section {
-  --cta-void: #050608;
+  --cta-void: #06070a;
   --cta-ink: #ffffff;
   --cta-paper: #f4f6fa;
   --cta-signal: #ffffff;
-  --cta-signal-ink: #050608;
-  --cta-accent: #cbd5e1;
+  --cta-signal-ink: #06070a;
+  --cta-accent: #e84142;
 
   position: relative;
   z-index: 2;
@@ -91,14 +91,14 @@ const STYLES = `
   background:
     linear-gradient(
       102deg,
-      rgba(5, 6, 8, 0.88) 0%,
-      rgba(5, 6, 8, 0.54) 48%,
-      rgba(5, 6, 8, 0.24) 100%
+      rgba(6, 7, 10, 0.88) 0%,
+      rgba(6, 7, 10, 0.52) 48%,
+      rgba(6, 7, 10, 0.2) 100%
     ),
     radial-gradient(
       85% 80% at 80% 48%,
-      rgba(220, 228, 244, 0.14),
-      transparent 65%
+      rgba(232, 65, 66, 0.28),
+      transparent 64%
     );
 }
 
@@ -123,16 +123,15 @@ const STYLES = `
   margin: 0;
   font-family: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
   font-size: var(--cta-eyebrow);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: rgba(244, 246, 250, 0.72);
+  color: #ff9b9c;
 }
 
 .fcb-eyebrowRule {
   width: clamp(1rem, 2.8cqw, 1.6rem);
-  height: 1px;
-  background: rgba(255, 255, 255, 0.45);
+  height: 1.5px;
+  background: #e84142;
 }
 
 .fcb-heading {
@@ -923,7 +922,7 @@ export type FinalCtaBannerProps = {
 };
 
 export default function FinalCtaBanner({
-  eyebrow = 'AVALANCHE FUJİ · DİSPATCH HAZİNESİ',
+  eyebrow = 'AVALANCHE FUJI · DISPATCH HAZİNESİ',
   heading = 'Rezervini koru, atıl hazineyi zincirde çalıştır.',
   body = 'Ödeme rezervini cüzdanda kilitleyip doğrulanmış 4 bacaklı maliyet hesabı ile zincirler arası getiri rotasını hemen test et.',
   primaryLabel = 'Launch App',
@@ -932,7 +931,7 @@ export default function FinalCtaBanner({
   secondaryLabel = 'Yerel Sandbox’ı aç',
   secondaryHref = '?app',
   onSecondaryClick,
-  gradientColors = ['#d8dfe9', '#5a6275', '#1d212b', '#07080c'],
+  gradientColors = ['#ff6b6d', '#c92a35', '#2a1019', '#08090e'],
   className = '',
 }: FinalCtaBannerProps) {
   useInjectStyles();
@@ -953,16 +952,16 @@ export default function FinalCtaBanner({
             angle={18}
             blindCount={16}
             blindMinWidth={58}
-            spotlightRadius={0.54}
-            shine={0.44}
-            relief={0.56}
-            glow={0.36}
+            spotlightRadius={0.56}
+            shine={0.48}
+            relief={0.58}
+            glow={0.42}
             sway={0.32}
             hoverTilt={0.65}
             clickEffect="ripple"
-            noise={0.22}
+            noise={0.2}
             shineDirection="left"
-            lightColor="#e6ecf5"
+            lightColor="#ffd4d6"
             idle="drift"
             mixBlendMode="normal"
             lightMode={false}

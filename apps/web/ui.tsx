@@ -42,10 +42,11 @@ export function BrandMark({ size = 30 }: { size?: number }) {
         />
         <path
           d="M15 36.8C22.5 31.2 41.5 31.2 49 36.8"
-          stroke="#FFFFFF"
-          strokeWidth="3.2"
+          stroke="#E84142"
+          strokeWidth="3.4"
           strokeLinecap="round"
         />
+        <circle cx="49" cy="36.8" r="3" fill="#E84142" />
       </svg>
     </span>
   );

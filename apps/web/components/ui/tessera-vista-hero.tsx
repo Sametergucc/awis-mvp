@@ -34,11 +34,12 @@ export type TesseraVistaHeroProps = {
   height?: string | number;
   showNav?: boolean;
   asSectionHeading?: boolean;
+  proofs?: { label: string; value: string }[];
   className?: string;
 };
 
 const CSS =
-  '.tv-root{--tv-page:#050608;--tv-ink:#f5f5f7;--tv-muted:#a3a9b8;--tv-soft:rgba(255,255,255,0.065);--tv-line:rgba(255,255,255,0.09);--tv-logo:#7c8291;position:relative;width:100%;overflow:hidden;container-type:size;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:var(--tv-page);color:var(--tv-ink);font-family:"Plus Jakarta Sans",ui-sans-serif,system-ui,sans-serif;isolation:isolate;--tv-g:clamp(18px,3.6cqw,56px)}' +
+  '.tv-root{--tv-page:#06070a;--tv-ink:#ffffff;--tv-muted:#c4cede;--tv-soft:rgba(255,255,255,0.075);--tv-line:rgba(255,255,255,0.11);--tv-logo:#9aa5ba;position:relative;width:100%;overflow:hidden;container-type:size;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:var(--tv-page);color:var(--tv-ink);font-family:"Plus Jakarta Sans",ui-sans-serif,system-ui,sans-serif;isolation:isolate;--tv-g:clamp(18px,3.6cqw,56px)}' +
   '.tv-root.tv-nonav{grid-template-rows:minmax(0,1fr) auto auto}' +
   '.tv-root *{box-sizing:border-box}' +
   '.tv-root img{max-width:none;display:block}' +
@@ -66,17 +67,20 @@ const CSS =
   '.tv-sheet ul{list-style:none;margin:0;padding:0;display:grid}' +
   '.tv-sheet li a{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;border-radius:12px;font-size:15px;transition:background .22s}' +
   '.tv-sheet li a:hover,.tv-sheet li a:focus-visible{background:var(--tv-soft)}' +
-  '.tv-band{position:relative;min-height:0;overflow:hidden;background:#040507;touch-action:pan-y;border-top:1px solid var(--tv-line);border-bottom:1px solid var(--tv-line)}' +
-  '.tv-band::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 24px 48px -28px rgba(5,6,8,.7),inset 0 -24px 48px -28px rgba(5,6,8,.85)}' +
+  '.tv-band{position:relative;min-height:0;overflow:hidden;background:#040508;touch-action:pan-y;border-top:1px solid var(--tv-line);border-bottom:1px solid var(--tv-line)}' +
+  '.tv-band::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 64% 58% at 84% 24%,rgba(232,65,66,.2),transparent 62%),radial-gradient(ellipse 56% 52% at 18% 72%,rgba(120,164,232,.14),transparent 60%);box-shadow:inset 0 24px 48px -28px rgba(6,7,10,.76),inset 0 -24px 48px -28px rgba(6,7,10,.9)}' +
   '.tv-band canvas,.tv-band img{position:absolute;inset:0;width:100%;height:100%}' +
   '.tv-band img{object-fit:cover;opacity:0;transition:opacity 1s ease}' +
   '.tv-band[data-fallback=true] img{opacity:1}' +
-  '.tv-hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,29cqw,390px);column-gap:clamp(24px,4cqw,64px);align-items:center;padding:clamp(20px,4.8cqh,48px) var(--tv-g);--tv-fs:min(4.7cqw,8.1cqh,86px)}' +
+  '.tv-hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,34cqw,460px);column-gap:clamp(24px,4cqw,64px);align-items:center;padding:clamp(20px,4.8cqh,48px) var(--tv-g);--tv-fs:min(4.7cqw,8.1cqh,86px)}' +
   '.tv-h1{margin:0;font-family:"Instrument Serif",ui-serif,Georgia,serif;font-weight:400;font-size:var(--tv-fs);line-height:.96;letter-spacing:-.022em}' +
   '.tv-l{display:block;white-space:nowrap}' +
-  '.tv-l-muted{color:var(--tv-muted);font-style:italic}' +
+  '.tv-l-muted{color:#ff9b9c;font-style:italic}' +
   '.tv-aside{display:grid;gap:clamp(14px,2.4cqh,20px);justify-items:start}' +
-  '.tv-aside p{margin:0;max-width:38ch;font-size:clamp(13px,1.8cqh,14.5px);line-height:1.56;color:var(--tv-muted)}' +
+  '.tv-aside p{margin:0;max-width:42ch;font-size:clamp(13.5px,1.8cqh,15px);line-height:1.58;color:var(--tv-muted)}' +
+  '.tv-proofs{display:flex;flex-wrap:wrap;gap:8px;width:100%}' +
+  '.tv-proof{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;color:#e6ecf5}' +
+  '.tv-proof b{color:#ff8a8b;font-weight:600}' +
   '.tv-ctas{display:flex;flex-wrap:wrap;gap:10px}' +
   '.tv-cta{display:inline-flex;align-items:center;gap:8px;height:clamp(38px,5.2cqh,44px);padding:0 clamp(16px,1.6cqw,20px);border-radius:999px;font-size:13.5px;font-weight:600;white-space:nowrap;transition:transform .32s cubic-bezier(.2,.7,.2,1),box-shadow .32s,background .25s,border-color .25s}' +
   '.tv-cta svg{width:14px;height:14px;flex:none;transition:transform .55s cubic-bezier(.2,.7,.2,1)}' +
@@ -210,6 +214,7 @@ export default function TesseraVistaHero({
   height = 'min(100svh, 900px)',
   showNav = true,
   asSectionHeading = false,
+  proofs,
   className = '',
 }: TesseraVistaHeroProps) {
   const bandRef = useRef<HTMLDivElement | null>(null);
@@ -626,24 +631,35 @@ export default function TesseraVistaHero({
           <p className="tv-in" style={d(0.84)}>
             {body}
           </p>
-          <div className="tv-ctas tv-in" style={d(1.02)}>
-            <a className="tv-cta tv-fill" href={primary.href} onClick={primary.onClick}>
-              <svg viewBox="0 0 14 14" aria-hidden="true">
-                <rect x="1" y="1" width="5" height="5" rx="1" fill="currentColor" />
-                <rect x="8" y="1" width="5" height="5" rx="1" fill="currentColor" opacity=".55" />
-                <rect x="1" y="8" width="5" height="5" rx="1" fill="currentColor" opacity=".55" />
-                <rect x="8" y="8" width="5" height="5" rx="1" fill="currentColor" />
-              </svg>
-              {primary.label}
-            </a>
-            <a className="tv-cta tv-soft" href={secondary.href} onClick={secondary.onClick}>
-              {secondary.label}
-            </a>
-          </div>
+          {proofs && proofs.length > 0 ? (
+            <div className="tv-proofs tv-in" style={d(1.02)}>
+              {proofs.map((item) => (
+                <span key={item.label} className="tv-proof">
+                  <b>{item.value}</b>
+                  <span>{item.label}</span>
+                </span>
+              ))}
+            </div>
+          ) : (
+            <div className="tv-ctas tv-in" style={d(1.02)}>
+              <a className="tv-cta tv-fill" href={primary.href} onClick={primary.onClick}>
+                <svg viewBox="0 0 14 14" aria-hidden="true">
+                  <rect x="1" y="1" width="5" height="5" rx="1" fill="currentColor" />
+                  <rect x="8" y="1" width="5" height="5" rx="1" fill="currentColor" opacity=".55" />
+                  <rect x="1" y="8" width="5" height="5" rx="1" fill="currentColor" opacity=".55" />
+                  <rect x="8" y="8" width="5" height="5" rx="1" fill="currentColor" />
+                </svg>
+                {primary.label}
+              </a>
+              <a className="tv-cta tv-soft" href={secondary.href} onClick={secondary.onClick}>
+                {secondary.label}
+              </a>
+            </div>
+          )}
         </div>
       </section>
 
-      <div className="tv-strip tv-in" style={d(1.25)} aria-label="Protokol altyapısı">
+      <div className="tv-strip tv-in" style={d(1.25)} aria-label="Protokol altyapısı" lang="en">
         <div className="tv-track">
           <div className="tv-set">{logos}</div>
           <div className="tv-set" aria-hidden="true">

@@ -111,11 +111,12 @@ function KeyEmblem() {
       <defs>
         <linearGradient id="keyMetal" x1="8" y1="8" x2="40" y2="40" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="50%" stopColor="#B8C0CE" />
-          <stop offset="100%" stopColor="#5D6472" />
+          <stop offset="52%" stopColor="#F5A3A4" />
+          <stop offset="100%" stopColor="#E84142" />
         </linearGradient>
       </defs>
       <circle cx="18" cy="30" r="7.4" stroke="url(#keyMetal)" strokeWidth="4" />
+      <circle cx="18" cy="30" r="2.2" fill="#E84142" />
       <path
         d="M23.5 24.5L36.5 11.5M32.2 15.8L36.2 19.8M36.5 11.5L40 15"
         stroke="url(#keyMetal)"
@@ -258,19 +259,17 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
         </nav>
       </div>
 
-      {/* ====================================================================
-          ACT 1: AWIS ALPINE HORIZON OPENING HERO (100svh PARALLAX)
-          ==================================================================== */}
+      {/* ACT 1: ALPINE HORIZON OPENING HERO */}
       <CloudLedgeHero
         id="top"
         height="min(100svh, 900px)"
-        eyebrow="AVALANCHE FUJİ · DİSPATCH ÜZERİNDE"
-        word="hazine"
+        eyebrow="AVALANCHE FUJI · DISPATCH ÜZERİNDE"
+        word="awis"
         blurb="Ödeme rezervini koruyan, net getiri farkı kanıtlanmadan fon taşımayan deterministik Web3 hazine yönlendirmesi."
         ctaLabel="Launch App"
         ctaHref="?testnet"
         onCtaClick={openTestnet}
-        name="AWIS"
+        name="AVALANCHE ICM · ICTT"
         note="Yerel EVM · 31337 Sandbox"
         noteHref="?app"
         onNoteClick={openLocal}
@@ -279,9 +278,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
         immediate
       />
 
-      {/* ====================================================================
-          ACT 2: ARCHITECTURAL CAPABILITIES (LILIX 3D CHOREOGRAPHY + SPOTLIGHT)
-          ==================================================================== */}
+      {/* ACT 2: CORE ARCHITECTURE CARDS */}
       <section
         id="mimari"
         ref={showcaseView.ref}
@@ -324,29 +321,29 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
                 <svg className="lilix-globe-arc" viewBox="0 0 280 120" fill="none" aria-hidden="true">
                   <defs>
                     <linearGradient id="arcGlow" x1="48" y1="76" x2="232" y2="56" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="rgba(255,255,255,0.2)" />
-                      <stop offset="50%" stopColor="#FFFFFF" />
-                      <stop offset="100%" stopColor="rgba(255,255,255,0.25)" />
+                      <stop offset="0%" stopColor="#E84142" />
+                      <stop offset="52%" stopColor="#FFD2D2" />
+                      <stop offset="100%" stopColor="#34D399" />
                     </linearGradient>
                     <filter id="orbGlow" x="-50%" y="-50%" width="200%" height="200%">
-                      <feGaussianBlur stdDeviation="2.5" result="blur" />
+                      <feGaussianBlur stdDeviation="2.8" result="blur" />
                       <feMerge>
                         <feMergeNode in="blur" />
                         <feMergeNode in="SourceGraphic" />
                       </feMerge>
                     </filter>
                   </defs>
-                  <path d="M48 76 C102 22, 178 22, 232 56" stroke="rgba(255,255,255,0.18)" strokeWidth="1.4" />
+                  <path d="M48 76 C102 22, 178 22, 232 56" stroke="rgba(232,65,66,0.28)" strokeWidth="1.5" />
                   <path
                     d="M48 76 C102 22, 178 22, 232 56"
                     stroke="url(#arcGlow)"
-                    strokeWidth="1.8"
+                    strokeWidth="2.1"
                     strokeLinecap="round"
                     className="globe-arc-beam"
                   />
-                  <circle cx="48" cy="76" r="3.2" fill="#FFFFFF" />
-                  <circle cx="232" cy="56" r="3.2" fill="#FFFFFF" />
-                  <circle r="3.6" fill="#FFFFFF" filter="url(#orbGlow)">
+                  <circle cx="48" cy="76" r="3.6" fill="#E84142" />
+                  <circle cx="232" cy="56" r="3.6" fill="#34D399" />
+                  <circle r="3.8" fill="#FFFFFF" filter="url(#orbGlow)">
                     <animateMotion dur="3.4s" repeatCount="indefinite" path="M48 76 C102 22, 178 22, 232 56" />
                   </circle>
                 </svg>
@@ -465,7 +462,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
                 </div>
               </div>
 
-              <div className="ios-picker-row" style={{ marginBottom: 18 }}>
+              <div className="ios-picker-row">
                 <span className="ios-picker-label">Ödeme Vadesi</span>
                 <div className="ios-segment">
                   {PRESET_DAYS.map((d) => (
@@ -479,6 +476,17 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
                       {d} Gün
                     </button>
                   ))}
+                </div>
+              </div>
+
+              <div className="sim-assumption-grid">
+                <div className="sim-assumption-cell">
+                  <span>Kaynak → Hedef APY</span>
+                  <strong>%0.0 → %8.0</strong>
+                </div>
+                <div className="sim-assumption-cell">
+                  <span>Veri Tazelik Sınırı</span>
+                  <strong>≤ 300 sn · BigInt</strong>
                 </div>
               </div>
 
@@ -595,27 +603,26 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
         </section>
       </main>
 
-      {/* ====================================================================
-          ACT 4: TESSERA VISTA WEBGL2 LIVE MOSAIC GALLERY + MARQUEE
-          ==================================================================== */}
+      {/* ACT 4: LIVE VERIFIED TESTNET PROOF GALLERY */}
       <TesseraVistaHero
         showNav={false}
         asSectionHeading
-        height="min(82svh, 740px)"
-        title={['Rezerv cüzdanda,', 'atıl hazine zincirde.']}
-        body="Avalanche hazineleri için ödeme rezervi kilitli, 4 bacaklı maliyeti ve 300 saniyelik veri tazeliğini zincirde doğrulayan deterministik getiri yönlendirme protokolü."
-        primary={{ label: 'Launch App', href: '?testnet', onClick: openTestnet }}
-        secondary={{ label: 'Yerel Sandbox', href: '?app', onClick: openLocal }}
+        height="min(78svh, 700px)"
+        title={['Zincirde doğrulanmış,', 'ölçülebilir akış.']}
+        body="Fuji ve Dispatch test ağlarında tamamlanan gerçek ICM/ICTT gidiş-dönüşleri, şifreli operatör iptal turları ve Aave V3 Fuji kaynak havuzu mutabakatı."
+        proofs={[
+          { value: '3 sn', label: 'Fuji → Dispatch ICTT' },
+          { value: '20 → 20 USDC', label: 'Tam mutabakat' },
+          { value: '21 / 21', label: 'Foundry & Node testi' },
+        ]}
         painting="/awis-panorama.jpg"
         focus={[0.5, 0.5]}
         tile={1.65}
       />
 
-      {/* ====================================================================
-          ACT 5: INTERACTIVE WEBGL2 OPTICAL BLINDS FINAL CTA BANNER
-          ==================================================================== */}
+      {/* ACT 5: INTERACTIVE OPTICAL BLINDS FINAL CTA */}
       <FinalCtaBanner
-        eyebrow="AVALANCHE FUJİ · DİSPATCH HAZİNESİ"
+        eyebrow="AVALANCHE FUJI · DISPATCH HAZİNESİ"
         heading="Rezervini koru, atıl hazineyi zincirde çalıştır."
         body="Ödeme rezervini cüzdanda kilitleyip doğrulanmış 4 bacaklı maliyet hesabı ile zincirler arası getiri rotasını hemen test et."
         primaryLabel="Launch App"
