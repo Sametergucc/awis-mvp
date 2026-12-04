@@ -89,9 +89,12 @@ Vite terminalde yerel adresi gösterir. `npm run build` tipleri kontrol eder ve 
 
 Faz 2 başlangıcı, altı ondalıklı yerel token ve ERC-4626 test havuzuyla hazine kasasının fonlama ve geri çekim akışıdır.
 
-## Faz 13 · Üç dakikalık Türkçe demo
+## Hackathon · Üç dakikalık Türkçe demo
 
-Ekonomik karşılaştırmayı göstermek için `npm run route:economics` çalıştırın. Çıktının `comparison` alanında aynı tutar ve vade için cüzdan, Aave Fuji ve Dispatch ayrı görünür. `history` alanı tamamlanan test ağı turlarının makbuz maliyetlerini ve teslim sürelerini taşır. Hedef havuz veya zorunlu ekonomik veri eksikse `decision` değeri `veri yetersiz` ve `calls` değeri `null` olur. [Karşılaştırma örneği](docs/ROUTE.md#üç-seçenekli-karşılaştırma-ve-gas-kanıtı)
+AWIS, hazinenin ödeme rezervini koruyarak hangi rotanın masraflardan sonra avantajlı olduğunu değerlendirir. Hazine ilk tahsisi onaylar ve operatör yetkisini havuz, toplam açık anapara ve süreyle sınırlar. Kaynak, hedef ve dönüş durumları aynı pozisyon kimliğiyle izlenir.
+
+- `npm run demo:hackathon` aynı tutar ve vadede üç yerel varsayımı gösterir. Düşük giderde `taşıma öner`, yüksek giderde `yerinde kal`, eksik gider verisinde `veri yetersiz`. Çıktıda işlem çağrısı yok.
+- `npm run route:economics` Fuji ve Dispatch verilerini okur. `comparison` alanında cüzdan, Aave Fuji ve Dispatch görünüyor. `history` ve `aaveHistory` alanları tamamlanan test ağı makbuzlarını gösteriyor. Dispatch için doğrulanmış ekonomik veri eksikse karar `veri yetersiz`, `calls` değeri `null` olur. RPC yanıtı gecikirse daha önce doğrulanan karşılaştırma örneğini ve makbuzları açın. [Karşılaştırma örneği](docs/ROUTE.md#üç-seçenekli-karşılaştırma-ve-gas-kanıtı) · [İşlem makbuzları](docs/TESTNET-RUN.md)
 
 Önce `npm ci` ve `npm test` çalıştırın. Yeni Anvil oturumu için iki PowerShell terminalinde proje kökünden aynı `PANEL_DELIVERY_PAUSE_FILE` değerini ayarlayın. İlk terminal fixture'ı açar. İkinci terminalde fixture hazır olduktan sonra kabul komutunu çalıştırın.
 
@@ -112,10 +115,10 @@ Test ayrı şifreli fixture imzalayıcısı ile çalışır. Kaynak tahsisi zinc
 
 | Süre | Anlatım ve ekrandaki kanıt |
 |---|---|
-| 0:00–0:30 | “Hazine politika sürümü 2'de 19,9 test USDC ödeme rezervi ayırdı. Kaynakta boşta kalmanın baz getirisi sıfır.” Politika kaydını ve `veri yetersiz` kararını göster. |
-| 0:30–1:15 | “A senaryosunda 0,1 test USDC, Fuji'den Dispatch havuzuna gitti ve Fuji'deki hazine cüzdanına döndü.” TESTNET-RUN içindeki iki zincirdeki makbuzları, 20 → 19,9 → 20 bakiye mutabakatını ve ayrı gas giderlerini göster. |
-| 1:15–2:05 | “B senaryosunda şifreli operatör Fuji'de tek tahsis yaptı. Yeni süreç aynı pozisyonu buldu ve Dispatch'te tek yatırım imzaladı.” Kaynak ve hedef makbuzlarını, teslimat öncesi yeniden başlatma için ayrı yerel kanıtı göster. |
-| 2:05–2:40 | “C senaryosunda eski veri, yüksek masraf ve limit ayrı kontrollerde reddedildi. Hazine politikayı açık pozisyon varken iptal etti ve fondan çıkabildi.” İptal, çıkış ve 0,1 test USDC çekim makbuzlarını göster. |
-| 2:40–3:00 | “Teknik turda hazine bakiyesi tekrar 20 test USDC ve açık anapara sıfır. Ekonomik teklif için doğrulanmış getiri, maliyet kuru ve teslim tahmini bekliyoruz.” Bakiye kaydını ve `veri yetersiz` kararını göster. |
+| 0:00–0:25 | “Hazine, ödeme rezervine dokunmadan elindeki fon için en avantajlı rotayı bulmak istiyor.” Örnek tutar ve 30 günlük vadeyi göster. |
+| 0:25–1:05 | `npm run demo:hackathon` tablosunu aç. Aynı tutar ve vade için düşük masraf, yüksek masraf ve eksik veri kararlarını göster. Ardından `route:economics` çıktısında doğrulanmış hedef piyasa girdisi eksikken `calls: null` değerini göster. |
+| 1:05–2:10 | “Hazine 19,9 test USDC rezerv ayırdı ve politika 2 ile en fazla 0,1 test USDC açık anaparaya izin verdi.” Teknik turda operatörün Fuji tahsisini, Dispatch yatırımını ve aynı pozisyonun Fuji çekimini göster. Açık anapara sonunda 0. [Teknik turun makbuzları](docs/TESTNET-RUN.md#b--sürekli-operatörün-teknik-tahsisi) |
+| 2:10–2:40 | “Kasa, politika açıkken limiti aşan tahsisi reddetti. Hazine politikayı iptal ettikten sonra açık pozisyonu izleyip fonu geri çekti.” İptal ve çekim makbuzlarını göster. [İptal ve durum takibi](docs/TESTNET-RUN.md#c--politika-iptali-ve-açık-pozisyon) |
+| 2:40–3:00 | “Bağımsız protokolde de aynı test USDC’yi Aave Fuji’ye yatırıp geri aldık. Dispatch için uygun piyasa havuzu açık.” Aave çekimini ve havuz kataloğunu göster. [Aave kanıtı](docs/TESTNET-RUN.md#aave-v3-fuji--hazine-yatırma-ve-çekme-testi) · [Havuz kataloğu](docs/POOLS.md) |
 
 [Güncel MVP kabulü ve kanıtlar](docs/MVP-ACCEPTANCE.md)

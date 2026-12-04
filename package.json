@@ -9,6 +9,7 @@
   },
   "scripts": {
     "testnet:operator-demo": "node --experimental-strip-types services/testnet-operator-demo.ts",
+    "demo:hackathon": "node --experimental-strip-types services/hackathon-demo.ts",
     "testnet:operator": "node --experimental-strip-types --env-file-if-exists=.env services/testnet-operator.ts",
     "phase8": "node --experimental-strip-types services/testnet-run.ts",
     "build": "tsc --noEmit && vite build apps/web",

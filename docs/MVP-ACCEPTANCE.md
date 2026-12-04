@@ -77,7 +77,7 @@ Blok 21'de kaynak `Outbound`, hedef `Available` (henüz teslimat yok) durumunda 
 | Yüksek ücret | 20 | 0 → 0 | 0 → 0 | Her maliyet kalemi için 0,1 TEST varsayımı, net avantajı sıfırın altına indirir. |
 | İptal | 25 | 2 → 2 | 1 → 1 | Sürüm 3'te etkin yetki yok. Sürüm 2'nin açık pozisyonu aynı kimlikle izlenip geri çekildi. |
 
-`npm test` üretim derlemesi, 8 Node testi ve 10 Foundry testi ile geçti. `npm run test:route-operator` ile eşdeğer Node komutu, teslimat duraklatma dosyası etkin Anvil fixture'ında geçti. [Yeniden çalıştırma](../README.md#faz-13--üç-dakikalık-türkçe-demo)
+`npm test` üretim derlemesi, 8 Node testi ve 10 Foundry testi ile geçti. `npm run test:route-operator` ile eşdeğer Node komutu, teslimat duraklatma dosyası etkin Anvil fixture'ında geçti. [Yeniden çalıştırma](../README.md#hackathon--üç-dakikalık-türkçe-demo)
 
 ### Sürekli operatörün test ağı koşumu sonrası kabul
 
