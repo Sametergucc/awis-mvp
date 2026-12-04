@@ -1761,3 +1761,255 @@ code, .mono {
   pointer-events: none;
 }
 
+/* Developer Launchpad Quickstart Steps */
+.ws-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ws-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ws-step-item.active {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.ws-step-item.done {
+  border-color: rgba(52, 211, 153, 0.28);
+}
+
+.ws-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--hairline-strong);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.ws-step-item.done .ws-step-num {
+  color: var(--positive);
+  border-color: rgba(52, 211, 153, 0.35);
+  background: rgba(52, 211, 153, 0.1);
+}
+
+.ws-step-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.ws-step-body strong {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 5px;
+}
+
+.ws-step-body p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.ws-cmd-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px 12px 10px 14px;
+  border-radius: 12px;
+  background: #06070a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.ws-cmd-row code {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+/* Inline Signature & Quote Review Box */
+.ws-review-box {
+  margin-top: 22px;
+  padding: 22px;
+  border-radius: var(--r-md);
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.ws-review-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.ws-review-head strong {
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.ws-kv {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ws-kv > div {
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ws-kv dt {
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-bottom: 5px;
+}
+
+.ws-kv dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.ws-kv-compact {
+  margin-top: 12px;
+}
+
+.ws-kv-compact dd {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.ws-details {
+  margin-top: 14px;
+}
+
+.ws-details summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  padding: 4px 0;
+}
+
+.ws-details summary:hover {
+  color: #ffffff;
+}
+
+.ws-empty {
+  padding: 34px 24px;
+  border-radius: var(--r-md);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.3);
+  text-align: center;
+}
+
+.ws-empty .phase-stepper {
+  margin-bottom: 24px;
+  text-align: left;
+}
+
+.ws-empty strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 8px;
+}
+
+.ws-empty p {
+  margin: 0 auto;
+  max-width: 400px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.ws-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Secondary Clean Tab Bar */
+.ws-secondary {
+  margin-top: 8px;
+}
+
+.ws-tabbar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  margin-bottom: 16px;
+  border-radius: var(--r-pill);
+  background: #0f1219;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ws-tab {
+  border: 0;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.ws-tab:hover {
+  color: #ffffff;
+}
+
+.ws-tab.active {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.ws-reason-list {
+  margin: 0 0 14px;
+  padding: 0 0 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
