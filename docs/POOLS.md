@@ -6,6 +6,14 @@
 
 AWIS’in kendi Dispatch havuzuyla gerçek zincirler arası gidiş-dönüş ve bağımsız Aave V3 Fuji havuzuyla gerçek yatırma–çekme ayrı ayrı tamamlandı. İki testi tek akışta birleştiren en somut aday **Dispatch → Fuji Aave → Dispatch**. Aave’nin resmî StataTokenFactory’si, Circle Fuji test USDC için ERC-4626 adaptörünü oluşturmayı salt okunur simülasyonda kabul etti. Adaptörün mevcut kaydı sıfır, bu ters rota için yeni iki kasa ve ayrı uçtan uca kabul gerekiyor. [Test makbuzları](TESTNET-RUN.md) · [Ters rota kanıtı](ROUTE.md#havuz-araması--beam-ve-aave-ters-rota-adayı)
 
+### Dispatch sarılı test USDC taraması
+
+5 Aralık 2026 saat 02:08 TSİ’de Dispatch RPC başı **34978** idi. Avalanche Data API, sarılı USDC `0xaf1bdce8b343dc0a34dd78919a78cccd0e4a7e99` için üç sayfada **254 transfer** ve sıfır adres dahil **104 farklı taraf** döndürdü. Son indeksli transferin blok hash’i RPC başıyla eşleşti. RPC üzerinden **34579–34978** aralığında ayrıca 15 token transferi ve üç ERC-4626 `Deposit` olayı görüldü. Üç yatırma olayının yayıcısı AWIS’in teknik havuzu. [Avalanche transfer API’si](https://build.avax.network/docs/api-reference/data-api/evm-transactions/listTransfers)
+
+Transfer tarafları ve yatırma olayı yayıcıları, 34978. blokta sözleşme kodu ve token eşleşmesi açısından kontrol edildi. Kod bulunan adresler AWIS hedef kasası, sarılı token sözleşmesi ve AWIS teknik havuzuydu. `asset()` eşleşmesi yalnızca teknik havuzda görüldü. Taramada indeksli transferler ve belirtilen olay aralığı kullanıldı. Kullanılmamış veya listelenmemiş bir sözleşmenin varlığı bu yöntemle elenemez.
+
+**Doğrulanmış bağımsız alternatif.** Aave V3 Fuji `0x8B9b2AF4afB389b4a70A474dfD4AdCD4a302bb40`, blok 62112770 (02:09:06 TSİ). Altı ondalıklı Circle test USDC `0x5425890298aed601595a70AB815c96711a31Bc65` ile eşleşti ve rezerv yatırmaya açıktı. Rezervin anlık nakdi **168,478525 test USDC**, yıllık arz oranı yaklaşık **%0,09145**. Çekilebilir tutar pay sahibinin pozisyonuna ve o andaki rezerv likiditesine bağlı. Bu varlık için StataToken kaydı bu blokta da sıfır. Fuji’de Aave yatırma ve çekme makbuzları var. Dispatch → Fuji → Dispatch entegrasyonu için çalışan kaynak ağ ve ayrı kasa/adaptör kurulumu gerekiyor. [Aave Fuji dağıtımı](https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3Fuji.sol) · [Fuji yatırma ve çekme kanıtı](TESTNET-RUN.md#aave-v3-fuji--hazine-yatırma-ve-çekme-testi)
+
 ## Test ağı havuzları ve adayları
 
 | Ağ | Havuz veya ürün | Adres | Varlık ve AWIS durumu |
