@@ -391,16 +391,17 @@ npm run testnet:operator -- --review --operator=<operator-public-address>
 AWIS maintains strict transparency between **verified MVP evidence** and **remaining mainnet pilot milestones** (detailed in [`docs/HANDOFF.md`](docs/HANDOFF.md)):
 
 - **Verified & Proven Today:**
-  - Single-chain & cross-chain reserve-enforcing vaults (`Treasury.sol`, `AsyncRoute.sol`) with 10/10 Foundry tests.
-  - Pure `BigInt` deterministic quote & multi-option comparison engine (`decision.ts`, `economic-route.ts`) with fail-closed `'veri yetersiz'` safety.
+  - Single-chain & cross-chain reserve-enforcing vaults (`Treasury.sol`, `AsyncRoute.sol`) with **10/10 Foundry tests**.
+  - Pure `BigInt` deterministic quote & multi-option comparison engine (`decision.ts`, `economic-route.ts`, `usdt-yield.ts`) with fail-closed `'veri yetersiz'` safety and **17/17 Node unit & integration tests**.
+  - Live **Avalanche C-Chain Mainnet (`43114`)** read-only USDT net-yield terminal (`/?usdt`) comparing Aave V3 vs. BENQI `qiUSDTn` with Chainlink FX & 6 verified Snowtrace gas sample receipts.
   - Real completed Fuji (`43113`) ↔ Dispatch (`779672`) manual and encrypted-keystore continuous operator round-trips with policy revocation via live Avalanche ICM/ICTT relayers (`20.00` → `20.00 test USDC`, `0` open principal).
   - Real completed **Aave V3 Fuji** source-chain treasury round-trip (`0.1 test USDC` approve/supply/withdraw, `20 → 19.9 → 20 test USDC`, `448,314 gas`).
+  - Active GitHub Actions CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)), Vercel live deployment ([`awis-mvp.vercel.app`](https://awis-mvp.vercel.app/)), hardened read-only Dispatch RPC proxy ([`api/dispatch-rpc.ts`](api/dispatch-rpc.ts)), and responsive 4-view React 19 frontend verified across `1440px`, `1280px`, and `390px`.
   - Full local A/B/C automation, pre-receipt crash-restart recovery (`test:route-operator`), and deterministic rejection proofs.
-  - Responsive React 19 frontend across Landing, Testnet Cockpit, and Local Sandbox.
 - **Next Milestones for Mainnet Pilot:**
-  1. Connect a live production destination-chain ERC-4626 yield source & verified real-time FX/relayer-fee oracle feeds to enable autonomous economic execution beyond `veri yetersiz`.
-  2. Migrate the encrypted-keystore operator signer to HSM/KMS or MPC infrastructure for production custody.
-  3. Enable `.github/workflows/ci.yml` once repository workflow OAuth permissions are granted.
+  1. Connect a live production destination-chain ERC-4626 yield source & verified real-time relayer-fee oracle feeds to enable autonomous cross-chain economic execution beyond `veri yetersiz`.
+  2. Migrate the encrypted-keystore operator signer to HSM/KMS or MPC infrastructure for institutional custody.
+  3. Complete independent external smart contract audit prior to mainnet treasury TVL onboarding.
 
 ---
 
