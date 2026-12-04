@@ -8,14 +8,15 @@
     "node": "22.15.1"
   },
   "scripts": {
-    "phase8": "node services/testnet-run.mjs",
+    "phase8": "node --experimental-strip-types services/testnet-run.ts",
     "build": "tsc --noEmit && vite build apps/web",
     "dev": "vite apps/web",
-    "test": "npm run build && node --experimental-strip-types --test services/startup.test.mjs services/decision.test.mjs && forge test --root contracts",
-    "route:check": "node --env-file-if-exists=.env services/check-route.mjs",
-    "panel:local": "forge build --root contracts && node services/panel-local.mjs",
-    "operator": "node --experimental-strip-types services/operator.mjs",
-    "test:automation": "node --experimental-strip-types services/automation.acceptance.mjs"
+    "test": "npm run build && node --experimental-strip-types --test services/startup.test.ts services/decision.test.ts && forge test --root contracts",
+    "route:check": "node --experimental-strip-types --env-file-if-exists=.env services/check-route.ts",
+    "panel:local": "forge build --root contracts && node --experimental-strip-types services/panel-local.ts",
+    "operator": "node --experimental-strip-types services/operator.ts",
+    "test:automation": "node --experimental-strip-types services/automation.acceptance.ts",
+    "phase8:sign": "node --experimental-strip-types services/testnet-sign.ts"
   },
   "dependencies": {
     "@openzeppelin/contracts": "5.4.0",
@@ -24,6 +25,7 @@
     "viem": "2.38.5"
   },
   "devDependencies": {
+    "@types/node": "22.15.3",
     "@types/react": "19.1.10",
     "@types/react-dom": "19.1.7",
     "playwright-core": "1.55.1",

@@ -12,12 +12,15 @@ test('Boşta tutma karşılaştırması ve bekleyen havuz işlem yürütmez', ()
 test('Üretim sayfası ve JavaScript paketi yerel HTTP üzerinden sunulur', async t => {
   const server = await preview({root:'apps/web', preview:{host:'127.0.0.1',port:0}});
   t.after(() => server.close());
-  const origin = 'http://127.0.0.1:' + server.httpServer.address().port;
+  const address=server.httpServer?.address();
+  assert.ok(address && typeof address!=='string');
+  const origin = 'http://127.0.0.1:' + address.port;
   const res = await fetch(origin);
   assert.equal(res.status, 200);
   const html = await res.text();
   assert.match(html, /lang="tr"/);
-  const asset = html.match(/src="([^"]+\.js)"/)[1];
+  const asset = html.match(/src="([^"]+\.js)"/)?.[1];
+  assert.ok(asset);
   const js = await fetch(new URL(asset, origin));
   assert.equal(js.status, 200);
   assert.match(await js.text(), /Hazine rotası/);

@@ -8,6 +8,8 @@ Fuji blok 62080154'te home kod özeti `0xe2dc6e83f3e87779a0a317a85b004a6154476aa
 
 ## Çalıştırma ve devam
 
+İmza sayfasını ayrı terminalde `npm run phase8:sign` ile açın. Varsayılan adres http://127.0.0.1:4188/ ve portu SIGN_PORT ile değiştirebilirsiniz.
+
 Proje kökünde `npm ci`, `forge build --root contracts` ve `npm run phase8 -- 0xe5a5fD12e3f9360838A5FD36372499db5999C041` çalıştırılır. İlk imza Dispatch üzerinde test havuzu dağıtımı içindir; 0 USDC, gas DIS. Sonra kaynak ve hedef kasalar dağıtılır, eşleri bağlanır, tam 0,1 USDC için izin ve gönderim hazırlanır. Ekip havuzu başlangıçta boştur. Sponsor katkısı bu denemede planlanmamıştır.
 
 Komut her imza için özeti terminalde, tam EVM isteğini .phase8/next.json içinde verir. Aynı cüzdan ve proje dizini kullanılmalıdır. İmzalı işlemin hash'i ile `npm run phase8 -- <açık-adres> <hash>` çalıştırılır. Komut gönderici, nonce, hedef, calldata ve değeri karşılaştırır. Makbuz onaylandıktan sonra normal komut sonraki adımı hazırlar. İşlem yayınlanıp hash kaybolduysa imza isteği oluşturulduğu bloktan itibaren hazine nonce'u aranır. Bekleyen işlemde aynı nonce korunur. Journal ve sözleşme derleme çıktılarını koşum boyunca saklayın. Uyuşmayan nonce veya başarısız makbuzda durup zinciri inceleyin.

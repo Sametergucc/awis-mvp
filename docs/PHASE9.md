@@ -1,6 +1,6 @@
 # Faz 9 · Panel kabul kaydı
 
-Panelin ?testnet modu Faz 8 makbuzlarındaki Fuji kaynak kasasını ve Dispatch hedef kasası ile havuzu kullanır. Ana görünüm yerel demodur. npm run build ve npm test proje kökünde çalışır. Tarayıcı testini tekrarlamak için üretim paketini Vite preview ile 127.0.0.1:5179 üzerinde sunup node services/phase9.browser.mjs çalıştırın.
+Panelin ?testnet modu Faz 8 makbuzlarındaki Fuji kaynak kasasını ve Dispatch hedef kasası ile havuzu kullanır. Ana görünüm yerel demodur. npm run build ve npm test proje kökünde çalışır. Tarayıcı testini tekrarlamak için üretim paketini Vite preview ile 127.0.0.1:5179 üzerinde sunup node --experimental-strip-types services/phase9.browser.ts çalıştırın.
 
 | Kanıt | Sonuç |
 |---|---|

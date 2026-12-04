@@ -7,10 +7,10 @@
     "strict": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
-    "noEmit": true
+    "noEmit": true,
+    "allowImportingTsExtensions": true
   },
   "include": [
-    "apps/web", "services/decision.ts"
+    "apps/web", "services"
   ]
 }
-

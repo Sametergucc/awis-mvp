@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {createPublicClient,createWalletClient,http,erc20Abi,encodeFunctionData} from 'viem';
+import {foundry} from 'viem/chains';
+import {setTimeout as wait} from 'node:timers/promises';
+import type {Address, Hex} from 'viem';
+import {readLocalManifest,routeAbi} from './chain-io.ts';
+import {tick} from './operator.ts';
+const m=readLocalManifest();
+const net={chain:foundry,transport:http(m.rpc)};
+const c=createPublicClient(net),w=createWalletClient({...net,account:m.owner});
+const position=(address:Address,id:Hex)=>c.readContract({address,abi:routeAbi,functionName:'positions',args:[id]});
+const receipts: Record<string,Hex>={};
+async function write(label:string,to:Address,data:Hex){
+ const hash=await w.sendTransaction({to,data});
+ const r=await c.waitForTransactionReceipt({hash,pollingInterval:50});
+ assert.equal(r.status,'success');receipts[label]=hash;
+}
+async function until(fn:()=>Promise<boolean>){for(let i=0;i<80;i++){if(await fn())return;await wait(250);}throw Error('Teslimat zaman aşımı');}
+const events=<T extends 'Command'|'Transition'|'Automated'>(address:Address,eventName:T)=>c.getContractEvents({address,abi:routeAbi,eventName,fromBlock:0n,strict:true});
+const unit=1000000n;
+await write('izin',m.token,encodeFunctionData({abi:erc20Abi,functionName:'approve',args:[m.home,300n*unit]}));
+await write('manuel',m.home,encodeFunctionData({abi:routeAbi,functionName:'start',args:[100n*unit,200n*unit,100n*unit]}));
+const command=(await events(m.home,'Command')).at(-1);
+assert.ok(command);
+const id=command.args.id;
+await until(async()=>{const p=await position(m.remote,id);return p[0]===2&&p[3]>0n;});
+await write('manuelHavuz',m.remote,encodeFunctionData({abi:routeAbi,functionName:'invest',args:[id]}));
+await tick(m);
+await until(async()=>(await c.readContract({address:m.home,abi:routeAbi,functionName:'confirmedPool'})).toLowerCase()===m.pool.toLowerCase());
+await write('geriCagir',m.remote,encodeFunctionData({abi:routeAbi,functionName:'returnFunds',args:[id,100n*unit]}));
+await until(async()=>(await position(m.home,id))[0]===5);
+await write('cek',m.home,encodeFunctionData({abi:routeAbi,functionName:'withdraw',args:[id]}));
+assert.equal(await c.readContract({address:m.token,abi:erc20Abi,functionName:'balanceOf',args:[m.owner]}),1000n*unit);
+const now=(await c.getBlock()).timestamp;
+await write('politika',m.home,encodeFunctionData({abi:routeAbi,functionName:'setPolicy',args:[{operator:m.operator,limit:150n*unit,minNet:1000n,expiry:now+3600n,reserve:200n*unit}]}));
+const costly=await tick(m,{feeUnits:10n*unit});
+assert.match(costly.reason,/net avantaj/);
+const stale=await tick(m,{age:600n});
+assert.match(stale.reason,/eski/);
+assert.equal((await events(m.home,'Automated')).length,0);
+function restartedOperator(){
+ return JSON.parse(execFileSync(process.execPath,['--experimental-strip-types','services/operator.ts','--once'],{encoding:'utf8'})) as Awaited<ReturnType<typeof tick>>;
+}
+const result=restartedOperator();assert.ok(result.hash);receipts.otomatik=result.hash;
+const auto=(await events(m.home,'Automated')).at(-1);
+assert.ok(auto);
+assert.equal((await position(m.home,auto.args.id))[0],1);
+const restored=restartedOperator();
+assert.equal(restored.history[0].id,auto.args.id);
+assert.equal(restored.history[0].revision,'1');
+await until(async()=>{restartedOperator();return (await position(m.remote,auto.args.id))[0]===3;});
+const blocked=await tick(m);assert.match(blocked.reason,/limit/);
+assert.equal((await events(m.home,'Automated')).length,1);
+assert.equal(auto.args.revision,1n);
+receipts.otomatikHavuz=(await events(m.remote,'Transition')).filter(e=>e.args.id===auto.args.id&&e.args.phase===3)[0].transactionHash;
+await write('iptal',m.home,encodeFunctionData({abi:routeAbi,functionName:'revokePolicy',args:[]}));
+assert.match(restartedOperator().reason,/kapalı/);
+await write('otomatikGeriCagir',m.remote,encodeFunctionData({abi:routeAbi,functionName:'returnFunds',args:[auto.args.id,100n*unit]}));
+await until(async()=>(await position(m.home,auto.args.id))[0]===5);
+await write('otomatikCek',m.home,encodeFunctionData({abi:routeAbi,functionName:'withdraw',args:[auto.args.id]}));
+assert.equal(await c.readContract({address:m.home,abi:routeAbi,functionName:'outstanding'}),0n);
+assert.equal((await events(m.home,'Automated')).length,1);
+assert.equal(await c.readContract({address:m.token,abi:erc20Abi,functionName:'balanceOf',args:[m.owner]}),1000n*unit);
+console.log(JSON.stringify({receipts,policy:String(auto.args.revision),position:auto.args.id,blocked:[costly.reason,stale.reason,blocked.reason]},null,2));

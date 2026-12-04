@@ -19,7 +19,7 @@ Foundry araçları PATH üzerindeyken bir terminalde `npm run panel:local`, diğ
 
 Panelde yerel test cüzdanını seçin veya Anvil 31337 üzerinde dağıtımın sahibi olan bir tarayıcı hesabını bağlayın. RPC adresi http://127.0.0.1:18545 şeklindedir. Tahmini oran ve maliyetler örnektir. Bakiye, harcama izni, havuz payı karşılığı ve işlem geçmişi zincirden okunur. Sayfayı yeniden açtıktan sonra aynı hesabı bağlayarak izlemeye devam edin.
 
-Masaüstü ve mobil tarayıcı testi için çalışan panelin adresini PANEL_URL ile belirtip `node services/panel.browser.mjs` çalıştırın. Test varsayılan olarak Edge ve 127.0.0.1:5175 kullanır. Test ağı geçmişi doğrulanmış dağıtımdan sonra apps/web/public/testnet-deployments.json dosyasında 43113 ve 779672 anahtarları altında address ve metin türünde fromBlock değerlerini bekler. Bu panelin işlem imzalama yolu yalnızca yerel dağıtım içindir.
+Masaüstü ve mobil tarayıcı testi için çalışan panelin adresini PANEL_URL ile belirtip `node --experimental-strip-types services/panel.browser.ts` çalıştırın. Test varsayılan olarak Edge ve 127.0.0.1:5175 kullanır. Test ağı geçmişi doğrulanmış dağıtımdan sonra apps/web/public/testnet-deployments.json dosyasında 43113 ve 779672 anahtarları altında address ve metin türünde fromBlock değerlerini bekler. Bu panelin işlem imzalama yolu yalnızca yerel dağıtım içindir.
 
 ## Faz 3 · Teklif ve onay
 
@@ -59,7 +59,7 @@ Faz 2 başlangıcı, altı ondalıklı yerel token ve ERC-4626 test havuzuyla ha
 
 ## Faz 10 · Üç dakikalık Türkçe demo
 
-Ön hazırlık: Temiz kurulum için npm ci ve npm test çalıştırın. Yerel A/B/C kanıtını taze bir panel:local oturumunda npm run test:automation ile üretin. Bu test kendi operatör süreçlerini başlatır. Etkileşimli fixture gösterimi için Faz 6 demo adımlarını kullanın. Test ağı durum kontrolü için proje kökünde `node --experimental-strip-types services/operator.mjs --testnet` çalıştırın. Panelin ?testnet görünümü aynı zincir okumalarını kullanır.
+Ön hazırlık: Temiz kurulum için npm ci ve npm test çalıştırın. Yerel A/B/C kanıtını taze bir panel:local oturumunda npm run test:automation ile üretin. Bu test kendi operatör süreçlerini başlatır. Etkileşimli fixture gösterimi için Faz 6 demo adımlarını kullanın. Test ağı durum kontrolü için proje kökünde `node --experimental-strip-types services/operator.ts --testnet` çalıştırın. Panelin ?testnet görünümü aynı zincir okumalarını kullanır.
 
 | Süre | Anlatım ve ekrandaki kanıt |
 |---|---|

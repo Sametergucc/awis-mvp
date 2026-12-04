@@ -3,14 +3,14 @@ import {chromium} from 'playwright-core';
 import {encodeAbiParameters,toHex,keccak256,stringToHex,zeroAddress,toEventSelector} from 'viem';
 const browser=await chromium.launch({channel:'msedge'});
 const owner='0xe5a5fD12e3f9360838A5FD36372499db5999C041',remote='0x4ca4a300d18f7f1f6889e923e1c32db4cf1a55ce',home='0x7410da9d37bdb30f46e6dd1c3c1972745a8fa374',wrapped='0xaf1bdce8b343dc0a34dd78919a78cccd0e4a7e99';
-const abi=(type,value)=>encodeAbiParameters([{type}],[value]);
+type FixtureWindow = Window & {fixtureChain?: string; ethereum?: {request: (args:{method:string})=>Promise<unknown>}};
 try{for(const width of [1280,390]){
  const p=await browser.newPage({viewport:{width,height:850}});
  let delayed=false;
  await p.addInitScript(owner=>{
-  window.ethereum={request:async({method})=>{
+  (window as FixtureWindow).ethereum={request:async({method})=>{
    if(method==='eth_requestAccounts'||method==='eth_accounts')return [owner];
-   if(method==='eth_chainId')return window.fixtureChain||'0x1';
+   if(method==='eth_chainId')return (window as FixtureWindow).fixtureChain||'0x1';
    if(method==='wallet_switchEthereumChain')return null;
    if(method==='eth_sendTransaction')throw Object.assign(Error('user rejected'),{code:4001});
    throw Error(method);
@@ -25,8 +25,8 @@ try{for(const width of [1280,390]){
  result=delayed&&!d&&req.params[0].topics[0]===topic?[{address:home,topics:[topic,keccak256(stringToHex('fixture'))],data:encodeAbiParameters([{type:'uint8'},{type:'uint256'}],[1,100000n]),blockNumber:toHex(62081025),blockHash:toHex(2,{size:32}),transactionHash:toHex(3,{size:32}),transactionIndex:'0x0',logIndex:'0x0',removed:false}]:[];
  }else if(req.method==='eth_call'){
  const sig=req.params[0].data.slice(0,10);
- const name=s=>keccak256(stringToHex(s)).slice(0,10);
- result=sig===name('peer()')?abi('address',d?zeroAddress:remote):sig===name('asset()')?abi('address',wrapped):abi('uint256',sig===name('balanceOf(address)')?20000000n:100000n);
+ const name=(s:string)=>keccak256(stringToHex(s)).slice(0,10);
+ result=sig===name('peer()')?encodeAbiParameters([{type:'address'}],[d?zeroAddress:remote]):sig===name('asset()')?encodeAbiParameters([{type:'address'}],[wrapped]):encodeAbiParameters([{type:'uint256'}],[sig===name('balanceOf(address)')?20000000n:100000n]);
  }else throw Error(req.method);
  await route.fulfill({json:{jsonrpc:'2.0',id:req.id,result}});
  });
@@ -37,7 +37,7 @@ try{for(const width of [1280,390]){
  await p.getByText('Sonraki işlemi incele').click();
  const sign=p.getByRole('button',{name:'MetaMask’ta incele ve imzala'});
  await sign.click();await p.getByRole('status').filter({hasText:'Yanlış ağ: Dispatch'}).waitFor();
- await p.evaluate(()=>{window.fixtureChain='0xbe598';});
+ await p.evaluate(()=>{(window as FixtureWindow).fixtureChain='0xbe598';});
  await sign.click();await p.getByText('Cüzdanda imza reddedildi.').waitFor();
  await p.clock.install();await p.clock.fastForward(301000);
  await p.getByText('Teklif süresi doldu. Yeniden inceleyin.').waitFor();
