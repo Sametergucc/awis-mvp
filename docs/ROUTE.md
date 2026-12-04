@@ -110,3 +110,33 @@ Dispatch blok 0–34978 aralığı, 2.000 blokluk sorgularla standart ERC-4626 `
 Örnek aynı 0,1 test USDC ve 30 günlük vade için kaynakta boşta kalma baz getirisi %0. `npm run route:economics` üç teknik turun makbuzlarını zaman ve blokla ölçüyor. Son turda izin, gidiş ve hazine çekimi giderleri sırasıyla 8869920, 83875520 ve 9824800 wei test AVAX. Havuz girişi ve çıkışla birleştirilmiş dönüş gönderimi 0,0003030555 ve 0,0005378895 DIS. Dönüş gönderimi için ayrı işlem yok. Relayer gidişte 0,001260984 DIS, dönüş tesliminde 119032960 wei test AVAX gas ödedi. Bunlar makbuz giderleri. Hazineye yansıtılacak ileri dönem relayer ücreti ayrıca doğrulanmalı. [Makbuz ve ücret tablosu](TESTNET-RUN.md#bc--hazine-çekimi-ve-mutabakat)
 
 Üç turun gidiş teslimleri 3/3/3 saniye, dönüş teslimleri 0/1/1 saniye ve imzalar dahil toplam süreleri 523/590/658 saniye. Tarihsel ölçümlerin ileriye dönük geçerlilik süresi yok. Son havuz okuması 34978 için 20:32:39 UTC gözlemi ve 20:37:39 UTC son geçerlilik kaydı taşır. Doğrulanmış piyasa getirisi, ileriye dönük gas ve relayer teklifi, test AVAX/DIS → USDC kurları ve güncel teslim tahmini eksik. Bu veriler gelene kadar ekonomik tahsis çağrısı üretilmez.
+
+### Fuji’de kalma için ikinci karşılaştırma · Aave V3
+
+Aave V3 Fuji havuzu `0x8B9b2AF4afB389b4a70A474dfD4AdCD4a302bb40` aynı Fuji test USDC’yi (`0x5425890298aed601595a70AB815c96711a31Bc65`) destekliyor. Fuji blok **62106661**, **4 Aralık 2026 20:45:28 UTC**. `getReserveData` okumasında rezerv aktif, donmuş veya duraklatılmış değil. `currentLiquidityRate` **920800618511663944510437 ray** ve karşılığı **%0,092080 yıllık brüt oran**. Rezervin son durum güncellemesi 15:23:02 UTC. Bu oran test ağı rezervine ait tek bir gözlem. [Resmî adres kaydı](https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3Fuji.sol) · [Rezerv verisi arayüzü](https://aave.com/docs/aave-v3/smart-contracts/pool)
+
+USDC `balanceOf(aToken)` okuması **168,408507 test USDC** anlık rezerv nakdi ve toplam aToken arzı **188,407471** gösterdi. Hazinenin aToken bakiyesi 0. Gerçek çekim için hazine pozisyonu, yeterli rezerv likiditesi ve varsa teminat koşulları gerekir. 0,1 test USDC ve 30 gün için oran sabit varsayılarak en küçük birime aşağı yuvarlanmış brüt örnek **0,000007 test USDC**. Net karşılaştırma için Fuji’deki izin, yatırma ve çekim giderleri ayrıca ölçülmeli ve test AVAX dönüşüm kuru doğrulanmalı. Bu gözlem karar motorunun ekonomik girdilerine bağlanmadı. [Aave çekim koşulları](https://aave.com/help/supplying/withdraw-tokens)
+
+### Üç seçenekli karşılaştırma ve gas kanıtı
+
+`npm run route:economics` hazine cüzdanını, Fuji Aave rezervini ve Dispatch rotasını aynı 0,1 test USDC ve aynı 30 günlük vade için değerlendirir. Aave için Fuji blok **62106904**, **20:51:01 UTC**; havuz `0x8B9b2AF4afB389b4a70A474dfD4AdCD4a302bb40`, aToken `0x9CFcc1B289E59FBe1E769f020C77315DF8473760` ve dayanak Circle test USDC doğrulandı. Rezerv aktif, duraklatılmamış, donmamış ve arz limiti 0 (sınırsız). Rezerv nakdi 168,408507 test USDC. Hazine cüzdanı 20 test USDC, Aave harcama izni ve aToken bakiyesi sıfır. Yıllık brüt faiz **%0,092080**. 30 gün için brüt örnek **7 alt birim**. [Aave resmî dağıtım kaydı](https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3Fuji.sol)
+
+Hazine `0xe5a5fD12e3f9360838A5FD36372499db5999C041` için blok 62106904’e sabitlenen canlı RPC çağrılarında Circle USDC `approve(pool,100000)` tahmini **56240 gas**. `eth_gasPrice` **160 wei**, gözlem saati **20:51:05 UTC**. İznin tahmini maliyeti **8998400 wei test AVAX**. Aynı durumdaki `supply` ve `withdraw` için gas tahmini dönmedi. Hazine izni ve aToken bakiyesi ayrı okumalarda sıfırdı. dRPC, Avalanche ve PublicNode Fuji uçları `eth_simulateV1` çağrısını desteklemedi. Bu yüzden sıralı deneme yerel Anvil kopyasında yapıldı.
+
+Yerel Anvil `31337`, Fuji **62106924** (20:51:35 UTC) durumundan PublicNode RPC üzerinden kopyalandı. Aynı açık hazine adresi yalnızca yerel kopyada `anvil_impersonateAccount` ile kullanıldı. Aşağıdaki tahminler işlemler sırasıyla uygulanmadan hemen önce alındı. Wei sütunu gözlenen Fuji `eth_gasPrice` olan 160 wei ile çarpılmıştır.
+
+| Yerel adım | Hedef | Gas tahmini | Yerel gerçekleşen gas | Tahmin × 160 wei |
+|---|---|---:|---:|---:|
+| İzin, 100000 alt birim | Circle Fuji USDC | 55819 | 55437 | 8931040 |
+| `supply`, 100000 alt birim | Aave Fuji Pool | 218077 | 207504 | 34892320 |
+| `withdraw`, 100000 alt birim | Aave Fuji Pool | 184629 | 175423 | 29540640 |
+
+Toplam yerel tahmin **458525 gas**, fiyat gözlemiyle **73364000 wei test AVAX**. Yerel cüzdan 20 → 19,9 → 20 test USDC, aToken bakiyesi 0 → 100000 → 0 oldu. İlk yerel denemede çekim tahmini doğrudan gas limiti olarak kullanıldığında işlem geri döndü. Ayrı tamponlu yerel koşum üç adımı tamamladı. Bu ölçümler zincirde ücret harcamadı. Karar motoruna canlı masraf teklifi olarak girmiyorlar.
+
+| Seçenek | Brüt getiri | Net getiri | Kullanılabilirlik ve karar |
+|---|---:|---:|---|
+| Cüzdanda tut | 0 | 0 | Anında kullanılabilir, doğrulanan kaynak seçeneği. |
+| Aave Fuji | 0,000007 test USDC, oran sabitken tam 30 günlük örnek | Veri yetersiz | Canlı yatırma/çekim tahmini, test AVAX kuru ve işlem süre bütçesi eksik. |
+| Dispatch’e taşı | Veri yetersiz | Veri yetersiz | Uygun getiri havuzu, ileri dönem masraf/kurlar ve güncel dönüş süresi eksik. |
+
+`comparison` çıktısı bilinen sıfırları ve eksik değerleri ayrı tutar. Hedef avantajı hesaplanabildiğinde zamanında kullanılabilir ve neti en yüksek doğrulanmış kaynak seçeneğinden çıkarılır. Bu okumada hedef avantajı `null`, karar `veri yetersiz`, `calls: null`. Dispatch başı `34978` (20:32:39 UTC) kaldı. Son doğrulanan taramadan sonra yeni olay aralığı oluşmadı. Resmî kaynaklarda yeni uyumlu havuz adayı görülmedi. Echo ve Dexalot için önceki tarama kanıtı geçerli. [Dispatch RPC kaynağı](https://build.avax.network/academy/blockchain/solidity-foundry/03-smart-contracts/03-foundry-quickstart)

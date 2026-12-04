@@ -92,3 +92,7 @@ Blok 21'de kaynak `Outbound`, hedef `Available` (henüz teslimat yok) durumunda 
 | Ekonomik otomasyon | Açık | `route:economics` gözlemi `veri yetersiz`, `calls: null` döndürdü. |
 
 `npm test` üretim derlemesi, 8 Node ve 10 Foundry testi ile geçti. `npm run test:route-operator` duraklatılabilir Anvil fixture'ıyla geçti. [Canlı teknik turun makbuzları ve ayrı gas giderleri](TESTNET-RUN.md#bc--hazine-çekimi-ve-mutabakat)
+
+### Ekonomik karşılaştırma kabulü
+
+`npm test` üretim derlemesi, **11 Node ve 10 Foundry testi** ile geçti. Üç seçenekli motorun deterministik çıktısı, eksik kur, eski rezerv, masraflı Aave, Aave’yi geçemeyen ve geçen hedef ile geciken dönüş yerelde doğrulandı. `route:economics` canlı salt okunur çıktısında cüzdanın neti 0, Aave ve Dispatch netleri `null`, `calls: null`. Anvil Fuji kopyasında izin, yatırma ve çekim tamamlandı. Test ağında Aave yatırımı ve ekonomik operatör tahsisi bu kabulde açık. [Ölçümler ve karşılaştırma](ROUTE.md#üç-seçenekli-karşılaştırma-ve-gas-kanıtı)

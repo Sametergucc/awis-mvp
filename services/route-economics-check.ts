@@ -2,7 +2,8 @@ import { createPublicClient, http, erc20Abi, erc4626Abi, parseAbi } from 'viem';
 import type { Hex } from 'viem';
 import deployments from '../apps/web/public/testnet-deployments.json' with {type:'json'};
 import route from './route.json' with {type:'json'};
-import { evaluateEconomicRoute } from './economic-route.ts';
+import { compareTreasuryOptions, evaluateEconomicRoute } from './economic-route.ts';
+import { readAaveFuji } from './aave-fuji-observation.ts';
 import type { Observation, PoolRead, RouteEconomics } from './economic-route.ts';
 
 const vault = deployments[43113].address as Hex;
@@ -11,6 +12,7 @@ const pool = vault; // The same numeric address on Dispatch hosts the technical 
 const token = route.token as Hex;
 const remoteAsset = '0xaf1bdce8b343dc0a34dd78919a78cccd0e4a7e99';
 const amount = 100000n;
+const owner = '0xe5a5fD12e3f9360838A5FD36372499db5999C041';
 const fuji = createPublicClient({transport:http(process.env.FUJI_RPC_URL || 'https://api.avax-test.network/ext/bc/C/rpc',{retryCount:0,timeout:12000})});
 const dispatch = createPublicClient({transport:http(process.env.DISPATCH_RPC_URL || 'https://subnets.avax.network/dispatch/testnet/rpc',{retryCount:0,timeout:12000})});
 
@@ -79,12 +81,14 @@ async function run() {
   if (confirmed.toLowerCase()!==pool || asset.toLowerCase()!==remoteAsset || decimals!==6 || wrappedDecimals!==6)
     throw Error('Doğrulanan havuz veya token rotası değişmiş.');
   // A fresh RPC response can still refer to an old block.
+  const horizon=30n*86400n;
+  const aave=await readAaveFuji(fuji,owner,token,amount,head,horizon).catch(()=>null);
   const now = [head.timestamp,dh.timestamp,BigInt(Math.floor(Date.now()/1000))].reduce((a,b)=>a>b?a:b);
   const poolRead: Observation<PoolRead> = {kind:'verified',source:`eip155:779672/${pool}/ERC4626`,
     block:dh.number,observed:dh.timestamp,validUntil:dh.timestamp+300n,
     value:{asset,withdrawable,maxDeposit,previewShares,quotedAmount:amount}};
   const evidence: RouteEconomics = {sourceChain:fc,targetChain:dc,vault,token,remoteAsset,pool,amount,now,
-    due:now+30n*86400n,poolRead,
+    due:now+horizon,poolRead,
     sourceBps:{kind:'verified',source:'Kaynak stratejisi: faizsiz test USDC cüzdan bakiyesi',
       observed:head.timestamp,validUntil:head.timestamp+300n,block:head.number,value:0n}};
   const history=[];
@@ -102,7 +106,7 @@ async function run() {
         inboundSeconds:returnDelivery.observed-exitAndReturn.observed,
         roundTripIncludingSignatures:withdrawal.observed-outbound.observed}});
   }
-  console.log(JSON.stringify({economic:evaluateEconomicRoute(evidence),evidence,history,
+  console.log(JSON.stringify({economic:evaluateEconomicRoute(evidence),comparison:compareTreasuryOptions(evidence,aave?.inputs),aave,evidence,history,
     missing:['Dispatch piyasa getiri kaynağı','ileri dönem gas ve relayer ücret teklifleri','test varlıkları için AVAX/DIS → USDC kuru','geçerlilik süresi olan teslim tahmini']},
     (_,value)=>typeof value==='bigint'?String(value):value,2));
 }

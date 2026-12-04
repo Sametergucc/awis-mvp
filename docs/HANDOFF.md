@@ -6,7 +6,7 @@ Son durum 4 Aralık 2026. **Fuji–Dispatch manuel ve sürekli operatörlü tekn
 
 **Dispatch’te veri veya havuz bekleniyor.** Blok 0–34978 taramasında mevcut sarılı test USDC’yi kabul eden yalnızca teknik havuz doğrulandı. Echo ve Dexalot’ta AWIS varlığı için çalışır bir ekonomik rota doğrulanamadı. Bir sonraki adım, uyumlu bir protokolden havuz adresi ve çekim kanıtı almak. Ardından test varlığı maliyet kurları, ileri dönem relayer teklifi ve teslim tahmini doğrulanmalı. [Havuz araştırması ve alternatifler](ROUTE.md#ekonomik-rota--4-aralık-2026-salt-okunur-fizibilite)
 
-`npm run route:economics` tamamlanan üç test turunu tarihsel maliyet ve süre gözlemi olarak okur. 0,1 test USDC ve 30 gün için kaynak baz getirisi %0, sonuç `veri yetersiz`, `calls: null`. Test ağında teslimat öncesi operatör yeniden başlatma kabulü ayrı açık. Son teknik turda yeni süreç aynı pozisyonu hedef teslimatı sonrasında buldu. [Kabul ve makbuzlar](MVP-ACCEPTANCE.md)
+`npm run route:economics` 0,1 test USDC ve 30 gün için cüzdan, Aave Fuji ve Dispatch seçeneklerini üretir. Cüzdanın neti 0, Aave ve Dispatch netleri `null`. Kaynak Aave rezervi ve izin maliyeti doğrulandı. Aave için ileriye dönük işlem süre bütçesi, tamamlanmış gas tahminleri ve test AVAX kuru, Dispatch için bunlara ek olarak uyumlu havuz ve relayer verisi gerekiyor. Yeni bir L1’e geçiş adres, likidite ve geri dönüş doğrulamasından sonra karara bağlanmalı. [Üç seçenek ve gas kayıtları](ROUTE.md#üç-seçenekli-karşılaştırma-ve-gas-kanıtı)
 
 ## Dağıtılmış sözleşmeler
 
@@ -56,7 +56,7 @@ Sürekli operatör `0xf397da69778A49319DE0FC07993f958fC0f26142`, sürüm 2 ile F
 ### Test ağında açık bağımlılıklar
 
 1. Ekonomik yürütme için bağımsız havuz getirisi ve çekilebilir likidite, doğrulanmış gas tahminleri, relayer ücret beyanı, uygun kur ve güncel teslim tahmini bekleniyor. Son kontrol `veri yetersiz`, `calls: null` döndürdü.
-2. Teslimat öncesi yeniden başlatmanın test ağı kabulü açık. İlk teknik turda relayer tokenı iki saniyede teslim etti. İlave bir teknik tur planlanırsa önce sonuca ulaşmış bu pozisyonu kapalı tutun ve yeni turun politika, izin ve teklif kimliğini ayrı kaydedin.
+2. Teslimat öncesi yeniden başlatmanın test ağı kabulü açık. Ayrı test turu onaylanırsa yeni politika ve teklif kimliğiyle tek tahsisi başlatın. Bir salt okunur izleyici kaynak makbuzunu ve hedef pozisyonu zaman damgasıyla kaydetsin. Kaynak makbuzu görülünce süreci durdurup aynı journal ile başlatın. İlk okumada hedef henüz boşsa aynı teklif, hash ve pozisyonu kaydedin. Sonraki bloklarda tek `Automated`, tek `Invested`, son çekim ve sıfır açık anaparayı doğrulayın. Relayer önce teslim ederse gözlemi yazın ve yeni tahsis başlatmadan kabulü açık bırakın. Gecikme kontrolü gerekiyorsa yalnızca ekibin denetimindeki ayrı test relayer'ını kullanın.
 
 ## Kanıtın kapsamı
 

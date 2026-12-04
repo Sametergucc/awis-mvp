@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {evaluateEconomicRoute} from './economic-route.ts';
-import type {Charge, Observation, RouteEconomics} from './economic-route.ts';
+import {compareTreasuryOptions, evaluateEconomicRoute} from './economic-route.ts';
+import type {AaveEconomics, Charge, Observation, RouteEconomics} from './economic-route.ts';
 
 const now=100000n;
 const address=(n:number) => `0x${String(n).padStart(40,'0')}` as const;
@@ -35,6 +35,56 @@ test('karşılaştırma aynı tutar ve vadede deterministik, ayrı gas kurları 
   assert.equal(q.observationTime,now-20n);
   assert.equal(q.calls,null);
   assert.deepEqual(q,evaluateEconomicRoute(scenario));
+});
+
+const aave:AaveEconomics={reserve:provider({asset:scenario.token,liquidity:scenario.amount,acceptsDeposit:true,aprRay:5n*10n**25n}),
+  downtime:provider(0n),gas:{approval:provider(3n),supply:provider(3n),withdrawal:provider(3n)}};
+
+test('üç seçenek deterministik ve hedef avantajı en iyi doğrulanmış kaynak üzerinden hesaplanır',()=>{
+  const result=compareTreasuryOptions(scenario,aave);
+  assert.deepEqual(result,compareTreasuryOptions(scenario,aave));
+  assert.equal(result.wallet.net,0n);
+  assert.equal(result.aave.gross,5000000n);
+  assert.equal(result.aave.cost,6n);
+  assert.equal(result.aave.availableAt,scenario.due);
+  assert.equal(result.bestVerifiedSource,'aave');
+  assert.equal(result.target.net,9999986n);
+  assert.equal(result.advantage,4999992n);
+  assert.equal(result.decision,'taşıma öner');
+  assert.equal(result.calls,null);
+
+  const weaker=compareTreasuryOptions({...scenario,targetBps:provider(400n)},aave);
+  assert.equal(weaker.decision,'yerinde kal');
+  assert.equal(weaker.advantage,-1000008n);
+});
+
+test('Aave maliyeti brüt getiriyi aşınca cüzdan seçilir, eski veya eksik veri boş kalır',()=>{
+  const expensive={...aave,gas:{...aave.gas,withdrawal:provider(20000000n)}};
+  const result=compareTreasuryOptions(scenario,expensive);
+  assert.equal(result.aave.net,-5000004n);
+  assert.equal(result.bestVerifiedSource,'wallet');
+  const noFx=compareTreasuryOptions({...scenario,fx:undefined},aave);
+  assert.equal(noFx.aave.gross,5000000n);
+  assert.equal(noFx.aave.net,null);
+  assert.equal(noFx.target.net,null);
+  assert.equal(noFx.decision,'veri yetersiz');
+  const old=compareTreasuryOptions(scenario,{...aave,reserve:{...aave.reserve!,validUntil:now}});
+  assert.equal(old.aave.status,'veri yetersiz');
+  assert.equal(old.aave.net,null);
+});
+
+test('geciken dönüş ve geçersiz ödeme tarihi yürütme çağrısı oluşturmaz',()=>{
+  const late=compareTreasuryOptions({...scenario,due:now+10n,duration:provider({outbound:0n,inbound:11n,idle:0n})},aave);
+  assert.equal(late.target.status,'vadeye yetişmez');
+  assert.equal(late.target.availableAt,now+11n);
+  assert.equal(late.decision,'yerinde kal');
+  assert.equal(late.calls,null);
+  const lateAave=compareTreasuryOptions(scenario,{...aave,downtime:provider(scenario.due-now+1n)});
+  assert.equal(lateAave.aave.status,'vadeye yetişmez');
+  assert.equal(lateAave.bestVerifiedSource,'wallet');
+  const invalid=compareTreasuryOptions({...scenario,due:now},aave);
+  assert.equal(invalid.bestVerifiedSource,null);
+  assert.equal(invalid.decision,'veri yetersiz');
 });
 
 test('çekim maliyeti avantajı bitirebilir ve çağrı oluşmaz',()=>{
