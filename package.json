@@ -14,7 +14,7 @@
     "phase8": "node --experimental-strip-types services/testnet-run.ts",
     "build": "tsc --noEmit && vite build apps/web",
     "dev": "vite apps/web",
-    "test": "npm run build && node --experimental-strip-types --test services/startup.test.ts services/decision.test.ts services/economic-route.test.ts services/route-economics-check.test.ts services/usdt-yield.test.ts && forge test --root contracts",
+    "test": "npm run build && node --experimental-strip-types --test services/startup.test.ts services/decision.test.ts services/dispatch-rpc.test.ts services/economic-route.test.ts services/route-economics-check.test.ts services/usdt-yield.test.ts && forge test --root contracts",
     "route:economics": "node --experimental-strip-types --env-file-if-exists=.env services/route-economics-check.ts",
     "route:check": "node --experimental-strip-types --env-file-if-exists=.env services/check-route.ts",
     "panel:local": "forge build --root contracts && node --experimental-strip-types services/panel-local.ts",

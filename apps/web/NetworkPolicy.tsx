@@ -24,9 +24,11 @@ export function NetworkPolicy({
   useEffect(() => {
     let alive = true;
     let timer: ReturnType<typeof setTimeout>;
+    const source = client(fuji);
+    const target = client(dispatch);
     async function refresh() {
       try {
-        const s = await readNetworkPolicy(fuji.addr, dispatch.addr, fuji.from);
+        const s = await readNetworkPolicy(fuji.addr, dispatch.addr, fuji.from, source, target);
         if (alive) setData(s);
       } catch {
         if (alive) setData(undefined);

@@ -10,7 +10,10 @@ export const amount=100000n;
 const publicFuji='https://avalanche-fuji-c-chain-rpc.publicnode.com';
 const transport=(url:string)=>http(url,{timeout:6500,retryCount:0});
 export const client=(n:typeof fuji)=>createPublicClient({transport:n.id===fuji.id
- ? fallback([transport(publicFuji),transport(n.rpc)],{retryCount:0}) : transport(n.rpc)});
+ ? fallback([transport(publicFuji),transport(n.rpc)],{retryCount:0})
+ : typeof window!=='undefined'&&!['localhost','127.0.0.1'].includes(window.location.hostname)
+  ? http(new URL('/api/dispatch-rpc',window.location.origin).href,{timeout:6500,retryCount:0,batch:true})
+  : transport(n.rpc)});
 const peerAbi=parseAbi(['function peer() view returns(address)','function bind(address)']);
 const withdrawal=parseAbiItem('event Withdrawn(bytes32 indexed id,uint256 amount)');
 type Row={id:Hex;phase:number;amount:bigint;hash:Hex;url:string;network:string};
@@ -39,24 +42,30 @@ export function tracker(){
   }
  }
  return async()=>{
- const [head,targetHead,fc,dc,fp,dp,balance,allowance,asset,shares,liquidity]=await Promise.all([
- f.getBlock(),d.getBlock(),f.getChainId(),d.getChainId(),
+ const [source,target]=await Promise.all([
+ Promise.all([f.getBlock(),f.getChainId(),
  f.readContract({address:fuji.addr,abi:peerAbi,functionName:'peer'}),
- d.readContract({address:dispatch.addr,abi:peerAbi,functionName:'peer'}),
  f.readContract({address:token,abi:erc20Abi,functionName:'balanceOf',args:[owner]}),
- f.readContract({address:token,abi:erc20Abi,functionName:'allowance',args:[owner,fuji.addr]}),
+ f.readContract({address:token,abi:erc20Abi,functionName:'allowance',args:[owner,fuji.addr]})]),
+ Promise.all([d.getBlock(),d.getChainId(),
+ d.readContract({address:dispatch.addr,abi:peerAbi,functionName:'peer'}),
  d.readContract({address:pool,abi:erc4626Abi,functionName:'asset'}),
  d.readContract({address:pool,abi:erc4626Abi,functionName:'previewDeposit',args:[amount]}),
- d.readContract({address:pool,abi:erc4626Abi,functionName:'maxWithdraw',args:[dispatch.addr]})]);
- if(fc!==fuji.id||dc!==dispatch.id||asset.toLowerCase()!==wrapped||fp.toLowerCase()!==dispatch.addr||
-   !(dp===zeroAddress||dp.toLowerCase()===fuji.addr))throw Error('Sözleşme rotası dağıtım kaydıyla uyuşmuyor.');
- await Promise.allSettled([updateHistory(0,fuji,head.number),updateHistory(1,dispatch,targetHead.number)]);
+ d.readContract({address:pool,abi:erc4626Abi,functionName:'maxWithdraw',args:[dispatch.addr]})]).catch(()=>null)]);
+ const [head,fc,fp,balance,allowance]=source;
+ if(fc!==fuji.id||fp.toLowerCase()!==dispatch.addr)throw Error('Fuji kasa kaydı uyuşmuyor.');
+ const validTarget=target&&target[1]===dispatch.id&&target[3].toLowerCase()===wrapped&&
+  (target[2]===zeroAddress||target[2].toLowerCase()===fuji.addr)?target:null;
+ const targetHead=validTarget?.[0];
+ await Promise.allSettled([updateHistory(0,fuji,head.number),targetHead&&updateHistory(1,dispatch,targetHead.number)]);
  const now=BigInt(Math.floor(Date.now()/1000));
  const positions=new Map<Hex,Row>();for(const r of rows)if(!positions.has(r.id)||positions.get(r.id)!.phase<r.phase)positions.set(r.id,r);
- return {bound:dp!==zeroAddress,balance,allowance,shares,liquidity,rows:[...rows],positions:[...positions.values()],
-  historyComplete:cursors[0]>head.number&&cursors[1]>targetHead.number,
-  sourceFresh:isRecentRouteBlock(head.timestamp,now),targetFresh:isRecentRouteBlock(targetHead.timestamp,now),
-  sourceBlock:head.number,targetBlock:targetHead.number};
+ const sourceHistoryComplete=cursors[0]>head.number;
+ return {bound:validTarget!==null&&validTarget[2]!==zeroAddress,balance,allowance,shares:validTarget?.[4],
+  liquidity:validTarget?.[5],rows:[...rows],positions:[...positions.values()],
+  sourceHistoryComplete,historyComplete:sourceHistoryComplete&&!!targetHead&&cursors[1]>targetHead.number,
+  sourceFresh:isRecentRouteBlock(head.timestamp,now),targetFresh:!!targetHead&&isRecentRouteBlock(targetHead.timestamp,now),
+  sourceBlock:head.number,targetBlock:targetHead?.number};
  };
 }
 export type Snapshot=Awaited<ReturnType<ReturnType<typeof tracker>>>;
@@ -64,17 +73,17 @@ export type Step={name:string;n:typeof fuji;to:Address;data:Hex;minimum:string;u
 export function prepare(s:Snapshot,reserve:bigint,pos?:Row):Step{
  const expiry=Math.floor(Date.now()/1000)+300;
  const step=(name:string,n:typeof fuji,to:Address,data:Hex,minimum:string,units:bigint):Step=>({name,n,to,data,minimum,units,expiry});
- if(!s.bound)return step('Hedef kasayı Fuji kasasına bağla',dispatch,dispatch.addr,encodeFunctionData({abi:peerAbi,functionName:'bind',args:[fuji.addr]}),'Uygulanmaz',0n);
  if(pos){
   if(pos.phase===2)return step('Havuza yatır',dispatch,dispatch.addr,encodeFunctionData({abi,functionName:'invest',args:[pos.id]}),'Kaynak komutundaki asgari pay',pos.amount);
   if(pos.phase===3)return step('Payları bozdur ve geri gönder',dispatch,dispatch.addr,encodeFunctionData({abi,functionName:'returnFunds',args:[pos.id,amount]}),'0,1 test USDC',amount);
   if(pos.phase===5)return step('Hazine cüzdanına çek',fuji,fuji.addr,encodeFunctionData({abi,functionName:'withdraw',args:[pos.id]}),'Teslim alınan bakiye',pos.amount);
   throw Error(labels[pos.phase]+'. Teslimat beklenirken yeniden gönderim yapılmaz.');
  }
+ if(!s.bound)return step('Hedef kasayı Fuji kasasına bağla',dispatch,dispatch.addr,encodeFunctionData({abi:peerAbi,functionName:'bind',args:[fuji.addr]}),'Uygulanmaz',0n);
  if(s.positions.length)throw Error('Bu teknik koşum için pozisyon zaten açılmış.');
  if(s.balance<amount+reserve)throw Error('Tutar ve rezerv cüzdan bakiyesini aşıyor.');
  if(s.allowance<amount)return {...step('Harcama izni ver',fuji,token,encodeFunctionData({abi:erc20Abi,functionName:'approve',args:[fuji.addr,amount]}),'Uygulanmaz',amount),requiresTarget:true};
- if(s.shares<amount)throw Error('Teknik testin 100000 pay alt birimi sınırı sağlanmıyor.');
+ if(s.shares===undefined||s.shares<amount)throw Error('Teknik testin 100000 pay alt birimi sınırı sağlanmıyor.');
  const id=keccak256(stringToHex('AWIS:phase8:'+fuji.addr+':'+dispatch.addr));
  return {...step('Teknik transferi başlat',fuji,fuji.addr,encodeFunctionData({abi,functionName:'startQuoted',args:[id,BigInt(expiry),amount,reserve,amount]}),'100000 pay alt birimi',amount),requiresTarget:true};
 }

@@ -109,8 +109,8 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
 
   function review(pos?: Snapshot['positions'][number]) {
     try {
-      if (!s || !tech || stale || !s.historyComplete || !s.sourceFresh) return;
-      if (!s.targetFresh && pos?.phase !== 5) return;
+      if (!s || !tech || stale || !s.sourceHistoryComplete || !s.sourceFresh) return;
+      if ((!s.targetFresh || !s.historyComplete) && pos?.phase !== 5) return;
       if (!/^\d+(\.\d{1,6})?$/.test(reserve)) throw Error('Rezerv için pozitif sayı veya sıfır girin.');
       setStep(prepare(s, parseUnits(reserve, 6), pos));
       setError('');
@@ -120,9 +120,9 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
   }
 
   async function sign() {
-    if (!step || !tech || lock.current || stale || !s?.historyComplete || !s.sourceFresh) return;
+    if (!step || !tech || lock.current || stale || !s?.sourceHistoryComplete || !s.sourceFresh) return;
     const needsDispatch = step.n.id === dispatch.id || step.requiresTarget;
-    if (needsDispatch && !s.targetFresh) return;
+    if (needsDispatch && (!s.targetFresh || !s.historyComplete)) return;
     lock.current = true;
     setBusy(true);
     try {
@@ -195,6 +195,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
 
   const networkNotice = syncError || (s && !s.sourceFresh
     ? `Fuji son blok ${s.sourceBlock} eski. İmza adımları beklemede.`
+    : s && s.targetBlock === undefined ? 'Dispatch verisi şu an alınamıyor. Fuji kayıtları gösteriliyor.'
     : s && !s.targetFresh
       ? `Dispatch son blok ${s.targetBlock} eski. Yeni transferler beklemede.`
       : s && !s.historyComplete ? 'Zincir geçmişi yükleniyor.' : '');
@@ -278,7 +279,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
             <section onMouseMove={handleSpotlight}>
               <small>Dispatch · 779672</small>
               <h3>Çekilebilir likidite</h3>
-              <b className={!s ? 'metric-loading' : ''}>{s ? `${val(s.liquidity)} USDC` : '…'}</b>
+              <b className={s?.liquidity === undefined ? 'metric-loading' : ''}>{s?.liquidity === undefined ? '…' : `${val(s.liquidity)} USDC`}</b>
             </section>
             <section onMouseMove={handleSpotlight}>
               <small>ICM Eşlemesi</small>
@@ -412,7 +413,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
                     <button
                       type="button"
                       className="btn btn-primary btn-lg btn-full"
-                      disabled={busy || stale || !isOwner || !s?.historyComplete || !s.sourceFresh || ((step.n.id === dispatch.id || step.requiresTarget) && !s.targetFresh)}
+                      disabled={busy || stale || !isOwner || !s?.sourceHistoryComplete || !s.sourceFresh || ((step.n.id === dispatch.id || step.requiresTarget) && (!s.targetFresh || !s.historyComplete))}
                       onClick={sign}
                     >
                       MetaMask’ta incele ve imzala
@@ -470,7 +471,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
                         <button
                           type="button"
                           className="btn btn-primary"
-                          disabled={busy || stale || !s.historyComplete || !s.sourceFresh || (pos.phase !== 5 && !s.targetFresh)}
+                          disabled={busy || stale || !s.sourceHistoryComplete || !s.sourceFresh || (pos.phase !== 5 && (!s.targetFresh || !s.historyComplete))}
                           onClick={() => review(pos)}
                         >
                           Pozisyon işlemini incele
