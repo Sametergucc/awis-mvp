@@ -613,7 +613,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
         proofs={[
           { value: '3 sn', label: 'Fuji → Dispatch ICTT' },
           { value: '20 → 20 USDC', label: 'Tam mutabakat' },
-          { value: '21 / 21', label: 'Foundry & Node testi' },
+          { value: '27 / 27', label: 'Foundry & Node testi' },
         ]}
         painting="/awis-panorama.jpg"
         focus={[0.5, 0.5]}
