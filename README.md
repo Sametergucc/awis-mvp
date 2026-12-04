@@ -473,3 +473,15 @@ Direct claim-to-evidence index for technical reviewers and automated evaluation 
 | Live Fuji ↔ Dispatch round-trip & continuous operator revoke | [`docs/TESTNET-RUN.md`](docs/TESTNET-RUN.md), [`apps/web/public/testnet-deployments.json`](apps/web/public/testnet-deployments.json) | [Fuji Send ↗](https://testnet.snowtrace.io/tx/0x242be6e3697c9307d4cbaba958cd007d90816a0d64c3dbe20eaaadf301f883ab) · [Revoke ↗](https://testnet.snowtrace.io/tx/0x565681d226bc05c82ed7d4d5fd2d828604addeddd819b253e1bc7d25aa85929a) · [Withdraw ↗](https://testnet.snowtrace.io/tx/0x3b993098b49322fb60f1fc92629c691acbb471b3e86da4177ed9e0f5e71f833f) |
 | Live Aave V3 Fuji source-chain round-trip (`448,314 gas`) | [`services/aave-fuji-observation.ts`](services/aave-fuji-observation.ts), [`docs/TESTNET-RUN.md`](docs/TESTNET-RUN.md) | [Supply ↗](https://testnet.snowtrace.io/tx/0x86e9c839cb3a8e24e1e0f810cbf89ad8ce5ed6a660e86f55b97273fed24af6e5) · [Withdraw ↗](https://testnet.snowtrace.io/tx/0xd3331a2c95512613ceff136ad6562c8172b46fc500b99a7fd4e5c3c6af108a17) |
 | Full automated CI & build integrity | [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`vercel.json`](vercel.json) | `npm ci && npm test` (17/17 Node + 10/10 Foundry + `tsc` + `vite build`) |
+
+---
+
+## Team & Contributors
+
+Built collaboratively by a 3-person engineering team:
+
+| Contributor | GitHub | Focus Areas |
+|---|---|---|
+| **Samet Ergüç** | [@Sametergucc](https://github.com/Sametergucc) | Smart Contracts (`AsyncRoute.sol`, `Treasury.sol`), Avalanche ICM/ICTT Cross-Chain Protocol, Decision Engine, Testnet Operators & CI |
+| **Uğur Coşkun** | — | Frontend Architecture, Unified 4-View Terminal UI/UX, WebGL2 Visual Components & Integration |
+| **Zeynep Gül Özataş** | [@zeynepozatass](https://github.com/zeynepozatass) | Frontend Collaboration, Interface Design & Project Documentation |
