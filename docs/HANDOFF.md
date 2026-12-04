@@ -16,11 +16,11 @@ Son durum 4 Aralık 2026. Yerel MVP çalışıyor. **Fuji–Dispatch manuel gidi
 
 Aynı adres farklı ağlarda farklı sözleşmelere aittir. Gerçek dağıtım makbuzları TESTNET-RUN.md içindedir. Test hazine hesabı 0xe5a5fD12e3f9360838A5FD36372499db5999C041 olarak sabittir.
 
-## Kalan işler
+## Frontend dışındaki kalan üç iş
 
-1. Gerçek ekonomik otomasyon için getiri, çekilebilir likidite, gas dönüşüm kuru ve teslim süresi verilerini sağla. Test havuzu teknik doğrulama için kullanıldı.
-2. Yetkili operatörün sürekli çalışan imzalayıcısını bağla. Mevcut teknik komut, cüzdanda insan imzası için istek oluşturur.
-3. Süreç kesintisinde hedefe teslim edilen pozisyonu otomatik işleme ve iptal doğrulamasını test ağı kabulüne ekle. Kullanılmış teklifin yeniden hazırlanmadığı zincirde doğrulandı.
+1. **Gerçek getiri ve maliyet verisini bağla.** Uyumlu bir getiri havuzu seç. Oranı, çekilebilir likiditeyi, gidiş-dönüş gas ve relayer maliyetinin USDC karşılığını ve teslim süresini teklif motoruna bağla. Tamamlanma ölçütü, doğrulanmış verilerle net avantajın hesaplanması ve eksik veya eski veriyle tahsis başlatılmaması.
+2. **Operatörü sürekli çalışan bir imzalayıcıya bağla.** Geçerli politika, rezerv, limit ve teklif koşulları sağlandığında yetkili operatör işlemi imzalayıp teslimatı takip etsin. Tamamlanma ölçütü, uygun teklifin manuel MetaMask imzası gerektirmeden tek sefer gönderilmesi ve pozisyonun zincir olaylarından takip edilebilmesi.
+3. **Kalan test ağı kabul senaryolarını doğrula.** Maliyet yükseldiğinde ve politika iptal edildiğinde yeni transfer oluşmadığını göster. Fon yoldayken operatörü durdurup yeniden başlat. Aynı pozisyonun devam ettiğini, ikinci tahsis oluşmadığını ve hazinenin çekim yapabildiğini kayıt altına al. Kullanılmış teklif, limit aşımı ve eski veri kontrolleri Fuji'de salt okunur simülasyonda geçti.
 
 ## Kanıtın kapsamı
 
