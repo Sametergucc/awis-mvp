@@ -112,3 +112,5 @@ Blok 21'de kaynak `Outbound`, hedef `Available` (henüz teslimat yok) durumunda 
 [Gas kaynakları](POOLS.md#işlem-masrafı) · [Test ağı makbuzları ve bakiye mutabakatı](TESTNET-RUN.md#bc--hazine-çekimi-ve-mutabakat)
 
 Kapanış kontrolünde Fuji tahsis makbuzu RPC üzerinden tekrar okundu. Dispatch RPC, hedef yatırım makbuzunun tekrar okumasına HTTP 429 döndürdü. Demo, önceki koşumda kayda alınan hedef makbuzunu kullanır.
+
+Takip kontrolünde 16 Node ve 10 Foundry testi geçti. RPC kesinti sınaması, Dispatch HTTP 429 verdiğinde Fuji gas gözleminin korunduğunu ve ekonomik çağrı çıkmadığını doğruladı. Ardından canlı RPC üzerinden her iki ağın geçmiş makbuzları tekrar okundu. İki sorguda da Dispatch başı 34978 kaldı. Yerel kabul tekrarında kaynak aşaması 1 ve hedef 0 iken yeniden başlatılan operatör aynı `0xf513673929804eb078693abe712891aee42ae8f9acc2651e8206121177f0e7c0` işlemini buldu. Bir tahsis oluştu ve açık anapara 0’a döndü. [Canlı rota ölçümleri](ROUTE.md#ekonomik-rota-yeniden-kontrolü--5-aralık-2026)

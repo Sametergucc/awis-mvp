@@ -143,6 +143,19 @@ Toplam yerel tahmin **458525 gas**, fiyat gözlemiyle **73364000 wei test AVAX**
 
 `comparison` çıktısı bilinen sıfırları ve eksik değerleri ayrı tutar. Hedef avantajı hesaplanabildiğinde zamanında kullanılabilir ve neti en yüksek doğrulanmış kaynak seçeneğinden çıkarılır. Bu okumada hedef avantajı `null`, karar `veri yetersiz`, `calls: null`. Dispatch başı `34978` (20:32:39 UTC) kaldı. Son doğrulanan taramadan sonra yeni olay aralığı oluşmadı. Resmî kaynaklarda yeni uyumlu havuz adayı görülmedi. Echo ve Dexalot için önceki tarama kanıtı geçerli. [Dispatch RPC kaynağı](https://build.avax.network/academy/blockchain/solidity-foundry/03-smart-contracts/03-foundry-quickstart)
 
+### Ekonomik rota yeniden kontrolü · 5 Aralık 2026
+
+| Türkiye saati | Fuji son blok | Dispatch son blok | Sonuç |
+|---|---:|---:|---|
+| 01:12:55 | 62110391 | 34978 | Fuji bloğu güncel. Dispatch son blok zamanı 4 Aralık 23:32:39 TSİ. |
+| 01:14:09 | 62110451 | 34978 | Fuji ilerledi. Dispatch RPC cevap verdi ve aynı bloğu döndürdü. |
+
+Dispatch ERC-4626 teknik havuzunun dayanağı sarılı test USDC ile eşleşti. 100000 alt birime `previewDeposit` 100000 pay döndürdü. Hedef kasanın `maxWithdraw` değeri 0. Rapor bunu zincirden okunan teknik havuz kanıtı olarak saklar. Yeni blok gözlenmediği için daha önce taranan olay aralığının üzerine yeni aralık eklenemedi. Resmî Dispatch tanımı ICM uygulamalarını sınamak için test ağı gösteriyor. Protokol taramasında bağımsız uyumlu bir strateji doğrulanmadı. [Dispatch RPC kaynağı](https://build.avax.network/academy/blockchain/solidity-foundry/03-smart-contracts/03-foundry-quickstart)
+
+İlk sorguda `eth_gasPrice` Fuji için 160 wei/gas test AVAX ve Dispatch için 1500000000 wei/gas DIS döndürdü. Makbuzlar gas kullanımını, fiilî ücreti ve ödeyeni ayrı kaydediyor. Üç geçmiş turda gidiş 3/3/3, dönüş 0/1/1 saniyeydi. İki zincir için güncel gas fiyatı alındı. Aşama başına güncel gas tahmini, geçerli relayer hizmet teklifi, test AVAX ve DIS için doğrulanmış test USDC kuru ve ileriye dönük teslim tahmini açık. Mevcut rota çağrılarında ICM teşvik alanı sıfır. Relayer’ın makbuzda ödediği ağ gas’ı ayrı tutuluyor. [ICTT ücret modeli](https://build.avax.network/docs/cross-chain/interchain-token-transfer/overview) · [Önceki makbuzlar](TESTNET-RUN.md)
+
+`npm run route:economics` bir ağ veya makbuz yanıt vermediğinde kullanılabilir diğer ağ verilerini, RPC hata tipini, gas gözlemini ve güncellik durumunu döndürür. Ekonomik karar `veri yetersiz`, işlem çağrısı `null`. Yeni test ağı turu için ilerleyen bir Dispatch erişimi ve ekip denetimli teslimat penceresi gerekiyor.
+
 ### Protokol kayıtlarının takibi
 
 Son RPC takibinde Dispatch aynı `34978` başını verdi. Önceki taramaya eklenebilecek blok aralığı yok. Euler’in herkese açık `is-known` kaydı Dispatch `779672` için HTTP 400, kontrol olarak Avalanche C-Chain `43114` için HTTP 200 ve 39 kayıtlı havuz döndürdü. Bu sonuç Euler kaydının Dispatch için aday sağlamadığını gösterir. Morpho’nun incelenen resmî adres listesinde Dispatch kaydı bulunmadı. BENQI’nin Avalanche Ecosystem Markets belgesi eski izole pazarların kapatıldığını bildiriyor. Bu kaynaklardan mevcut sarılı test USDC için doğrulanabilir bir Dispatch havuzu çıkmadı. [Euler havuz kayıtları](https://docs.euler.finance/build/data-querying/perspectives/) · [Morpho adresleri](https://docs.morpho.org/developers/contracts/addresses/) · [BENQI pazar kaydı](https://docs.benqi.fi/resources/contracts/isolated-markets-avalanche-ecosystem-markets)

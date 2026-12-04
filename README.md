@@ -17,7 +17,7 @@
     <img src="https://img.shields.io/badge/Solidity-0.8.30-111318?style=flat-square&logo=solidity&logoColor=white" alt="Solidity 0.8.30" />
     <img src="https://img.shields.io/badge/OpenZeppelin-5.4.0%20ERC--4626-111318?style=flat-square" alt="OpenZeppelin 5.4.0 ERC-4626" />
     <img src="https://img.shields.io/badge/Foundry-10%2F10%20Passing-166534?style=flat-square" alt="Foundry 10/10 Passing" />
-    <img src="https://img.shields.io/badge/Node%20Tests-15%2F15%20Passing-166534?style=flat-square" alt="Node Tests 15/15 Passing" />
+    <img src="https://img.shields.io/badge/Node%20Tests-16%2F16%20Passing-166534?style=flat-square" alt="Node Tests 16/16 Passing" />
     <img src="https://img.shields.io/badge/Frontend-React%2019%20%C2%B7%20Vite%206%20%C2%B7%20viem%202-111318?style=flat-square" alt="React 19 Vite 6 viem 2" />
     <img src="https://img.shields.io/badge/Fuji%20%E2%86%94%20Dispatch-Live%20Verified-065f46?style=flat-square" alt="Fuji Dispatch Live Verified" />
   </p>
@@ -306,7 +306,7 @@ npm test
 ```
 Expected result:
 - `tsc --noEmit && vite build apps/web` succeeds cleanly
-- **15 / 15 Node unit & build tests** pass (`services/startup.test.ts`, `services/decision.test.ts`, `services/economic-route.test.ts`, `services/usdt-yield.test.ts`)
+- **16 / 16 Node unit & build tests** pass, including the USDT comparison and the route report when one RPC is unavailable.
 - **10 / 10 Foundry tests** pass (`Treasury.t.sol` + `AsyncRoute.t.sol`)
 
 ### 2. Run the Web Application (Landing + Testnet Cockpit + Local Sandbox)
