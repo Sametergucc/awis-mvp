@@ -1,1 +1,204 @@
-:root{font:16px/1.55 system-ui;color:#172c38;background:#edf3f4}*{box-sizing:border-box}body{margin:0}header{display:flex;align-items:center;gap:1.25rem;background:#14333c;color:white;padding:1rem 5vw}header small{margin-left:auto}main{max-width:1140px;margin:2rem auto;padding:0 1rem}h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.055em;margin-bottom:0}h2{margin-top:0}section{background:white;border:1px solid #c7d7da;border-radius:12px;padding:1.2rem;margin-bottom:1rem;overflow-wrap:anywhere}.metrics,.columns{display:grid;gap:.8rem}.metrics{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}.columns{grid-template-columns:1fr 1.2fr}h3{margin:.4rem 0}small{color:#286257}header small{color:white}label,code{display:block;margin:.5rem 0}code{overflow-wrap:anywhere}input,button{font:inherit;border-radius:6px;padding:.65rem}input{display:block;width:100%;border:1px solid #8babae}button{background:#105d53;color:white;border:0;cursor:pointer;margin:.3rem 0}button:disabled{opacity:.5}article{padding:.7rem 0;border-top:1px solid #dce7e6}@media(max-width:680px){.columns{grid-template-columns:1fr}header{gap:.6rem}.metrics{grid-template-columns:1fr 1fr}}
+:root {
+  /* AWIS Unified Obsidian, Brushed Titanium & Smoked Liquid Glass System */
+  --bg-obsidian: #050608;
+  --bg-deep: #090a0e;
+  --bg-graphite: #111318;
+  --bg-carbon: #171920;
+
+  --glass-bg: rgba(16, 18, 24, 0.58);
+  --glass-bg-elevated: rgba(22, 24, 32, 0.68);
+  --glass-bg-pill: rgba(14, 16, 22, 0.78);
+
+  --rim-top: rgba(255, 255, 255, 0.22);
+  --rim-side: rgba(255, 255, 255, 0.085);
+  --rim-bottom: rgba(255, 255, 255, 0.035);
+  --hairline: rgba(255, 255, 255, 0.085);
+  --hairline-strong: rgba(255, 255, 255, 0.16);
+
+  --ink: #ffffff;
+  --ink-secondary: #bfc5d4;
+  --ink-muted: #8b93a4;
+
+  --cta-bg: #ffffff;
+  --cta-hover: #eef1f6;
+  --cta-ink: #050608;
+
+  --positive: #34d399;
+  --caution: #e5b24d;
+  --negative: #f06565;
+
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --r-sm: 14px;
+  --r-md: 20px;
+  --r-lg: 24px;
+  --r-pill: 999px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  background: var(--bg-obsidian);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.58;
+  color: var(--ink);
+  background: var(--bg-obsidian);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+code, .mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.liquid-svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   SHARED BRAND MARK, EDITORIAL TYPOGRAPHY & AMBIENT LIGHT
+   ========================================================================== */
+
+.awis-square-mark {
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 6px 20px rgba(255, 255, 255, 0.14);
+}
+
+.brand-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.brand-wordmark em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.18em;
+  letter-spacing: 0;
+  color: var(--ink-secondary);
+}
+
+.section-kicker,
+.app-kicker {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 10px;
+}
+
+.editorial-h1,
+.editorial-h2 {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.14;
+  color: #ffffff;
+}
+
+.editorial-h1 {
+  font-size: clamp(2.1rem, 3.8vw, 3.1rem);
+}
+
+.editorial-h2 {
+  font-size: clamp(1.9rem, 3.5vw, 2.85rem);
+}
+
+.editorial-h1 em,
+.editorial-h2 em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  font-size: 1.12em;
+  color: var(--ink-secondary);
+}
+
+.awis-shell {
+  position: relative;
+  min-height: 100vh;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 68% 44% at 78% 10%, rgba(196, 208, 228, 0.1), transparent 64%),
+    linear-gradient(180deg, #07080b 0%, #050608 55%, #040507 100%);
+}
+
+.ambient-light {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(92px);
+}
+
+.ambient-orb-1 {
+  width: 520px;
+  height: 360px;
+  top: -80px;
+  right: 8%;
+  opacity: 0.36;
+  background: radial-gradient(circle, rgba(226, 232, 240, 0.18) 0%, transparent 70%);
+}
+
+.ambient-orb-2 {
+  width: 420px;
+  height: 320px;
+  top: 26%;
+  left: -100px;
+  opacity: 0.24;
+  background: radial-gradient(circle, rgba(180, 192, 210, 0.14) 0%, transparent 70%);
+}
+
+.ambient-orb-3 {
+  width: 480px;
+  height: 320px;
+  bottom: -100px;
+  left: 42%;
+  opacity: 0.2;
+  background: radial-gradient(circle, rgba(160, 172, 192, 0.13) 0%, transparent 72%);
+}
+
