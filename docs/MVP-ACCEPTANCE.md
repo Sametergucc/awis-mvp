@@ -35,4 +35,6 @@ Son koşum için npm test sonucu 5 Node + 10 Foundry testi ve başarılı üreti
 
 **Gerçek test ağı.** Manuel A senaryosu 4 Aralık 2026'da tamamlandı. 0,1 test USDC Fuji'den Dispatch havuzuna yatırıldı ve tamamı Fuji'deki hazine cüzdanına çekildi. Son cüzdan bakiyesi 20 test USDC, açık anapara sıfır. [İki ağdaki makbuzlar ve ücretler](TESTNET-RUN.md)
 
-**Açık kabul.** Manuel yatırımın ayrı ICM teyidi Fuji'de işlendi. B için operatör yetkisi, doğrulanmış ekonomik veri ve gerçek yürütme kanıtı gerekir. Test ağı operatörü salt okunur. Eski veri, pahalı rota, limit ve iptal senaryolarının işlemli kanıtları yereldir.
+**B için politika kaydı.** Manuel yatırımın ICM teyidi Fuji'de işlendi. Hazine, blok 62090153'te operatör politikasının 1. sürümünü oluşturdu. İmza saat 14:16:37 UTC'de onaylandı ve 0,0000000000260376 test AVAX gas harcadı. Politika 0,1 test USDC toplam limit, 0,01 test USDC asgari net avantaj ve 19,9 test USDC rezerv ile 15:05:28 UTC'ye kadar geçerli. [Fuji politika makbuzu](https://testnet.snowtrace.io/tx/0x5e6a8fb909be9e5b8e65e799a53e60926c9666059afa89a065f4d71608f6aaea)
+
+**Açık kabul.** Test ağı operatörü salt okunur. Doğrulanmış ekonomik veri ve operatörden gerçek yürütme kanıtı bekleniyor. Eski veri, pahalı rota, limit ve iptal senaryolarının işlemli kanıtları yereldir.
