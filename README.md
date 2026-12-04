@@ -1,5 +1,7 @@
 # AWIS MVP
 
+[Havuz kataloğu ve hackathon kanıtları](docs/POOLS.md)
+
 Faz 13 durumu. Manuel tur ve şifreli operatörle teknik tur Fuji–Dispatch test ağında tamamlandı. Teknik turda 0,1 test USDC bir kez tahsis edildi, Dispatch'te bir kez yatırıldı ve politika iptalinden sonra Fuji'deki hazineye döndü. Açık anapara sıfır. Teslimat öncesi yeniden başlatma Anvil'de doğrulandı. Test ağında yeni süreç pozisyonu teslimat sonrasında okudu. Ekonomik otomasyon için piyasa girdileri bekleniyor. [Kabul ve kanıtlar](docs/MVP-ACCEPTANCE.md#sürekli-operatörün-test-ağı-koşumu-sonrası-kabul)
 
 ## Faz 12 · Sürekli test ağı operatörü
