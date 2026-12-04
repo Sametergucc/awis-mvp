@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "npm@10.9.2",
   "engines": {
-    "node": "22.15.1"
+    "node": "22.x"
   },
   "scripts": {
     "testnet:operator-demo": "node --experimental-strip-types services/testnet-operator-demo.ts",

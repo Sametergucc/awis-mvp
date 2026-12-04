@@ -319,6 +319,10 @@ Open in your browser:
 - `http://localhost:5173/?app` — **Local Anvil 31337 Sandbox Cockpit**
 - `http://localhost:5173/?usdt` — **Read-only USDT yield comparison on Avalanche C-Chain**
 
+### Vercel
+
+Use the repository root as the Vercel project root. The checked-in configuration installs the lockfile, runs the production build, and serves `apps/web/dist`. Vercel manages the Node.js 22 patch version. Local development and GitHub CI use the patch pinned in `.nvmrc`. The hosted app includes the landing page, the Fuji–Dispatch testnet cockpit at `/?testnet`, and the read-only USDT comparison at `/?usdt`. The Anvil sandbox at `/?app` uses a local fixture and is run from the development machine.
+
 ### 3. Run the Full Local End-to-End Automation Demo (3 Terminals)
 ```sh
 # Terminal 1 — Launches Anvil 31337 + deploys Token, ERC-4626 Pool, Home/Remote Vaults & Relayer
