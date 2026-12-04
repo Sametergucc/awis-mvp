@@ -158,3 +158,126 @@ sequenceDiagram
     Note over Owner,FujiVault: In-flight positions remain tracked & owner can always returnFunds() + withdraw()
 ```
 
+---
+
+## Deterministic Decision Engine
+
+Implemented in [`services/decision.ts`](services/decision.ts) with zero floating-point arithmetic (`BigInt` throughout):
+
+- **Time & Horizon Accounting:**
+  - `horizon = due - now` (exact Unix seconds)
+  - `downtime = outboundSeconds + inboundSeconds + idleSeconds`
+  - `earning = max(0, horizon - downtime)`
+  - Source capital earns across full `horizon`; target capital earns only across `earning` (deducting bridge & idle latency).
+- **Conservative Rounding (Never Overstates Yield):**
+  - Interest spread (`delta = targetInterest - sourceInterest`) over a 365-day scale (`365 * 86400 * 10000`) is rounded **down** toward negative.
+  - Each of the 4 cost legs (`outbound`, `entry`, `exit`, `inbound`) is converted from its native fee asset into stablecoin base units via exact rational FX `(numerator / denominator)` and rounded **up** (`ceil(units * numerator / denominator)`).
+  - `net = floor(delta / scale) - sum(ceil(legCosts))`
+- **Break-Even Calculation:**
+  - Computes the exact earliest whole second (`breakEvenSeconds`) where incremental target yield covers all 4 fee legs plus source opportunity cost during transit (`null` if spread `<= 0`).
+- **Canonical Quote Fingerprinting:**
+  - Every field of `Scenario` is recursively key-sorted and serialized into canonical JSON, then hashed via `keccak256(stringToHex("awis-quote-v1:" + record))`. Any change to rate, fee, timestamp, or slippage alters the quote ID.
+- **Fail-Closed Safety (`evaluateObservedRoute`):**
+  - On public testnets where real market APR, verified round-trip latency, or FX fee feeds are absent, the engine refuses to fabricate assumptions and deterministically returns **`veri yetersiz`** (`decision: "veri yetersiz"`).
+
+---
+
+## Smart Contract Security Invariants
+
+| Security Risk / Attack Vector | On-Chain Enforcement Mechanism | Contract & Function |
+|---|---|---|
+| **Payment Reserve Breach** | Post-transfer `token.balanceOf(owner) >= reserve` checked inside `_start()`; reverts atomically if breached. | [AsyncRoute.sol](contracts/src/AsyncRoute.sol) `_start()`, [Treasury.sol](contracts/src/Treasury.sol) |
+| **Quote Replay Attack** | `mapping(bytes32 => bool) public usedQuote` permanently marks every consumed quote ID. | [AsyncRoute.sol](contracts/src/AsyncRoute.sol) `startQuoted()`, `automate()` |
+| **Stale Market / Rate Data** | Enforces `observed <= block.timestamp` and `block.timestamp - observed <= 300` seconds on-chain. | [AsyncRoute.sol](contracts/src/AsyncRoute.sol) `automate()` |
+| **Principal Limit Bypass** | Tracks active `outstanding` principal across both manual and automated positions; `outstanding + amount <= policy.limit`. Profit/loss does not inflate limit; verified return decrements original principal exactly once. | [AsyncRoute.sol](contracts/src/AsyncRoute.sol) `outstanding`, `principal[id]` |
+| **Unverified Target Pool** | `setPolicy()` reverts unless `confirmedPool != address(0)`, which can only be set by an authenticated ICM `confirmInvestment()` callback from the bound peer after a real manual deposit. | [AsyncRoute.sol](contracts/src/AsyncRoute.sol) `confirmInvestment()`, `setPolicy()` |
+| **Cross-Chain Origin Spoofing** | Target vault strictly verifies `msg.sender == config.messenger`, `sourceChain == config.otherChain`, and `originSender == peer` (and `config.bridge` + `config.otherBridge` for ICTT tokens). | [AsyncRoute.sol](contracts/src/AsyncRoute.sol) `receiveTeleporterMessage()`, `receiveTokens()` |
+| **Operator Custody / Escalation** | Operator can **only** invoke `automate()` within active `revision`, `limit`, `minNet`, `expiry`, and `reserve`. Operator cannot alter policy, choose recipients, or call `withdraw()`. Owner can call `revokePolicy()` at any instant. | [AsyncRoute.sol](contracts/src/AsyncRoute.sol) `ownerOnly`, `revokePolicy()`, `withdraw()` |
+| **Slippage / Share Inflation** | Enforces `minShares` on ERC-4626 `deposit()` and `minAssets` on `redeem()`; fallback tokens route directly to `config.fallbackRecipient` (the treasury owner). | [AsyncRoute.sol](contracts/src/AsyncRoute.sol) `invest()`, `returnFunds()` |
+| **Double-Send While In-Flight** | Web clients run pre-send `eth_call` simulation, enforce a `localStorage` pending-receipt lock, and disable re-submission while phase is `Outbound (1)` or `Returning (4)`. | [LivePanel.tsx](apps/web/LivePanel.tsx), [Panel.tsx](apps/web/Panel.tsx) |
+
+---
+
+## Verified Live Avalanche Testnet Proofs
+
+All contracts below are deployed and verified on **Avalanche Fuji C-Chain (`43113`)** and **Avalanche Dispatch Testnet L1 (`779672`)** (registered in [`apps/web/public/testnet-deployments.json`](apps/web/public/testnet-deployments.json)).
+
+### Deployed Contract Registry
+
+| Network | Chain ID | Component | Address | Explorer |
+|---|---:|---|---|---|
+| **Avalanche Fuji** | `43113` | Source Vault (`AsyncRoute.sol`) | `0x7410da9d37bdb30f46e6dd1c3c1972745a8fa374` | [Snowtrace ↗](https://testnet.snowtrace.io/address/0x7410da9d37bdb30f46e6dd1c3c1972745a8fa374) |
+| **Avalanche Dispatch** | `779672` | Target Vault (`AsyncRoute.sol`) | `0x4ca4a300d18f7f1f6889e923e1c32db4cf1a55ce` | [Subnets Explorer ↗](https://subnets-test.avax.network/dispatch/address/0x4ca4a300d18f7f1f6889e923e1c32db4cf1a55ce) |
+| **Avalanche Dispatch** | `779672` | Test ERC-4626 Pool (`TestnetPool.sol`) | `0x7410da9d37bdb30f46e6dd1c3c1972745a8fa374` | [Subnets Explorer ↗](https://subnets-test.avax.network/dispatch/address/0x7410da9d37bdb30f46e6dd1c3c1972745a8fa374) |
+| **Avalanche Fuji** | `43113` | Test USDC Token | `0x5425890298aed601595a70AB815c96711a31Bc65` | [Snowtrace ↗](https://testnet.snowtrace.io/address/0x5425890298aed601595a70AB815c96711a31Bc65) |
+| **Avalanche Dispatch** | `779672` | Wrapped Test USDC (ICTT Remote) | `0xaf1bdce8b343dc0a34dd78919a78cccd0e4a7e99` | [Subnets Explorer ↗](https://subnets-test.avax.network/dispatch/address/0xaf1bdce8b343dc0a34dd78919a78cccd0e4a7e99) |
+| **Avalanche Fuji** | `43113` | Treasury Owner Account | `0xe5a5fD12e3f9360838A5FD36372499db5999C041` | [Snowtrace ↗](https://testnet.snowtrace.io/address/0xe5a5fD12e3f9360838A5FD36372499db5999C041) |
+
+### Completed Live Round-Trip Receipts (Dec 4, 2026)
+
+> **Reconciliation:** Starting treasury balance `20.00 test USDC` → `0.10 test USDC` bridged, deposited into Dispatch ERC-4626 pool, redeemed, bridged back, and withdrawn → Ending treasury balance **`20.00 test USDC`**, open principal **`0`**. Outbound token delivery completed in **3 seconds** across Fuji → Dispatch! Full gas & block accounting in [`docs/TESTNET-RUN.md`](docs/TESTNET-RUN.md) and [`docs/MVP-ACCEPTANCE.md`](docs/MVP-ACCEPTANCE.md).
+
+| Stage | Network & Block | Transaction Receipt |
+|---|---|---|
+| **A1 · Mutual Peer Binding** | Dispatch `34961` / Fuji `62081403` | [Dispatch bind ↗](https://subnets-test.avax.network/dispatch/tx/0x8690943a938ff3660d5f251a8849e3cf37597bde8c99c8bcabf921eaa5bbcf13) |
+| **A2 · Manual Outbound (`0.1 USDC`)** | Fuji `62088955` | [Fuji send ↗](https://testnet.snowtrace.io/tx/0x242be6e3697c9307d4cbaba958cd007d90816a0d64c3dbe20eaaadf301f883ab) |
+| **A3 · ICM Command & ICTT Delivery** | Dispatch `34962`–`34963` (`+3s`) | [ICM Cmd ↗](https://subnets-test.avax.network/dispatch/tx/0xcd9d5a6a1bf163ce230d321157af62463651d2a430458716bd279c1f74ef2faf) · [ICTT Token ↗](https://subnets-test.avax.network/dispatch/tx/0x77f564d3150ad0f4ff2ae6b6a582ca35a73b5f12b830bb8613afdd6847f22c40) |
+| **A4 · Dispatch ERC-4626 Invest** | Dispatch `34964` | [ERC-4626 invest ↗](https://subnets-test.avax.network/dispatch/tx/0x4c0462358e61c72a450516724c3dc1d15d1addaacecb2f582e2634c3f88fb42c) |
+| **A5 · Redeem & Bridge Return** | Dispatch `34965` → Fuji `62089234` | [Dispatch exit ↗](https://subnets-test.avax.network/dispatch/tx/0x76c1874687bb6375d18857c43074a18aa2ccf34d67fc54d7bd042a5688f610ef) · [Fuji delivery ↗](https://testnet.snowtrace.io/tx/0x34408de781c48cbf99e792526cce90101046528a316c3c92b7b434cc3acd42b2) |
+| **A6 · Treasury Withdrawal** | Fuji `62089342` | [Fuji withdraw ↗](https://testnet.snowtrace.io/tx/0x93a1f16931bd0a9ba49642a8c658873cef5fa537f5928c0f9576c3949f61f765) |
+| **B1 · ICM Pool Confirmation** | Dispatch `34966` → Fuji `62089484` | [Dispatch ack ↗](https://subnets-test.avax.network/dispatch/tx/0xfcac761b9d50fe964000d69de35314e1d5ec74d6bac7463a58e268f0a0b985b7) · [Fuji confirmedPool ↗](https://testnet.snowtrace.io/tx/0x56b328eb77164350f82b5e85dc583aa172dcc3c00df5748335532ec9dedb684d) |
+| **B2 · Operator Policy Revision 1** | Fuji `62090153` | [Fuji setPolicy ↗](https://testnet.snowtrace.io/tx/0x5e6a8fb909be9e5b8e65e799a53e60926c9666059afa89a065f4d71608f6aaea) |
+| **B3 · Operator Technical Round-Trip** | Fuji `62090746` → Dispatch → Fuji | [Fuji automate ↗](https://testnet.snowtrace.io/tx/0x09f4222cf7908cb9f495457a38dd42c8340b4ae89143ae0207e66d1f29d327fb) · [Invest ↗](https://subnets-test.avax.network/dispatch/tx/0x60741a3da5d25fe0d1051b0625c88c619e66fe007048910f96fbb03dcd86774c) · [Exit ↗](https://subnets-test.avax.network/dispatch/tx/0xf1fa1dd7531b7038f3402364c0fb8263de207784700c8cb420487d84e63ea11e) · [Withdraw ↗](https://testnet.snowtrace.io/tx/0x5fcd6af5eb72e12a9c04dcc659162211a78c6684247542720861902dbb66e1fc) |
+
+---
+
+## Repository Structure
+
+```text
+awis-mvp/
+├── contracts/                      # Foundry Solidity 0.8.30 workspace (OpenZeppelin 5.4.0)
+│   ├── src/
+│   │   ├── AsyncRoute.sol          # Core cross-chain ICM/ICTT vault + 6-stage FSM + versioned operator policy
+│   │   ├── Treasury.sol            # Single-chain ERC-4626 reserve-enforcing vault + guardian pause
+│   │   └── TestnetPool.sol         # Dispatch ERC-4626 test yield pool
+│   └── test/
+│       ├── AsyncRoute.t.sol        # 4 cross-chain lifecycle, policy concurrency, origin spoofing & rejection tests
+│       └── Treasury.t.sol          # 6 reserve rollback, quote approval, gain/loss rounding & permission tests
+├── services/                       # TypeScript core engine, operators & verification harness
+│   ├── decision.ts                 # Pure BigInt deterministic yield/cost/downtime/break-even quote engine
+│   ├── decision.test.ts            # Unit tests for multi-leg FX rounding, stale data & unprofitable routes
+│   ├── operator.ts                 # Stateless policy-bounded operator with event-replay crash recovery
+│   ├── network-policy.ts           # Live Fuji/Dispatch policy & confirmation state reader
+│   ├── panel-local.ts              # Local Anvil 31337 two-endpoint + ERC-4626 + relayer launcher
+│   ├── automation.acceptance.ts    # Full automated A/B/C acceptance suite (manual, auto, rejection, restart, revoke)
+│   ├── testnet-run.ts              # Journaled Fuji–Dispatch deployment & round-trip runner
+│   ├── testnet-operator-demo.ts    # Policy revision 1 technical operator round-trip preparer
+│   ├── check-route.ts              # Read-only RPC verification of Fuji & Dispatch deployments
+│   ├── startup.test.ts             # Production build & HTTP serving smoke tests
+│   ├── panel.browser.ts            # Playwright desktop (1280px) & mobile (390px) E2E test for Local Sandbox
+│   └── phase9.browser.ts           # Playwright desktop (1280px) & mobile (390px) E2E test for Testnet Cockpit
+├── apps/web/                       # React 19 + Vite 6 + viem v2 Frontend (Zero UI framework bloat)
+│   ├── main.tsx                    # Client router: / (Landing) · ?testnet (LivePanel) · ?app (Panel)
+│   ├── LandingPage.tsx             # 5-act interactive WebGL2 & Liquid Glass landing experience
+│   ├── LivePanel.tsx               # Live Avalanche Fuji ↔ Dispatch testnet treasury cockpit
+│   ├── NetworkPolicy.tsx           # On-chain operator policy & ICM pool confirmation panel
+│   ├── Panel.tsx                   # Local Anvil 31337 two-endpoint interactive sandbox cockpit
+│   ├── Automation.tsx              # Local operator policy management & status monitor
+│   ├── TestnetHistory.tsx          # On-demand Fuji/Dispatch event log reader
+│   ├── ui.tsx / LiquidGlass.tsx    # Shared brand mark, RouteCorridorVisual, PhaseStepper & Liquid Glass defs
+│   ├── panel.css                   # Unified monochrome obsidian & brushed-titanium design system
+│   ├── components/ui/              # Self-contained WebGL2 & interactive hero/CTA components
+│   │   ├── cloud-ledge-hero.tsx    # Multi-layer Alpine parallax hero with variable-axis typography
+│   │   ├── tessera-vista-hero.tsx  # WebGL2 coarse-to-fine live mosaic shader with pointer loupe
+│   │   └── final-cta-banner.tsx    # WebGL2 interactive optical blinds CTA with click ripples
+│   └── public/                     # Local brand assets (favicon.svg, awis-logo.svg, Alpine art, deployments JSON)
+└── docs/                           # Deep engineering docs, acceptance reports & preview assets
+    ├── ARCHITECTURE.md             # Architectural decisions & trust boundaries
+    ├── PRODUCT.md                  # Product scope & user model
+    ├── ROUTE.md                    # Avalanche Fuji ↔ Dispatch route feasibility & phase dependencies
+    ├── TESTNET-RUN.md              # Block-by-block live Fuji–Dispatch transaction & gas reconciliation
+    ├── MVP-ACCEPTANCE.md           # Local A/B/C & Testnet acceptance evidence
+    ├── HANDOFF.md                  # Current milestone status & remaining production-pilot tasks
+    └── assets/                     # Banner & live UI screenshots
+```
+
