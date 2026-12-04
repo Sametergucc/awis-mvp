@@ -45,15 +45,21 @@ Sürekli operatör ayrı bir şifreli test anahtarıyla işlem simüle eder, iş
 
 Yerel kabulde Fuji ve Dispatch rolleri aynı Anvil üzerinde simüle edildi. Ayrı şifreli operatör bir tahsis yayınladı, makbuz oluşmadan yeni Node süreci aynı hash'i buldu. Teslimat sonrası başka bir süreç aynı pozisyonu havuza yatırdı. Tek `Automated` olayı oluştu. Eski ve pahalı veri, mevcut anaparayla limit aşımı ve politika iptali yeni gönderim üretmedi. İptal sonrası hazine çekimi çalıştı ve açık anapara sıfıra indi. Yerel işlem örneği `0xaf2934207a6d1d7e8eebce893cdecf7b672f4327f9bc1523a917e06f0f518057`.
 
-## Test ağında açık bağımlılıklar
+## Faz 13 · Güncel kabul ve devir
 
-1. Mevcut Fuji politikası sürüm 1, süresi dolmuş ve USDC izni sıfır. Kayıtlı operatörün Fuji gas bakiyesi yaklaşık 0,1 test AVAX, Dispatch bakiyesi 0 DIS. Teknik canlı deneme için ayrı operatör keystore'u, operatörün iki ağda gas bakiyesi ve hazinenin yeni sınırlı politika ile tam 0,1 test USDC izni gerekiyor. `services/testnet-operator.ts --review` imzasız çağrıları gösterir. Yeni işlemler test ağına yayınlanmadı.
-2. Ekonomik yürütme için bağımsız havuz getirisi ve çekilebilir likidite, doğrulanmış gas tahminleri, relayer ücret beyanı, uygun kur ve güncel teslim tahmini bekleniyor.
-3. Faz 13'te sürekli imzalayıcıyla maliyet, politika iptali ve fon yoldayken yeniden başlatma iki ağdaki kayıtlarla doğrulanmalı. Kullanılmış teklif, limit aşımı ve eski veri Fuji'de salt okunur simülasyonda geçti.
+Manuel A senaryosunun mevcut Fuji ve Dispatch makbuzları aynı pozisyon üzerinden yeniden doğrulandı. Tarihsel Fuji bakiyesi 20 → 19,9 → 20 test USDC. Faz 12 operatörünün yerel B kabulünde hem kaynak makbuzu öncesi hem kaynak makbuzu çıktıktan sonra hedef teslimatı bekletilerek aynı tahsis takip edildi. Hedefte tek yatırım, iptal sonrası hazine çekimi ve 0 açık anapara doğrulandı. C için eski veri, ücret, limit ve iptal testleri operatör nonce'u ile `Automated` sayısını değiştirmedi. `npm test` üretim derlemesi, 8 Node ve 10 Foundry testiyle geçti. [Kabul ve yerel makbuzlar](MVP-ACCEPTANCE.md#faz-13--kabul-durumu-4-aralık-2026)
+
+Test ağı ön kontrolünde Fuji `62104754`, Dispatch `34973` okundu. Fuji `eth_call` mevcut sürüm için `stale`, farklı sürüm için `policy` döndürdü. B/C'nin sürekli operatörle test ağı kabulü açık. Önceki Account 2 turu, cüzdan imzalı teknik deneme kaydı olarak duruyor. [A makbuzları ve salt okunur kontroller](TESTNET-RUN.md#faz-13--makbuzların-yeniden-doğrulanması)
+
+### Test ağında açık bağımlılıklar
+
+1. Ayrı bir test operatörü için korumalı yerel keystore yapılandırın ve açık adresini kaydedin. Kayıtlı adresin Fuji gas bakiyesi yaklaşık 0,1 test AVAX, Dispatch bakiyesi 0 DIS. Yeni operatör seçilirse iki ağda da gas kontrolü gerekir.
+2. İmzalayıcı ve gas hazır olunca `npm run testnet:operator -- --review --operator=<açık-adres>` ile yeni istekleri oluşturun. Hazine yeni sınırlı politikayı ve 0,1 test USDC iznini imzalar. Sürekli operatörü zincirden okunan yeni sürümle teknik modda başlatın. Tahsis makbuzu alınır alınmaz aynı journal ile yeniden başlatıp hedefte tek yatırımı doğrulayın. C için politika iptalini açık pozisyonla, yeni tahsise ait işlemleri arayarak ve hazine çekimiyle kaydedin.
+3. Ekonomik yürütme için bağımsız havuz getirisi ve çekilebilir likidite, doğrulanmış gas tahminleri, relayer ücret beyanı, uygun kur ve güncel teslim tahmini bekleniyor.
 
 ## Kanıtın kapsamı
 
-Yerelde manuel ve otomatik tahsis, iptal, eski veri, masraf, limit, süreç yeniden başlatma ve çift tahsisin engellenmesi çalıştı. Son genel koşumda 5 Node ve 10 Foundry testi geçti. A/B/C yerel Anvil üzerinde ayrıca çalıştırıldı. Yerel makbuzlar MVP-ACCEPTANCE.md içinde açıkça etiketlidir.
+Yerelde manuel ve otomatik tahsis, iptal, eski veri, masraf, limit, süreç yeniden başlatma ve çift tahsisin engellenmesi çalıştı. A/B/C yerel Anvil üzerinde ayrıca çalıştırıldı. Yerel makbuzlar MVP-ACCEPTANCE.md içinde açıkça etiketlidir.
 
 Test ağında manuel ve cüzdanla imzalanan teknik operatör gidiş-dönüşleri doğrulandı. Fuji blok 62090153'te politika sürümü 1 oluşturuldu. Kullanılmış teklif, limit aşımı ve eski veri Fuji üzerinde imzasız çağrıda reddedildi.
 

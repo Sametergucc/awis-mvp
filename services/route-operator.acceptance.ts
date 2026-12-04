@@ -35,12 +35,18 @@ if (process.argv.includes('--tick')) {
   const account=privateKeyToAccount(privateKey);
   const vault={address:m.home,abi:routeAbi};
   const automated=()=>client.getContractEvents({...vault,eventName:'Automated',fromBlock:0n,strict:true});
-  const receipts:Record<string,Hex>={};
+  const ownerBalance=()=>client.readContract({address:m.token,abi:erc20Abi,functionName:'balanceOf',args:[m.owner]});
+  const outstanding=()=>client.readContract({...vault,functionName:'outstanding'});
+  async function evidence(hash:Hex){
+    const r=await client.getTransactionReceipt({hash});
+    assert.equal(r.status,'success');
+    return {hash,block:String(r.blockNumber),from:r.from,gasWei:String(r.gasUsed*r.effectiveGasPrice)};
+  }
+  const receipts:Record<string,Awaited<ReturnType<typeof evidence>>>={};
   async function send(label:string,to:Address,data?:Hex,value?:bigint){
     const hash=await write.sendTransaction({to,data,value});
-    const r=await client.waitForTransactionReceipt({hash,pollingInterval:50});
-    assert.equal(r.status,'success');
-    receipts[label]=hash;
+    await client.waitForTransactionReceipt({hash,pollingInterval:50});
+    receipts[label]=await evidence(hash);
   }
   async function until(check:()=>Promise<boolean>){
     for(let i=0;i<80;i++){if(await check())return;await wait(250);}
@@ -51,6 +57,8 @@ if (process.argv.includes('--tick')) {
   await mkdir('.phase12',{recursive:true});
   const dir=await mkdtemp(join('.phase12','acceptance-'));
   const password=generatePrivateKey();
+  const pauseFile=process.env.PANEL_DELIVERY_PAUSE_FILE;
+  let deliveryPaused=false;
   try {
     await writeFile(keyFile,await encryptKeystoreJson({address:account.address,privateKey},password),{mode:0o600});
     await writeFile(passwordFile,password,{mode:0o600});
@@ -58,7 +66,24 @@ if (process.argv.includes('--tick')) {
       const {stdout}=await promisify(execFile)(process.execPath,['--experimental-strip-types','services/route-operator.acceptance.ts','--tick'],
         {env:{...process.env,AWIS_KEYSTORE_FILE:keyFile,AWIS_KEYSTORE_PASSWORD_FILE:passwordFile,
           AWIS_TEST_JOURNAL:dir,AWIS_TEST_REVISION:String(revision),AWIS_TEST_AGE:String(age),AWIS_TEST_FEE:String(fee)}});
-      return JSON.parse(stdout) as {reason:string;allocationHash?:Hex;position?:Hex;quote:Hex;investmentHash?:Hex};
+      return JSON.parse(stdout) as {reason:string;allocationHash?:Hex;position?:Hex;quote:Hex;investmentHash?:Hex;sourcePhase?:number;phase?:number};
+    }
+    const startingBalance=await ownerBalance();
+    const denied:Record<string,unknown>={};
+    async function deny(label:string,expected:RegExp,revision:bigint,age=0n,fee=0n){
+      async function state(){
+        const block=await client.getBlockNumber({cacheTime:0});
+        return {block:String(block),nonce:await client.getTransactionCount({address:account.address,blockTag:'pending'}),
+          allocations:(await automated()).length,open:String(await outstanding())};
+      }
+      const before=await state();
+      const result=await tick(revision,age,fee);
+      assert.match(result.reason,expected);
+      assert.equal(result.allocationHash,undefined);
+      const after=await state();
+      assert.deepEqual({nonce:after.nonce,allocations:after.allocations,open:after.open},
+        {nonce:before.nonce,allocations:before.allocations,open:before.open});
+      denied[label]={reason:result.reason,before,after};
     }
     await send('operatorGas',account.address,undefined,parseEther('1'));
     const approve=(n:bigint)=>send('approve',m.token,encodeFunctionData({abi:erc20Abi,functionName:'approve',args:[m.home,n]}));
@@ -77,14 +102,18 @@ if (process.argv.includes('--tick')) {
         args:[{operator:account.address,limit,minNet:10000n,expiry:timestamp+3600n,reserve:200n*unit}]}));
     }
     await setPolicy(amount);
-    assert.match((await tick(1n)).reason,/limit/); // Existing manual principal counts.
+    await deny('limit',/limit/,1n); // Existing manual principal counts.
     await setPolicy(2n*amount);
-    assert.match((await tick(2n,301n)).reason,/engellendi/);
-    assert.match((await tick(2n,0n,amount)).reason,/net avantaj/);
+    await deny('stale',/eski/,2n,301n);
+    await deny('highFee',/net avantaj/,2n,0n,amount);
     const economic=await routeOperator({...context,dir,mode:{kind:'economic'}})();
     assert.match(economic.reason,/veri yetersiz/);
     assert.equal((await automated()).length,0);
 
+    if(pauseFile){
+      await writeFile(pauseFile,'', {flag:'wx'});
+      deliveryPaused=true;
+    }
     await anvil.setAutomine(false);
     let first;
     try {
@@ -103,24 +132,53 @@ if (process.argv.includes('--tick')) {
     assert.equal(event.transactionHash,first.allocationHash);
     const restored=await tick(2n);
     assert.equal(restored.position,event.args.id);
+    assert.equal(restored.sourcePhase,1);
+    assert.equal(await outstanding(),2n*amount);
+    if(deliveryPaused && pauseFile){
+      assert.equal(restored.phase,0);
+      assert.match(restored.reason,/teslimatı bekleniyor/);
+      assert.equal(restored.allocationHash,first.allocationHash);
+      assert.equal(restored.quote,first.quote);
+      assert.equal(restored.investmentHash,undefined);
+      await rm(pauseFile);
+      deliveryPaused=false;
+    }
     await until(async()=>{await tick(2n);return (await position(m.remote,event.args.id))[0]===3;});
+    const investments=(await client.getContractEvents({address:m.remote,abi:routeAbi,eventName:'Transition',
+      args:{id:event.args.id},fromBlock:0n,strict:true})).filter(log=>log.args.phase===3);
+    assert.equal(investments.length,1);
+    assert.equal(investments[0].args.amount,amount);
+    const investment=await evidence(investments[0].transactionHash);
+    const allocation=await evidence(first.allocationHash);
+    assert.equal(investment.from.toLowerCase(),account.address.toLowerCase());
+    assert.equal(allocation.from.toLowerCase(),account.address.toLowerCase());
     assert.equal((await automated()).length,1);
     const used=await routeOperator({...context,account,mode:{kind:'fixture',revision:2n},dir:join(dir,'missing')})();
     assert.match(used.reason,/zincirde kullanılmış/);
     await send('revoke',m.home,encodeFunctionData({abi:routeAbi,functionName:'revokePolicy'}));
-    assert.match((await tick(3n)).reason,/politika/);
-    assert.match((await tick(2n)).reason,/geri çağırabilir/);
-    for (const [label,positionId] of [['manual',id],['operator',event.args.id]] as const) {
+    await deny('revoked',/politika/,3n);
+    const afterRevocation=await tick(2n);
+    assert.match(afterRevocation.reason,/geri çağırabilir/);
+    assert.equal(afterRevocation.position,event.args.id);
+    for (const [label,positionId,openAfterReturn] of [['manual',id,amount],['operator',event.args.id,0n]] as const) {
       await send(label+'Return',m.remote,encodeFunctionData({abi:routeAbi,functionName:'returnFunds',args:[positionId,amount]}));
       await until(async()=>(await position(m.home,positionId))[0]===5);
+      assert.equal((await position(m.home,positionId))[1],amount);
+      assert.equal(await outstanding(),openAfterReturn);
       await send(label+'Withdrawal',m.home,encodeFunctionData({abi:routeAbi,functionName:'withdraw',args:[positionId]}));
     }
     assert.match((await tick(2n)).reason,/çekimi tamamlandı/);
-    assert.equal(await client.readContract({...vault,functionName:'outstanding'}),0n);
-    assert.equal(await client.readContract({address:m.token,abi:erc20Abi,functionName:'balanceOf',args:[m.owner]}),1000n*unit);
+    assert.equal(await outstanding(),0n);
+    assert.equal(await ownerBalance(),startingBalance);
+    assert.equal(startingBalance,1000n*unit);
     assert.equal((await automated()).length,1);
-    console.log(JSON.stringify({allocation:first.allocationHash,position:event.args.id,receipts,result:'Yerel kabul geçti.'},null,2));
+    console.log(JSON.stringify({chainId:foundry.id,owner:m.owner,operator:account.address,quote:first.quote,
+      position:event.args.id,policyRevision:String(event.args.revision),allocation,investment,
+      restart:{hash:restored.allocationHash,sourcePhase:restored.sourcePhase,targetPhase:restored.phase,deliveryPaused:!!pauseFile},
+      startingBalance:String(startingBalance),endingBalance:String(await ownerBalance()),open:String(await outstanding()),
+      allocations:(await automated()).length,denied,receipts,result:'Yerel kabul geçti.'},null,2));
   } finally {
+    if(deliveryPaused && pauseFile) await rm(pauseFile,{force:true});
     await rm(keyFile,{force:true});
     await rm(passwordFile,{force:true});
     await rmdir(secretDir);

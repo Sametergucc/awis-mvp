@@ -1,5 +1,7 @@
 # AWIS MVP
 
+Faz 13 durumu. Manuel 0,1 test USDC turu Fuji ve Dispatch makbuzlarıyla doğrulandı. Sürekli operatörle tek tahsis, teslimat öncesi yeniden başlatma ve iptal sonrası çekim Anvil üzerinde geçti. Sürekli operatörün test ağı koşumu ve ekonomik otomasyon açık. [Kabul ve kanıtlar](docs/MVP-ACCEPTANCE.md#faz-13--kabul-durumu-4-aralık-2026)
+
 ## Faz 12 · Sürekli test ağı operatörü
 
 Varsayılan mod ekonomik girdileri denetler. Dispatch getiri kaynağı, doğrulanmış ücret ve kur verileri ile teslim süresi tahmini eksik olduğunda `veri yetersiz` döner. Mevcut `node --experimental-strip-types services/operator.ts --testnet` salt okunur politika komutu kullanılabilir.
@@ -77,16 +79,31 @@ Vite terminalde yerel adresi gösterir. `npm run build` tipleri kontrol eder ve 
 
 Faz 2 başlangıcı, altı ondalıklı yerel token ve ERC-4626 test havuzuyla hazine kasasının fonlama ve geri çekim akışıdır.
 
-## Faz 10 · Üç dakikalık Türkçe demo
+## Faz 13 · Üç dakikalık Türkçe demo
 
-Ön hazırlık: Temiz kurulum için npm ci ve npm test çalıştırın. Yerel A/B/C kanıtını taze bir panel:local oturumunda npm run test:automation ile üretin. Bu test kendi operatör süreçlerini başlatır. Etkileşimli fixture gösterimi için Faz 6 demo adımlarını kullanın. Test ağı durum kontrolü için proje kökünde `node --experimental-strip-types services/operator.ts --testnet` çalıştırın. Panelin ?testnet görünümü aynı zincir okumalarını kullanır.
+Önce `npm ci` ve `npm test` çalıştırın. Yeni Anvil oturumu için iki PowerShell terminalinde proje kökünden aynı `PANEL_DELIVERY_PAUSE_FILE` değerini ayarlayın. İlk terminal fixture'ı açar. İkinci terminalde fixture hazır olduktan sonra kabul komutunu çalıştırın.
+
+```powershell
+# Terminal 1
+New-Item -ItemType Directory -Force .phase12 | Out-Null
+$env:PANEL_DELIVERY_PAUSE_FILE = '.phase12/phase13-delivery.pause'
+npm run panel:local
+```
+
+```powershell
+# Terminal 2
+$env:PANEL_DELIVERY_PAUSE_FILE = '.phase12/phase13-delivery.pause'
+npm run test:route-operator
+```
+
+Test ayrı şifreli fixture imzalayıcısı ile çalışır. Kaynak tahsisi zincire yazıldıktan sonra hedef teslimatı bekletilir ve yeni Node süreci aynı pozisyonu arar. Her koşum yeni yerel makbuzlar üretir. Fuji ve Dispatch ön kontrolü için `npm run testnet:operator -- --review --operator=0x04D4CFc0cB1A73e0806c2c10347780A31992aD68` salt okunur durum ve imzasız istekleri verir.
 
 | Süre | Anlatım ve ekrandaki kanıt |
 |---|---|
-| 0:00–0:35 | “Hazine önce ödeme rezervini ayırıyor. Kalma seçeneğinin baz getirisi sıfır.” Test ağı panelinde Ekonomik teklif, bakiye ve veri yetersiz kararını göster. |
-| 0:35–1:10 | “Havuz Dispatch'te, kaynak kasa Fuji'de dağıtıldı. Karşı eşlemeyi tamamladık ve 0,1 test USDC hazineye döndü.” TESTNET-RUN.md içindeki iki ağın işlem kimliklerini ve Test ağı operatörü bölümündeki nedenleri göster. |
-| 1:10–1:45 | “Şimdi yerel fixture'a geçiyorum. Manuel 100 TEST yatırımı hazineye döndü.” Faz 10 kabul tablosunda A gönderim ve çekim makbuzlarını göster. |
-| 1:45–2:25 | “Aynı havuza sürüm 1 ile 150 TEST toplam limit verdik. Operatör 100 TEST gönderdi. Yeniden başlayan süreç aynı pozisyonu buldu.” B makbuzunu, panelde politika sürümünü ve test:automation çıktısını göster. |
-| 2:25–3:00 | “Fixturedaki ücret yükselince, veri eskidiğinde veya limit aşılınca yeni tahsis oluşmadı. İptalden sonra geri çekebildik.” Üç engelleme nedenini ve son çekim makbuzunu göster. Gerçek ekonomik otomasyonun açık kaldığını belirt. |
+| 0:00–0:30 | “Hazine 19,9 test USDC ödeme rezervi ayırdı. Kaynakta boşta kalmanın baz getirisi sıfır.” Salt okunur operatör çıktısında rezervi ve `veri yetersiz` kararını göster. |
+| 0:30–1:15 | “A senaryosunda 0,1 test USDC, Fuji'den Dispatch havuzuna gitti ve Fuji'deki hazine cüzdanına döndü.” TESTNET-RUN içindeki iki zincirdeki makbuzları, 20 → 19,9 → 20 bakiye mutabakatını ve ayrı gas giderlerini göster. |
+| 1:15–2:05 | “Yerel B senaryosunda şifreli operatör bir işlem imzaladı. Fon yoldayken yeni süreç aynı pozisyonu buldu ve hedefte tek yatırım gerçekleşti.” Kabul çıktısında `restart`, `allocation` ve `investment` alanlarını göster. |
+| 2:05–2:40 | “Yerel C senaryosunda eski veri, yüksek ücret, limit aşımı ve iptal yeni transferi engelledi. Hazine mevcut pozisyonunu geri çekti.” Kabul tablosunda nonce ve makbuzları göster. |
+| 2:40–3:00 | “Manuel test ağı turu tamamlandı. Test ağında sürekli operatör için geçerli yetki ve gas, ekonomik karar için doğrulanmış piyasa girdileri bekliyoruz.” Salt okunur Fuji ön kontrolünü ve açık kabul maddelerini göster. |
 
 [Güncel MVP kabulü ve kanıtlar](docs/MVP-ACCEPTANCE.md)

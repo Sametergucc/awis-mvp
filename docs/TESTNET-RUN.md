@@ -46,3 +46,32 @@ Fuji kaynak eşlemesi. Hash 0x3b53efa6a0541b6289fd96215e5f6e8c8344223b7049df662e
 Fuji harcama izni 4 Aralık 2026 saat 13:49:05 UTC'de blok 62088861'de onaylandı. İzin 0,1 test USDC ve gas 8869920 wei AVAX. İşlem 0x97af68192e34dbe642667af7d14060ddcd1f5c929b60eff4e741a46cdcb6a9f5.
 
 Dispatch havuz girişi 4 Aralık 2026 saat 13:53:02 UTC'de blok 34964'te onaylandı. 0,1 sarılı test USDC havuza girdi ve hedef kasaya 100000 pay alt birimi basıldı. Gas 0,0003030555 DIS. İşlem 0x4c0462358e61c72a450516724c3dc1d15d1addaacecb2f582e2634c3f88fb42c.
+
+## Faz 13 · Makbuzların yeniden doğrulanması
+
+### A · Gerçek manuel test ağı işlemleri
+
+Pozisyon `0xfb6339decb7f13440981198b516b7a6c5419c42ad4f1ee4febbdf56a42b312c9`. Fuji `43113`, Dispatch `779672`. Fuji ve Dispatch makbuzları `eth_getTransactionReceipt`, blok zamanları `eth_getBlockByNumber` ve hazine bakiyesi blok numarası sabitlenmiş `balanceOf` çağrısıyla yeniden okundu. Makbuz gönderenleri hazine `0xe5a5fD12e3f9360838A5FD36372499db5999C041` ve relayer `0x09c00b61a37187c4762eaec92fed4a53d019702a`.
+
+| Adım | Ağ / blok | Gönderen | Gerçekleşen tutar | Makbuz |
+|---|---|---|---|---|
+| Gidiş | Fuji / 62088955 | Hazine | 0,1 test USDC | [Gönderim](https://testnet.snowtrace.io/tx/0x242be6e3697c9307d4cbaba958cd007d90816a0d64c3dbe20eaaadf301f883ab) |
+| Token teslimi | Dispatch / 34962 | Relayer | 0,1 sarılı test USDC | [Teslimat](https://subnets-test.avax.network/dispatch/tx/0x77f564d3150ad0f4ff2ae6b6a582ca35a73b5f12b830bb8613afdd6847f22c40) |
+| ICM komutu | Dispatch / 34963 | Relayer | Token hareketi 0 | [Komut](https://subnets-test.avax.network/dispatch/tx/0xcd9d5a6a1bf163ce230d321157af62463651d2a430458716bd279c1f74ef2faf) |
+| Havuz girişi | Dispatch / 34964 | Hazine | 0,1 sarılı test USDC, 100000 pay alt birimi | [Yatırım](https://subnets-test.avax.network/dispatch/tx/0x4c0462358e61c72a450516724c3dc1d15d1addaacecb2f582e2634c3f88fb42c) |
+| Çıkış ve dönüş | Dispatch / 34965 | Hazine | 0,1 sarılı test USDC | [Çıkış](https://subnets-test.avax.network/dispatch/tx/0x76c1874687bb6375d18857c43074a18aa2ccf34d67fc54d7bd042a5688f610ef) |
+| Dönüş teslimatı | Fuji / 62089234 | Relayer | 0,1 test USDC | [Teslimat](https://testnet.snowtrace.io/tx/0x34408de781c48cbf99e792526cce90101046528a316c3c92b7b434cc3acd42b2) |
+| Hazine çekimi | Fuji / 62089342 | Hazine | 0,1 test USDC | [Çekim](https://testnet.snowtrace.io/tx/0x93a1f16931bd0a9ba49642a8c658873cef5fa537f5928c0f9576c3949f61f765) |
+
+Hazine bakiyesi blok 62088954'te 20, blok 62088955'te 19,9 ve blok 62089342'de 20 test USDC. Havuz sonucu 0 test USDC. Gidiş-dönüşün yukarıdaki adımlarında hazine 0,00000000008801456 test AVAX ve 0,000840945 DIS, relayer 0,00000000011903296 test AVAX ve 0,00123303 DIS harcadı. Önceki kurulum, izin ve ICM yatırım teyidi giderleri bu tur toplamına dahil edilmedi.
+
+### B ve C · Salt okunur test ağı ön kontrolü
+
+4 Aralık 2026'da Fuji blok `62104754` (20:00:13 UTC) ve Dispatch blok `34973` (16:59:57 UTC) okundu. Kayıtlı operatör `0x04D4CFc0cB1A73e0806c2c10347780A31992aD68` Fuji'de 0,099999999918590080 test AVAX ve Dispatch'te 0 DIS tutuyordu. Hazine bakiyesi 20 test USDC, kasaya tanınan izin ve açık anapara 0, hedef kasanın sarılı test USDC bakiyesi 0. Politika sürümü `1`, limit 0,1 test USDC, süre sonu 15:05:28 UTC. `--review` yeni politika ve tam 0,1 test USDC izin çağrılarının imzasız taslağını üretti. Hesap için hizmete bağlı keystore görülmedi.
+
+| Kontrol | Ağ / blok | `eth_call` göndereni | Simülasyon sonucu |
+|---|---|---|---|
+| Güncel teklif zamanı, süresi dolmuş mevcut politika sürümü 1 | Fuji / 62104754 | Kayıtlı operatör | `automate` → `stale` |
+| Güncel teklif zamanı, etkin olmayan sürüm 2 | Fuji / 62104754 | Kayıtlı operatör | `automate` → `policy` |
+
+Simülasyonlar yayın ve gas harcaması üretmedi. Faz 10'un eski veri, limit ve teklif tekrarı için ayrı simülasyon kaydı korunuyor. Faz 13'te o tarihsel blokta yapılan `eth_call` tekrarına RPC HTTP hatası verdi. B için sürekli operatör yayını, süreç kesintisi ve çekim için yeni test ağı makbuzu yok. C için etkin politika altında bağımsız canlı engelleme koşumları ve yoldaki pozisyonla iptal ve çekim açık. Sürekli operatör ile yerel B/C ayrıntıları kabul raporunda. [Yerel fixture kayıtları](MVP-ACCEPTANCE.md#b-ve-c--yerel-işlem-kanıtları)

@@ -42,3 +42,37 @@ Son koşum için npm test sonucu 5 Node + 10 Foundry testi ve başarılı üreti
 **C test ağı simülasyonu.** Aynı teklif kimliği taze zaman bilgisiyle tekrar çağrıldığında `quote`, limitten bir alt birim fazla tutar `principal limit` ve 301 saniyelik veri `stale` gerekçesiyle geri döndü. Bu kontroller salt okunur RPC simülasyonudur. Pahalı rota, iptal ve kesintiden sonra otomatik havuz yatırımı için yerel kabul kanıtları geçerlidir.
 
 **Açık kabul.** Doğrulanmış ekonomik veriyle karar verme ve sürekli çalışan test ağı operatörünün insan imzası olmadan yürütmesi açık. Testnet teknik denemesinde imzaları kullanıcı verdi.
+
+## Faz 13 · Kabul durumu (4 Aralık 2026)
+
+| Senaryo | Kanıt ve sonuç |
+|---|---|
+| A · Fuji ve Dispatch işlem makbuzları | Faz 8'in manuel 0,1 test USDC turu tekrar okundu. Aynı pozisyon Dispatch'te yatırıldı ve bozduruldu. Fuji'deki hazine bakiyesi tur öncesi 20, gönderim sonrası 19,9, çekim sonrası 20 test USDC. Açık anapara 0. [Makbuzlar ve ayrı ağ ücretleri](TESTNET-RUN.md#faz-13--makbuzların-yeniden-doğrulanması) |
+| B · Yerel teknik fixture | Şifreli operatör tek tahsis yayınladı. Makbuz beklerken ve kaynak makbuzu çıktıktan sonra hedef teslimatı duraklatılmışken ayrı süreçlerde aynı hash ve pozisyon takip edildi. Tek hedef yatırım gerçekleşti. İptal sonrası hazine 0,1 TEST geri aldı, açık anapara 0 oldu. |
+| B · Sürekli operatör, Fuji ve Dispatch | **Açık.** Kayıtlı operatör için keystore erişimi ve Dispatch gas yok. Fuji politikası süresi dolmuş ve hazine izni 0. Önceki Account 2 MetaMask turunun makbuzları Faz 10'daki teknik gösterime aittir. |
+| C · Yerel teknik fixture | Eski veri, yüksek ücret, açık anapara limiti ve politika iptali ayrı ayrı engellendi. Her kontrolde operatör nonce'u, `Automated` olay sayısı ve açık anapara aynı kaldı. İptal sonrası eski pozisyon izlenip hazineye çekildi. |
+| C · Salt okunur test ağı | Fuji blok 62104754'te mevcut süresi dolmuş sürüm `stale`, farklı sürüm `policy` döndürdü. Yeni politika iptali ve açık bir pozisyonla eşzamanlı çekim test ağında açık. [RPC ayrıntıları](TESTNET-RUN.md#faz-13--makbuzların-yeniden-doğrulanması) |
+| Ekonomik otomasyon | **Açık.** Güncel, doğrulanmış bağımsız getiri ve test varlığı maliyet kurları eksik. Salt okunur operatör `veri yetersiz` döndürdü. |
+
+### B ve C · Yerel işlem kanıtları
+
+Zincir kimliği `31337`. Fuji ve Dispatch rolleri ayrı kasalarla tek Anvil üzerinde sınandı. Teknik teklif sürüm 2, 0,1 TEST tutar, 0,2 TEST toplam limit ve varsayımsal getiri ile oluşturuldu. Operatör `0x873c798fB6d945EF397046b48b883Ec693433213`, hazine `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266`. Pozisyon `0x7d47a430feb449c615b4060dc805c038bce5f1e162eaac2d9f2a436eaf6ff0f2`. Teklif `0xf1330bb6848ca1b31af31861e8e6b37c7dc60e1f3e983ff0182fdf6a1d2b3fcb`.
+
+| Yerel rol ve adım | Blok | Makbuz | Gönderen | Yerel gas (wei) |
+|---|---:|---|---|---:|
+| Kaynak tahsisi | 21 | `0xfcf751e41ce8ee1feb29113bcfcf6e874780062b3aa6e3e129d034205b5b6e3c` | Operatör | 537956446746950 |
+| Hedef yatırımı | 24 | `0x1eb85790baf251815cc19238109a7463bc10fa48b5eeef7e20aa8482521447ae` | Operatör | 125520343945755 |
+| Kaynak iptali | 25 | `0xb18b8331fdc8caaeff75a351d06d4956aac3719f0531884582fee2b4fa534b92` | Hazine | 1980003665930 |
+| Hedef çıkışı | 29 | `0x6cbca03deb258015141de0e9c21ecdc0519942762b0a79a74f5753f2e7ebef72` | Hazine | 6581311398690 |
+| Kaynak çekimi | 31 | `0xd46bfb6b7c2e3133c4f210fd899bd85a84d08100051606829fe84c9ed42497f6` | Hazine | 820985395776 |
+
+Blok 21'de kaynak `Outbound`, hedef `Available` (henüz teslimat yok) durumunda süreç yeniden başlatıldı. Tahsis hash'i değişmedi. Teslimat açılınca hedefte pozisyona ait bir `Invested` olayı ve kaynakta bir `Automated` olayı görüldü. Açık anapara manuel ve otomatik pozisyonlarla 0,2 TEST oldu, dönüşlerle 0,1 TEST ve ardından 0 TEST'e düştü. Her pozisyondan 0,1 TEST döndü. Hazine başlangıç ve bitiş bakiyesi 1000 TEST. Yerel gas değerleri AVAX veya DIS harcaması olarak sayılmadı.
+
+| C · Yerel kontrol | Blok | Operatör nonce'u | `Automated` sayısı | Gerekçe |
+|---|---:|---|---|---|
+| Limit | 19 | 0 → 0 | 0 → 0 | 0,1 TEST manuel anapara açıkken ek 0,1 TEST, sürüm 1 limitini aşar. |
+| Eski veri | 20 | 0 → 0 | 0 → 0 | 301 saniyelik gözlem teknik teklifin güncellik sınırını aşar. |
+| Yüksek ücret | 20 | 0 → 0 | 0 → 0 | Her maliyet kalemi için 0,1 TEST varsayımı, net avantajı sıfırın altına indirir. |
+| İptal | 25 | 2 → 2 | 1 → 1 | Sürüm 3'te etkin yetki yok. Sürüm 2'nin açık pozisyonu aynı kimlikle izlenip geri çekildi. |
+
+`npm test` üretim derlemesi, 8 Node testi ve 10 Foundry testi ile geçti. `npm run test:route-operator` ile eşdeğer Node komutu, teslimat duraklatma dosyası etkin Anvil fixture'ında geçti. [Yeniden çalıştırma](../README.md#faz-13--üç-dakikalık-türkçe-demo)

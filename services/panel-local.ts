@@ -1,5 +1,5 @@
 import {spawn} from 'node:child_process';
-import {mkdirSync,writeFileSync,rmSync} from 'node:fs';
+import {existsSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
 import {createPublicClient, createWalletClient,http,toHex,encodeFunctionData,parseAbi} from 'viem';
 import type {Address,Abi,Hex} from 'viem';
 import {artifact} from './chain-io.ts';
@@ -12,6 +12,7 @@ const client=createPublicClient(net);
 try {await client.getChainId(); throw Error('Port kullanımda');} catch(e){if(e instanceof Error && e.message==='Port kullanımda') throw e;}
 const anvil=spawn('anvil',['--silent','--host','127.0.0.1','--port',String(port)],{stdio:'ignore'});
 const manifest=process.env.PANEL_MANIFEST || 'apps/web/public/panel-local.json';
+const deliveryPauseFile=process.env.PANEL_DELIVERY_PAUSE_FILE;
 process.on('exit',()=>{anvil.kill();rmSync(manifest,{force:true});});
 process.on('SIGINT',()=>process.exit());
 process.on('SIGTERM',()=>process.exit());
@@ -48,7 +49,8 @@ writeFileSync(manifest,JSON.stringify({owner,operator:accounts[2],token:token.ad
 console.log('Yerel kasa hazır. Panel: npm run dev');
 let packet=0n;
 while(true){
-  if(await client.readContract({address:bridge.address,abi:parseAbi(['function packetCount() view returns(uint256)']),functionName:'packetCount'})>packet){
+  if((!deliveryPauseFile || !existsSync(deliveryPauseFile)) &&
+    await client.readContract({address:bridge.address,abi:parseAbi(['function packetCount() view returns(uint256)']),functionName:'packetCount'})>packet){
     await write(bridge,'deliver',[packet],relayer);packet++;
   }
   await wait(1200);
