@@ -4,7 +4,7 @@ Son durum 4 Aralık 2026. Yerel MVP çalışıyor. **Fuji–Dispatch manuel gidi
 
 ## Sıradaki adım
 
-**Test ağı operatörünün işlem yürütmesini hazırla.** Hazine Account 1 ile `0x04D4CFc0cB1A73e0806c2c10347780A31992aD68` hesabını operatör olarak kaydetti. Sürüm 1, 0,1 test USDC anapara limiti, 0,01 test USDC asgari beklenen net avantaj ve 19,9 test USDC rezerv içerir. Politikanın bitişi 4 Aralık 2026 saat 18:05:28 Türkiye saati. Herhangi bir yürütmeden önce geçerlilik yeniden kontrol edilmeli. [Fuji politika makbuzu](https://testnet.snowtrace.io/tx/0x5e6a8fb909be9e5b8e65e799a53e60926c9666059afa89a065f4d71608f6aaea)
+**Teknik operatör gidiş-dönüşü tamamlandı.** Politika sürümü 1 altında Account 2 MetaMask ile 0,1 test USDC tahsis etti. Hazine havuza yatırdı ve fonu geri çekti. Hazine bakiyesi 20 test USDC ve açık anapara sıfır. Politikanın bitişi 4 Aralık 2026 saat 18:05:28 Türkiye saati. [Kabul ve makbuzlar](MVP-ACCEPTANCE.md)
 
 ## Dağıtılmış sözleşmeler
 
@@ -18,15 +18,15 @@ Aynı adres farklı ağlarda farklı sözleşmelere aittir. Gerçek dağıtım m
 
 ## Kalan işler
 
-1. Test ağı operatöründe imzalı yürütme yolunu hazırla. Hesabın önceki kontrolünde test AVAX ve DIS bakiyesi sıfır, hazine harcama izni sıfırdı.
-2. Gerçek ekonomik otomasyon için getiri, çekilebilir likidite, gas dönüşüm kuru ve teslim süresi verilerini sağla. Test havuzu teknik doğrulama için kullanıldı.
-3. Operatör senaryosunu çalıştırırken geçerli politika, gereken ağ ücretleri ve sınırlı token iznini kontrol et. Yeniden başlatma ve çift tahsis testi için zincir makbuzlarını kaydet.
+1. Gerçek ekonomik otomasyon için getiri, çekilebilir likidite, gas dönüşüm kuru ve teslim süresi verilerini sağla. Test havuzu teknik doğrulama için kullanıldı.
+2. Yetkili operatörün sürekli çalışan imzalayıcısını bağla. Mevcut teknik komut, cüzdanda insan imzası için istek oluşturur.
+3. Süreç kesintisinde hedefe teslim edilen pozisyonu otomatik işleme ve iptal doğrulamasını test ağı kabulüne ekle. Kullanılmış teklifin yeniden hazırlanmadığı zincirde doğrulandı.
 
 ## Kanıtın kapsamı
 
 Yerelde manuel ve otomatik tahsis, iptal, eski veri, masraf, limit, süreç yeniden başlatma ve çift tahsisin engellenmesi çalıştı. Son genel koşumda 5 Node ve 10 Foundry testi geçti. A/B/C yerel Anvil üzerinde ayrıca çalıştırıldı. Yerel makbuzlar MVP-ACCEPTANCE.md içinde açıkça etiketlidir.
 
-Test ağında havuz ve iki kasa dağıtıldı, karşılıklı eşleme ve manuel gidiş-dönüş doğrulandı. Kaynak nonce 1 ve açık anapara 0 olarak doğrulandı. Fuji blok 62090153'te politika sürümü 1 oluşturuldu. Test ağı operatörü salt okunur durum denetimidir.
+Test ağında manuel ve cüzdanla imzalanan teknik operatör gidiş-dönüşleri doğrulandı. Fuji blok 62090153'te politika sürümü 1 oluşturuldu. Kullanılmış teklif, limit aşımı ve eski veri Fuji üzerinde imzasız çağrıda reddedildi.
 
 ## Başka bilgisayarda devam
 

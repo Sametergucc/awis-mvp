@@ -8,6 +8,7 @@
     "node": "22.15.1"
   },
   "scripts": {
+    "testnet:operator-demo": "node --experimental-strip-types services/testnet-operator-demo.ts",
     "phase8": "node --experimental-strip-types services/testnet-run.ts",
     "build": "tsc --noEmit && vite build apps/web",
     "dev": "vite apps/web",

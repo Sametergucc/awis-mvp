@@ -1,5 +1,7 @@
 # AWIS MVP
 
+Teknik test ağı operatör denemesinde `npm run testnet:operator-demo` imza isteğini yerelde hazırlar. Komut, tamamlanmış Faz 8 journal'ını, doğrulanmış havuzu ve etkin politikayı kullanır. Tam 0,1 test USDC iznini önce hazine imzalar. Komut tekrar çalıştırıldığında tahsisi operatör imzalar. Teklif kimliği politika sürümüne bağlıdır ve aynı sürümde kullanılmış teklif zincirden tespit edilir. İmza sayfası `npm run phase8:sign` ile açılır. Test varsayımı ekonomik tekliflerde kullanılmaz.
+
 [Nerede kaldık ve ilk yapılacak işlem](docs/HANDOFF.md)
 
 ## Faz 6 · Temiz kurulum ve otomasyon demosu
