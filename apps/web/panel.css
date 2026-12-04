@@ -1526,3 +1526,238 @@ code, .mono {
   animation: pulseBar 1.6s ease-in-out infinite;
 }
 
+/* Live Two-Chain Route Corridor Visual */
+.corridor-card {
+  display: grid;
+  grid-template-columns: auto minmax(90px, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: rgba(5, 6, 9, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.corridor-endpoint {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.corridor-endpoint.right {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.corridor-chain-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.corridor-endpoint strong {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.corridor-endpoint small {
+  margin: 0 !important;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+}
+
+.corridor-bridge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.corridor-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--hairline);
+}
+
+.corridor-bridge.active .corridor-badge {
+  color: var(--positive);
+  border-color: rgba(52, 211, 153, 0.3);
+  background: rgba(52, 211, 153, 0.1);
+}
+
+.corridor-track {
+  position: relative;
+  width: 100%;
+  height: 2px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.corridor-beam {
+  position: absolute;
+  top: -1px;
+  left: -30%;
+  width: 36%;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, transparent, #ffffff);
+  animation: corridorGlide 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.corridor-bridge.active .corridor-beam {
+  background: linear-gradient(90deg, transparent, var(--positive));
+}
+
+/* Primary 2-Column Workspace */
+.ws-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 26px;
+}
+
+.ws-card {
+  padding: 30px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, #13161f 0%, #0c0e14 100%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 24px 56px -28px rgba(0, 0, 0, 0.92);
+  overflow-wrap: anywhere;
+}
+
+.ws-card-primary {
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 28px 64px -28px rgba(0, 0, 0, 0.96);
+}
+
+.ws-card-head {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.ws-card-head > div {
+  min-width: 0;
+}
+
+.ws-card-head h2 {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.028em;
+  color: #ffffff;
+}
+
+.ws-card-sub {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.ws-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #e2e6f0;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ws-notice {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 20px;
+}
+
+.ws-notice-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.ws-notice-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.ws-notice p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.ws-helper {
+  margin: 0 0 18px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.ws-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.ws-form-grid > label:last-child {
+  grid-column: 1 / -1;
+}
+
+/* Input Shell with Right-Aligned Unit Pill */
+.input-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-shell .field-input {
+  padding-right: 98px;
+}
+
+.input-unit {
+  position: absolute;
+  right: 12px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  pointer-events: none;
+}
+
