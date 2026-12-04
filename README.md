@@ -1,5 +1,23 @@
 # AWIS MVP
 
+## Faz 12 · Sürekli test ağı operatörü
+
+Varsayılan mod ekonomik girdileri denetler. Dispatch getiri kaynağı, doğrulanmış ücret ve kur verileri ile teslim süresi tahmini eksik olduğunda `veri yetersiz` döner. Mevcut `node --experimental-strip-types services/operator.ts --testnet` salt okunur politika komutu kullanılabilir.
+
+Teknik yürütme için ayrı bir test operatörü kullanın. `cast wallet new <repo-dışındaki-korumalı-dizin> awis-operator` şifreli Ethereum keystore oluşturur ve parola girişini gizler. Keystore dosyasının ve parolayı hizmete sağlayan, yalnızca hizmet hesabının okuyabileceği dosyanın **mutlak yollarını** sırasıyla `AWIS_KEYSTORE_FILE` ve `AWIS_KEYSTORE_PASSWORD_FILE` ile verin. Dosyaları repo dışında tutun. Operatörün Fuji'de test AVAX ve Dispatch'te DIS bakiyesi gerekir.
+
+```sh
+node --experimental-strip-types services/testnet-operator.ts --once
+node --experimental-strip-types services/testnet-operator.ts --review --operator=<operatörün-açık-adresi>
+node --experimental-strip-types services/testnet-operator.ts --fixture --revision=<zincirdeki-sürüm> --execute
+```
+
+`--review` zincir durumunu ve gerekiyorsa Fuji'deki **imzasız hazine çağrılarını** gösterir. Örnek politika 1 saat, 0,1 test USDC açık anapara limiti, 0,01 test USDC asgari net avantaj ve 19,9 test USDC rezerv kullanır. Hazine politikayı ve kasaya verilecek tam 0,1 test USDC harcama iznini kendi hesabıyla imzalar. İmzadan sonra zincirdeki gerçek sürümü tekrar okuyun. `--execute` ve seçilen sürüm açıkça etiketli teknik moda izin verir. Demo bir yıllık %25 varsayımsal hedef APR ve sıfır varsayımsal maliyet kullanır. Fiilî ağ ücreti işlem sahibinin gas bakiyesinden ödenir.
+
+Servis `.phase12/` dizininde işlem hash'ini, nonce'u ve imzalanacak parametreleri yayın öncesi kaydeder. İmzalı işlem baytları bellekte kalır. Süreci aynı dizin ve sürümle yeniden başlatın. Makbuz gecikirse mevcut hash izlenir. Yeniden yayın gerekirse aynı nonce ve hash kullanılır. RPC nonce değişikliği veya geri dönen makbuz inceleme gerektirir. Operatör tahsisi ve teslim alınmış fonun havuza yatırılmasını imzalar. Yetki yatırım öncesi kapanırsa hazine teslim alınmış varlığı geri çağırabilir. Çıkış ve cüzdana çekim hazine tarafından imzalanır.
+
+Yerel uçtan uca sınama için temiz bir `npm run panel:local` oturumu açın ve başka bir terminalde `npm run test:route-operator` çalıştırın. Test ayrı şifreli test imzalayıcısıyla yayın, makbuz öncesi yeniden başlatma, hedef yatırım, iptal ve hazine çekimini sınar. [Faz 12 kabul ve test ağı bağımlılıkları](docs/HANDOFF.md)
+
 Teknik test ağı operatör denemesinde `npm run testnet:operator-demo` imza isteğini yerelde hazırlar. Komut, tamamlanmış Faz 8 journal'ını, doğrulanmış havuzu ve etkin politikayı kullanır. Tam 0,1 test USDC iznini önce hazine imzalar. Komut tekrar çalıştırıldığında tahsisi operatör imzalar. Teklif kimliği politika sürümüne bağlıdır ve aynı sürümde kullanılmış teklif zincirden tespit edilir. İmza sayfası `npm run phase8:sign` ile açılır. Test varsayımı ekonomik tekliflerde kullanılmaz.
 
 [Nerede kaldık ve ilk yapılacak işlem](docs/HANDOFF.md)

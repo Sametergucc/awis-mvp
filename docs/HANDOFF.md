@@ -39,11 +39,17 @@ Her ikisinde gidiş komut ve token teslimine **3 saniye** sürdü. Dönüş tesl
 
 `services/economic-route.ts` her ekonomik girdide kaynak, gözlem zamanı, tür ve ayrı son geçerlilik arar. Canlı likidite okumaları için 300 saniyelik geçerlilik seçildi. Geçmiş makbuzlar ve teslim süreleri geçmiş veri olarak saklanır. Her aşama için gas ve ayrıca iki yönün varsa hazineye kesilen relayer ücreti ayrı girilir. Ortak işlemde ikinci aşamaya açıkça ek gas sıfır girilir. Pozitif AVAX ve DIS maliyetleri kendi kurlarından USDC alt birimine yukarı yuvarlanır. Güncel test varlıklarına uygun kur ve ekonomik getiri kaynağı bulunmadığı için gerçek rota sonucu **veri yetersiz**, tahsis çağrısı boş. [Circle testnet varlıkları](https://developers.circle.com/stablecoins/usdc-contract-addresses)
 
-## Faz 12'ye açık bağımlılıklar
+## Faz 12 · Sürekli yürütme
 
-1. Ekonomik yürütme için tutara ve vadeye uygun bağımsız havuz getirisi ve çekilebilir likidite, doğrulanmış gas tahminleri, relayer ücret beyanı, test rotasına uygun kur ve güncel teslim tahmini sağlanmalı. Bu girdiler tamamlanana kadar gerçek veri yolundan ekonomik gönderim çıkmaz.
-2. Yetkili operatör sürekli çalışan bir imzalayıcıya bağlanmalı. İşlem öncesinde mevcut politika, rezerv, limit ve teklif koşulları zincirden yeniden okunmalı.
-3. Faz 13'te maliyet, politika iptali ve fon yoldayken yeniden başlatma iki ağdaki kanıtlarla doğrulanmalı. Kullanılmış teklif, limit aşımı ve eski veri Fuji'de salt okunur simülasyonda geçti.
+Sürekli operatör ayrı bir şifreli test anahtarıyla işlem simüle eder, işlem hash'ini yayın öncesi kaydeder ve makbuz ile Dispatch teslimatını takip eder. Ağ, kasa adresleri, köprü eşleri, token ve havuz zincirden doğrulanır. Yeni tahsiste politika, rezerv, anapara limiti, izin, gas ve teklif güncelliği kontrol edilir. Hedef yatırım aynı pozisyona ait komut ve token teslimatı eşleşince başlar. [Çalıştırma adımları](../README.md)
+
+Yerel kabulde Fuji ve Dispatch rolleri aynı Anvil üzerinde simüle edildi. Ayrı şifreli operatör bir tahsis yayınladı, makbuz oluşmadan yeni Node süreci aynı hash'i buldu. Teslimat sonrası başka bir süreç aynı pozisyonu havuza yatırdı. Tek `Automated` olayı oluştu. Eski ve pahalı veri, mevcut anaparayla limit aşımı ve politika iptali yeni gönderim üretmedi. İptal sonrası hazine çekimi çalıştı ve açık anapara sıfıra indi. Yerel işlem örneği `0xaf2934207a6d1d7e8eebce893cdecf7b672f4327f9bc1523a917e06f0f518057`.
+
+## Test ağında açık bağımlılıklar
+
+1. Mevcut Fuji politikası sürüm 1, süresi dolmuş ve USDC izni sıfır. Kayıtlı operatörün Fuji gas bakiyesi yaklaşık 0,1 test AVAX, Dispatch bakiyesi 0 DIS. Teknik canlı deneme için ayrı operatör keystore'u, operatörün iki ağda gas bakiyesi ve hazinenin yeni sınırlı politika ile tam 0,1 test USDC izni gerekiyor. `services/testnet-operator.ts --review` imzasız çağrıları gösterir. Yeni işlemler test ağına yayınlanmadı.
+2. Ekonomik yürütme için bağımsız havuz getirisi ve çekilebilir likidite, doğrulanmış gas tahminleri, relayer ücret beyanı, uygun kur ve güncel teslim tahmini bekleniyor.
+3. Faz 13'te sürekli imzalayıcıyla maliyet, politika iptali ve fon yoldayken yeniden başlatma iki ağdaki kayıtlarla doğrulanmalı. Kullanılmış teklif, limit aşımı ve eski veri Fuji'de salt okunur simülasyonda geçti.
 
 ## Kanıtın kapsamı
 

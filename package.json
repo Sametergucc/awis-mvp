@@ -9,6 +9,7 @@
   },
   "scripts": {
     "testnet:operator-demo": "node --experimental-strip-types services/testnet-operator-demo.ts",
+    "testnet:operator": "node --experimental-strip-types --env-file-if-exists=.env services/testnet-operator.ts",
     "phase8": "node --experimental-strip-types services/testnet-run.ts",
     "build": "tsc --noEmit && vite build apps/web",
     "dev": "vite apps/web",
@@ -18,10 +19,12 @@
     "panel:local": "forge build --root contracts && node --experimental-strip-types services/panel-local.ts",
     "operator": "node --experimental-strip-types services/operator.ts",
     "test:automation": "node --experimental-strip-types services/automation.acceptance.ts",
+    "test:route-operator": "node --experimental-strip-types services/route-operator.acceptance.ts",
     "phase8:sign": "node --experimental-strip-types services/testnet-sign.ts"
   },
   "dependencies": {
     "@openzeppelin/contracts": "5.4.0",
+    "ethers": "6.15.0",
     "react": "19.1.1",
     "react-dom": "19.1.1",
     "viem": "2.38.5"
