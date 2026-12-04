@@ -80,7 +80,7 @@ Node 22.15.1, npm 10.9.2 ve Foundry 1.5.1 kullanın. npm ci ve npm test çalış
 .phase8/journal.json ve next.json yerel koşum dosyalarıdır ve Git'e dahil değildir. Yeni bilgisayarda eski journal olmadan phase8 komutuyla dağıtımları sıfırdan başlatmayın. Önce bu dosyadaki adreslerle zincir durumunu okuyup panel akışından devam edin. Derlenen artefact'lar forge build --root contracts ile üretilir.
 
 ## GitHub CI erişimi
-GitHub Actions tanımı `.github/workflows/ci.yml` altında. İş, Node 22.15.1 ve Foundry 1.5.1 ile `npm ci` ve `npm test` çalıştırır. GitHub’da ilk koşumu başlatmak için değişiklik `workflow` kapsamına sahip oturumla gönderilmelidir. Yerel testler ayrı kaydedilir.
+GitHub Actions etkin. İş, Node 22.15.1 ve Foundry 1.5.1 ile `npm ci` ve `npm test` çalıştırır. İlk GitHub koşumu geçti. [İlk koşum](https://github.com/Sametergucc/awis-mvp/actions/runs/47436484686)
 
 ## Hackathon kapanışı · 5 Aralık 2026
 
