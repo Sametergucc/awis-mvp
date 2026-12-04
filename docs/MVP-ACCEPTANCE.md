@@ -77,7 +77,7 @@ Blok 21'de kaynak `Outbound`, hedef `Available` (henüz teslimat yok) durumunda 
 | Yüksek ücret | 20 | 0 → 0 | 0 → 0 | Her maliyet kalemi için 0,1 TEST varsayımı, net avantajı sıfırın altına indirir. |
 | İptal | 25 | 2 → 2 | 1 → 1 | Sürüm 3'te etkin yetki yok. Sürüm 2'nin açık pozisyonu aynı kimlikle izlenip geri çekildi. |
 
-`npm test` üretim derlemesi, 8 Node testi ve 10 Foundry testi ile geçti. `npm run test:route-operator` ile eşdeğer Node komutu, teslimat duraklatma dosyası etkin Anvil fixture'ında geçti. [Yeniden çalıştırma](../README.md#faz-13--üç-dakikalık-türkçe-demo)
+`npm test` üretim derlemesi, 8 Node testi ve 10 Foundry testi ile geçti. `npm run test:route-operator` ile eşdeğer Node komutu, teslimat duraklatma dosyası etkin Anvil fixture'ında geçti. [Yeniden çalıştırma](../README.md#hackathon--üç-dakikalık-türkçe-demo)
 
 ### Sürekli operatörün test ağı koşumu sonrası kabul
 
@@ -96,3 +96,27 @@ Blok 21'de kaynak `Outbound`, hedef `Available` (henüz teslimat yok) durumunda 
 ### Ekonomik karşılaştırma kabulü
 
 `npm test` üretim derlemesi, **11 Node ve 10 Foundry testi** ile geçti. Üç seçenekli motorun deterministik çıktısı, eksik kur, eski rezerv, masraflı Aave, Aave’yi geçemeyen ve geçen hedef ile geciken dönüş yerelde doğrulandı. `route:economics` canlı salt okunur çıktısında cüzdanın neti 0, Aave ve Dispatch netleri `null`, `calls: null`. Anvil ve gerçek Fuji’de Aave izin, yatırma ve çekim tamamlandı. Gerçek turda hazine bakiyesi 20 → 19,9 → 20 test USDC, aToken ve harcama izni sonunda 0. Ekonomik operatör tahsisi açık. [Fuji Aave makbuzları](TESTNET-RUN.md#aave-v3-fuji--hazine-yatırma-ve-çekme-testi) · [Ölçümler ve karşılaştırma](ROUTE.md#üç-seçenekli-karşılaştırma-ve-gas-kanıtı)
+
+## Hackathon kapanışı · 5 Aralık 2026
+
+| Kanıt türü | Kontrol | Sonuç |
+|---|---|---|
+| Yerel otomatik testler | `npm test` | Üretim derlemesi, 15 Node ve 10 Foundry testi geçti. Ek testler gas dönüşümünün yukarı yuvarlanmasını, süresi dolan girdilerin reddini ve brüt sıralamayı doğruladı. |
+| Salt okunur ana ağ | Chrome 1366 px ve 390 px, 1.000 USDT, 7 ve 30 gün | İki havuzda otomatik masraf ve net sıralama göründü. Her iki ekranda vade net sonucu değiştirdi. BENQI masrafı 10 USDT girilince Aave öne geçti. Altı makbuz bağlantısı listelendi. |
+| Yerel karar demoları | `npm run demo:hackathon` | Avantajlı, pahalı ve eksik veri senaryoları beklenen üç kararı üretti. Üçünde de işlem çağrısı boş. |
+| Yerel Anvil | `npm run test:route-operator`, teslimatı duraklatan fixture | Kaynak aşaması 1, hedef 0 iken yeni süreç aynı hash'i buldu. Bir tahsis. Çekim sonunda açık anapara 0. Yerel hash `0xad37fe330c25b8182df24de107a9b6ff1a52724fb21929bd12cb9ba4099e7ce0`. |
+| Geçmiş gerçek test ağı | Fuji blok 62105739 ve Dispatch blok 34977 | Sürekli operatör teknik tahsisi ve yatırımı zincirde tamamlandı. Teslimat sonrası aynı pozisyon toparlandı ve fon hazineye döndü. |
+| Açık test ağı kabulü | Teslimat öncesi operatör yeniden başlatması | Anvil'de doğrulandı. Test ağında kontrollü teslimat penceresi bekleniyor. |
+| Açık ekonomik kabul | Dispatch'te bağımsız havuz | Sarılı test USDC için piyasa getirisi ve çekilebilir likiditesi doğrulanmış havuz bekleniyor. Salt okunur C-Chain USDT karşılaştırması demoda ayrıca gösteriliyor. |
+
+[Gas kaynakları](POOLS.md#işlem-masrafı) · [Test ağı makbuzları ve bakiye mutabakatı](TESTNET-RUN.md#bc--hazine-çekimi-ve-mutabakat)
+
+Kapanış kontrolünde Fuji tahsis makbuzu RPC üzerinden tekrar okundu. Dispatch RPC, hedef yatırım makbuzunun tekrar okumasına HTTP 429 döndürdü. Demo, önceki koşumda kayda alınan hedef makbuzunu kullanır.
+
+Takip kontrolünde 16 Node ve 10 Foundry testi geçti. RPC kesinti sınaması, Dispatch HTTP 429 verdiğinde Fuji gas gözleminin korunduğunu ve ekonomik çağrı çıkmadığını doğruladı. Ardından canlı RPC üzerinden her iki ağın geçmiş makbuzları tekrar okundu. İki sorguda da Dispatch başı 34978 kaldı. Yerel kabul tekrarında kaynak aşaması 1 ve hedef 0 iken yeniden başlatılan operatör aynı `0xf513673929804eb078693abe712891aee42ae8f9acc2651e8206121177f0e7c0` işlemini buldu. Bir tahsis oluştu ve açık anapara 0’a döndü. [Canlı rota ölçümleri](ROUTE.md#ekonomik-rota-yeniden-kontrolü--5-aralık-2026)
+
+### Eski blok koruması ve bağımlılık güncellemeleri
+
+- Temiz `npm ci`, 16 Node ve 10 Foundry testi ile tam `npm audit` geçti. Denetim sıfır bilinen açık raporladı. Ethers 6.17.0, viem 2.58.10, Vite 6.4.6 ve ortak `ws` 8.23.1 kullanıldı. Ethers için `ws` sürümü uyumlu düzeltmeye sabitlendi. [WebSocket güvenlik duyurusu](https://github.com/advisories/GHSA-37g9-w4hg-h9qr)
+- Yerel Anvil provasına 600 saniye eski hedef blok eklendi. Operatör sıfır nonce ve sıfır tahsisle yeni isteği durdurdu. Teslimat beklerken yeniden başlatılan süreç aynı `0xbd6e16b5d2d3733ddf4a1f1db9271587f6f0c77280ea761b01fc199fccc72b39` işlemini kaynak 1, hedef 0 durumunda izledi. Sonuç bir tahsis ve 0 açık anapara.
+- Canlı test ağında salt okunur politika 3 incelemesi Fuji 62111326 / Dispatch 34978 ile eski hedef blok engelini bildirdi. Politika 2 kaydından Fuji 62111328’de önceki `0x66576753645575a0c7b5907200c2ea63de0eae4bcf8f78502fcd5467c6d7167c` tahsisi bulundu. Kaynak aşaması 5 ve açık anapara 0, hazine çekimini gösterdi. Bu kontrol geçmiş canlı pozisyonun okunmasıdır. Test ağında teslimat öncesi kontrollü yeniden başlatma ve ekonomik tahsis kabulü açık. [Rota ve bağımlılıklar](ROUTE.md#test-ağı-teknik-kontrolü--5-aralık-2026)

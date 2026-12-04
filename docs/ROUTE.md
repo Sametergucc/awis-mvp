@@ -1,5 +1,7 @@
 # Fuji C-Chain → Dispatch Testnet → Fuji C-Chain
 
+[İncelenen test havuzları ve USDC ana ağ referansları](POOLS.md)
+
 İnceleme tarihi 3 Aralık 2026. Tek ağ çifti üzerinde iki kullanım biçimi değerlendirildi. Protokol havuzu kullanan ekonomik rota için, ICTT ile taşınacak tokenı kabul eden ve çekilebilir likiditesi doğrulanmış bir Dispatch havuzu saptanamadı. Bu nedenle bu rota üzerinden uygulanabilir bir piyasa getirisi teklif edilemiyor. Teknik gösterim rotası aynı iki ağı kullanır ve ekibin dağıtacağı havuza dayanır.
 
 | Bileşen | Durum | Kanıt, doğrulama yöntemi ve sonuç |
@@ -141,8 +143,46 @@ Toplam yerel tahmin **458525 gas**, fiyat gözlemiyle **73364000 wei test AVAX**
 
 `comparison` çıktısı bilinen sıfırları ve eksik değerleri ayrı tutar. Hedef avantajı hesaplanabildiğinde zamanında kullanılabilir ve neti en yüksek doğrulanmış kaynak seçeneğinden çıkarılır. Bu okumada hedef avantajı `null`, karar `veri yetersiz`, `calls: null`. Dispatch başı `34978` (20:32:39 UTC) kaldı. Son doğrulanan taramadan sonra yeni olay aralığı oluşmadı. Resmî kaynaklarda yeni uyumlu havuz adayı görülmedi. Echo ve Dexalot için önceki tarama kanıtı geçerli. [Dispatch RPC kaynağı](https://build.avax.network/academy/blockchain/solidity-foundry/03-smart-contracts/03-foundry-quickstart)
 
+### Ekonomik rota yeniden kontrolü · 5 Aralık 2026
+
+| Türkiye saati | Fuji son blok | Dispatch son blok | Sonuç |
+|---|---:|---:|---|
+| 01:12:55 | 62110391 | 34978 | Fuji bloğu güncel. Dispatch son blok zamanı 4 Aralık 23:32:39 TSİ. |
+| 01:14:09 | 62110451 | 34978 | Fuji ilerledi. Dispatch RPC cevap verdi ve aynı bloğu döndürdü. |
+
+Dispatch ERC-4626 teknik havuzunun dayanağı sarılı test USDC ile eşleşti. 100000 alt birime `previewDeposit` 100000 pay döndürdü. Hedef kasanın `maxWithdraw` değeri 0. Rapor bunu zincirden okunan teknik havuz kanıtı olarak saklar. Yeni blok gözlenmediği için daha önce taranan olay aralığının üzerine yeni aralık eklenemedi. Resmî Dispatch tanımı ICM uygulamalarını sınamak için test ağı gösteriyor. Protokol taramasında bağımsız uyumlu bir strateji doğrulanmadı. [Dispatch RPC kaynağı](https://build.avax.network/academy/blockchain/solidity-foundry/03-smart-contracts/03-foundry-quickstart)
+
+İlk sorguda `eth_gasPrice` Fuji için 160 wei/gas test AVAX ve Dispatch için 1500000000 wei/gas DIS döndürdü. Makbuzlar gas kullanımını, fiilî ücreti ve ödeyeni ayrı kaydediyor. Üç geçmiş turda gidiş 3/3/3, dönüş 0/1/1 saniyeydi. İki zincir için güncel gas fiyatı alındı. Aşama başına güncel gas tahmini, geçerli relayer hizmet teklifi, test AVAX ve DIS için doğrulanmış test USDC kuru ve ileriye dönük teslim tahmini açık. Mevcut rota çağrılarında ICM teşvik alanı sıfır. Relayer’ın makbuzda ödediği ağ gas’ı ayrı tutuluyor. [ICTT ücret modeli](https://build.avax.network/docs/cross-chain/interchain-token-transfer/overview) · [Önceki makbuzlar](TESTNET-RUN.md)
+
+`npm run route:economics` bir ağ veya makbuz yanıt vermediğinde kullanılabilir diğer ağ verilerini, RPC hata tipini, gas gözlemini ve güncellik durumunu döndürür. Ekonomik karar `veri yetersiz`, işlem çağrısı `null`. Yeni test ağı turu için ilerleyen bir Dispatch erişimi ve ekip denetimli teslimat penceresi gerekiyor.
+
 ### Protokol kayıtlarının takibi
 
 Son RPC takibinde Dispatch aynı `34978` başını verdi. Önceki taramaya eklenebilecek blok aralığı yok. Euler’in herkese açık `is-known` kaydı Dispatch `779672` için HTTP 400, kontrol olarak Avalanche C-Chain `43114` için HTTP 200 ve 39 kayıtlı havuz döndürdü. Bu sonuç Euler kaydının Dispatch için aday sağlamadığını gösterir. Morpho’nun incelenen resmî adres listesinde Dispatch kaydı bulunmadı. BENQI’nin Avalanche Ecosystem Markets belgesi eski izole pazarların kapatıldığını bildiriyor. Bu kaynaklardan mevcut sarılı test USDC için doğrulanabilir bir Dispatch havuzu çıkmadı. [Euler havuz kayıtları](https://docs.euler.finance/build/data-querying/perspectives/) · [Morpho adresleri](https://docs.morpho.org/developers/contracts/addresses/) · [BENQI pazar kaydı](https://docs.benqi.fi/resources/contracts/isolated-markets-avalanche-ecosystem-markets)
 
 5 Aralık 2026 Türkiye saatiyle yapılan ek kontrolde Dispatch yine `34978` bloğunu döndürdü. Suzaku Fuji kasası `0x85F212C69f0C567011E1eCFf956dCc0014754A2c`, Fuji blok **62107367**'de `collateral()` çağrısıyla `0x59fbBa1845690Fb202d69a77CFEc5564df12D3DE` döndürdü. Resmî dağıtım kaydı bu adresi deneme sAVAX teminatı olarak tanımlıyor. Dexalot tarafında belgelenen Suzaku kasası ALOT’a bağlı. İki varlık da AWIS test USDC’siyle eşleşmiyor. VIA Labs’in belgelenen Proto-USD ürünü zincirler arası varlık taşıma sağlar. AWIS varlığını kabul eden getiri havuzu bu kaynakta doğrulanamadı. [Suzaku dağıtımları](https://docs.suzaku.network/suzaku-protocol/deployments) · [VIA Labs entegrasyon kaydı](https://docs.avax.network/integrations/vialabs)
+
+### Havuz araması · Beam ve Aave ters rota adayı
+
+**Beam Testnet.** Resmî kayıttaki `0xA9EA3e595E5b8D0fF3aa4fA3A488ee44d39E357a` havuzu, EVM `13337` blok **2534599**'da Beam USDC `0x007Fdc86FD12924C9116025C7F594843087397E3` ile WBEAM `0xF65B6f9c94187276C7d91F4F74134751d248bFeA` eşleşmesini ve pozitif iki rezervi döndürdü. Bu iki varlıklı Uniswap V2 çifti. `asset()` ve Beam USDC’nin AWIS ICTT home kimliği çağrıları geri döndü. AWIS’in Dispatch temsil adresinde Beam’de kod yok, 2534100–2534599 taramasında ERC-4626 `Deposit` bulunmadı. Dispatch de yine 34978 bloğundaydı. [Beam resmî dağıtım kaydı](https://github.com/BuildOnBeam/beam-subnet) · [Beam Testnet RPC](https://docs.onbeam.com/chain/get-started/rpc)
+
+**Dispatch → Fuji Aave V3 → Dispatch.** Hazine ve strateji ağlarının rolleri değiştirilirse Aave V3 Fuji `0x8B9b2AF4afB389b4a70A474dfD4AdCD4a302bb40` hedef havuz adayı. Aynı Circle test USDC ile gerçek yatırma ve çekim makbuzları var. Fuji blok **62107830**'da mevcut ICTT home, Dispatch remote için `transferredBalances` **29319996** alt birim döndürdü. Bu okuma tek başına yeni üst seviye kasa rotasının uçtan uca kabulü sayılmaz. [Aave test makbuzları](TESTNET-RUN.md#aave-v3-fuji--hazine-yatırma-ve-çekme-testi)
+
+Fuji’de Aave’nin resmî StataTokenFactory adresi `0xc344A904BFd1E11AD58a18847940637C35f28ce4`. `POOL()` Aave V3 Fuji havuzuyla eşleşti, `getStataToken(USDC)` kayıtlı bir ERC-4626 adaptörü göstermedi. Blok **62107844**'te hazine göndereniyle `createStataTokens([USDC])` salt okunur simülasyonu geçti. Gas tahmini **893245**. Ters rota, bu adaptörün dağıtım onayını, Dispatch’e kaynak kasa, Fuji’ye hedef kasa kurulmasını ve iki yönlü yeni kabul koşumunu gerektirir. Mevcut Fuji kaynaklı ürün rotası için uyumlu Dispatch havuzu hâlâ doğrulanmadı. [Aave StataTokenFactory arayüzü](https://aave.com/docs/aave-v3/smart-contracts/tokenization)
+
+### Test ağı teknik kontrolü · 5 Aralık 2026
+
+| Ağ | Blok | Blok zamanı TSİ | Mevcut Dispatch sarılı test USDC adresi |
+|---|---:|---|---|
+| Fuji | 62111126 | 01:31:13 | Kaynak Circle test USDC |
+| Dispatch | 34978 | 4 Aralık 23:32:39 | Kod var, yeni blok gözlenmedi |
+| Echo | 31954 | 4 Aralık 19:59:49 | Kod yok, yeni blok gözlenmedi |
+| Dexalot | 5934193 | 01:31:13 | Kod yok, ağ ilerliyor |
+
+Dexalot’ta aynı adresin boş olması farklı bir ICTT remote adayını dışlamaz. Doğrulanmış remote ve havuz eşleşmesi bulunmadı. Dexalot OmniVault, işlem çiftine ait varlıklarla çalışan Portfolio tabanlı ayrı bir entegrasyondur. Mevcut AWIS stratejisi için yeni adaptör ve çekim kanıtı gerekir. [Dexalot Portfolio](https://docs.dexalot.com/en/contracts/Portfolio.html) · [Dexalot OmniVault](https://docs.dexalot.com/en/articles/omnivaults/) · [ICTT remote kayıt modeli](https://github.com/ava-labs/avalanche-interchain-token-transfer/blob/main/contracts/README.md)
+
+`npm run route:economics -- --candidate=<havuz-adresi>` verilen Dispatch ERC-4626 adayının varlığını, ondalıklarını, toplam varlığını, yatırma limitini, pay önizlemesini ve pozisyon sahibine özel çekim limitini aynı blokta gösterir. `--candidate-holder=<açık-adres>` kullanılırsa çekim limiti o sahibin paylarına göre okunur. Adayın kayıtlı teknik havuz olup olmadığı ayrı işaretlidir. Bu testte teknik havuz 100000 pay gösterdi. Toplam varlık ve hedef kasanın çekim limiti sıfırdı. Bağımsız getiri ve likidite kabulü açık.
+
+Fuji blok 62111129’da 0,1 test USDC kasa izni `eth_estimateGas` ile 56.240 gas ölçüldü. 160 wei/gas fiyatıyla tahmin 8.998.400 wei test AVAX. Sorgu ve geçerlilik zamanı `readiness.approvalEstimate` alanında yer alır. Diğer adımlar için doğrulanmış makbuz kullanımı var. Güncel aşama tahminleri, ileri dönem relayer ücreti, test AVAX/DIS dönüşüm kuru ve teslim tahmini bekleniyor. Karar `veri yetersiz`, çağrı `null`. Canlı ana ağ USDT fiyatları bu test rotasının kur girdileriyle birleştirilmez.
+
+Operatör, son blok yaşı 300 saniyeye ulaştığında yeni teknik tahsisi durdurur. Daha önce yayınlanmış işlem ve pozisyon kimliği aynı kayıtla izlenir. Mevcut test dağıtımında ICM komutu ve ICTT transferi için teslimat listeleri açık. Kontrollü bir test turu için iki mesaj türünü kapsayan ekip denetimli teslimat penceresi ve blok üreten hedef gerekir. [ICM relayer izin listesi](https://docs.avax.network/academy/avalanche-l1/interchain-messaging/06-relayer-deep-dive/02-restricting-relayers)

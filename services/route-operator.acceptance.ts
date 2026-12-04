@@ -32,6 +32,10 @@ if (process.argv.includes('--tick')) {
 } else {
   const write=createWalletClient({...net,account:m.owner});
   const anvil=createTestClient({...net,mode:'anvil'});
+  const staleTarget={...client,async getBlock(){
+    const block=await client.getBlock();
+    return {...block,timestamp:block.timestamp-600n};
+  }} as typeof client;
   const privateKey=generatePrivateKey();
   const account=privateKeyToAccount(privateKey);
   const vault={address:m.home,abi:routeAbi};
@@ -106,6 +110,10 @@ if (process.argv.includes('--tick')) {
     await setPolicy(amount);
     await deny('limit',/limit/,1n); // Existing manual principal counts.
     await setPolicy(2n*amount);
+    const staleHead=await routeOperator({...context,target:staleTarget,account,dir,mode:{kind:'fixture',revision:2n}})();
+    assert.match(staleHead.reason,/son bloğu eski/);
+    assert.equal(await client.getTransactionCount({address:account.address,blockTag:'pending'}),0);
+    assert.equal((await automated()).length,0);
     const inspected=await tick(2n,0n,0n,true);
     assert.match(inspected.reason,/uygun.*yayınlanmadı/);
     assert.equal(inspected.allocationHash,undefined);
@@ -150,6 +158,12 @@ if (process.argv.includes('--tick')) {
       assert.equal(restored.allocationHash,first.allocationHash);
       assert.equal(restored.quote,first.quote);
       assert.equal(restored.investmentHash,undefined);
+      const staleResume=await routeOperator({...context,target:staleTarget,account,dir,mode:{kind:'fixture',revision:2n}})();
+      assert.match(staleResume.reason,/teslimatı bekleniyor/);
+      assert.ok('position' in staleResume && 'allocationHash' in staleResume);
+      assert.equal(staleResume.position,restored.position);
+      assert.equal(staleResume.allocationHash,restored.allocationHash);
+      assert.equal((await automated()).length,1);
       await rm(pauseFile);
       deliveryPaused=false;
     }

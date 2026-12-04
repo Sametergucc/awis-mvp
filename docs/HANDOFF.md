@@ -80,4 +80,20 @@ Node 22.15.1, npm 10.9.2 ve Foundry 1.5.1 kullanın. npm ci ve npm test çalış
 .phase8/journal.json ve next.json yerel koşum dosyalarıdır ve Git'e dahil değildir. Yeni bilgisayarda eski journal olmadan phase8 komutuyla dağıtımları sıfırdan başlatmayın. Önce bu dosyadaki adreslerle zincir durumunu okuyup panel akışından devam edin. Derlenen artefact'lar forge build --root contracts ile üretilir.
 
 ## GitHub CI erişimi
-İlk push sırasında GitHub OAuth oturumu workflow yetkisine sahip değildi. CI tanımı .github/workflows/ci.yml.disabled olarak saklanıyor. Yetki sağlanınca dosya ci.yml adına çevrilip commit/push yapılmalı. GitHub Actions henüz çalıştırılmadı.
+GitHub Actions etkin. İş, Node 22.15.1 ve Foundry 1.5.1 ile `npm ci` ve `npm test` çalıştırır. İlk GitHub koşumu geçti. [İlk koşum](https://github.com/Sametergucc/awis-mvp/actions/runs/47436484686)
+
+## Hackathon kapanışı · 5 Aralık 2026
+
+- `?usdt` ekranı Aave V3 ve BENQI için 1–365 gün aralığında net USDT tahminini otomatik sıralar. Güncel gas fiyatı ve Chainlink kurları altı doğrulanmış gas makbuzuyla birleştirilir. Gas veya kur eksikse elle masraf girilebilir. Bir uygun havuzda masraf eksik kalırsa brüt karşılaştırma gösterilir. [Havuz ve gas kanıtları](POOLS.md#işlem-masrafı)
+- Chrome’da 1366 ve 390 piksel genişlikte canlı verilerle 7 ve 30 gün, iki otomatik masraf, makbuz bağlantıları ve manuel masrafın sonucu değiştirmesi doğrulandı. Yerel komut satırı demosu üç kararı da üretti. [Kabul](MVP-ACCEPTANCE.md#hackathon-kapanışı--5-aralık-2026) · [Üç dakikalık akış](../README.md#hackathon--üç-dakikalık-türkçe-demo)
+- Yerel operatör provası, kaynak makbuzu kesinleşmiş ve hedef teslimat henüz beklemedeyken yeniden başlatıldı. Bir tahsis oluştu ve çekim sonunda açık anapara sıfırdı. Test ağında mevcut teknik tur ve teslimattan sonra toparlanma kanıtı gösteriliyor. Teslimat öncesi yeniden başlatmayı aynı koşullarda sınamak için ekip denetimli test relayer erişimi bekleniyor. [Test ağı makbuzları](TESTNET-RUN.md#b--sürekli-operatörün-teknik-tahsisi)
+- Fuji’de aynı ağa yapılan bağımsız Aave testi zincirde tamamlandı. Dispatch sarılı test USDC’sini kabul eden bağımsız getiri havuzu ve doğrulanabilir ekonomik girdiler açık. C-Chain ana ağındaki USDT ekranı salt okunur. Fuji–Dispatch teknik turu test USDC ile yürütülür. [Fuji Aave makbuzları](TESTNET-RUN.md#aave-v3-fuji--hazine-yatırma-ve-çekme-testi) · [Havuz adayları](POOLS.md)
+- Son rota kontrolünde Fuji 62110391’den 62110451’e ilerledi. Dispatch iki sorguda da 34978’de kaldı. RPC hatasında diğer zincirin kanıtı ve eksik kalemler raporlanır. [Yeni rota ölçümleri](ROUTE.md#ekonomik-rota-yeniden-kontrolü--5-aralık-2026)
+
+### Teknik takip
+
+- Operatör eski kaynak veya hedef blokta yeni tahsisi engeller. Önceki işlemin aynı makbuz ve pozisyon üzerinden takibi yerelde ve geçmiş test ağı kaydıyla doğrulandı. [Kabul sonuçları](MVP-ACCEPTANCE.md#eski-blok-koruması-ve-bağımlılık-güncellemeleri)
+- Sabit bağımlılık sürümleri temiz kurulumda test edildi ve `npm audit` sıfır bilinen açık bildirdi.
+- Dispatch blok üretimi ve bağımsız uyumlu havuz açık. Yeni bir aday geldiğinde `route:economics` üzerinden varlık, arz kapasitesi ve pozisyon sahibi çekimi tek blokta okunabilir. Fuji hazine izin maliyetinin canlı simülasyonu var. Tam maliyet tablosu, geçerli kur ve teslimat tahmini ekonomik yürütme için hâlâ gerekli. [Kontrol ve ölçümler](ROUTE.md#test-ağı-teknik-kontrolü--5-aralık-2026)
+
+Test ağı paneli Fuji okumalarında PublicNode, gerektiğinde Avalanche RPC kullanır. Fuji geçmişini geniş aralıkta, yedek uçta 100 blokluk aralıklarla okur. Vercel’de Dispatch okumaları aynı sitedeki salt okunur `/api/dispatch-rpc` uç noktasından geçer. Dispatch yanıt vermezse Fuji bakiyesi ve alınan geçmiş görünmeye devam eder. Eski Dispatch bloğu yeni transferi durdurur. Fuji’de teslimatı tamamlanmış fonun çekimi, Fuji’nin güncelliği ve olay geçmişi doğrulanınca yapılabilir. [Fuji PublicNode](https://avalanche-fuji-c-chain-rpc.publicnode.com/)

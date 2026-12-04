@@ -1,8 +1,8 @@
-import { createPublicClient, http, erc20Abi, erc4626Abi, parseAbi } from 'viem';
-import type { Hex } from 'viem';
+import { createPublicClient, http, erc20Abi, erc4626Abi, parseAbi, encodeFunctionData, isAddress, isAddressEqual } from 'viem';
+import type { Address, Hex } from 'viem';
 import deployments from '../apps/web/public/testnet-deployments.json' with {type:'json'};
 import route from './route.json' with {type:'json'};
-import { compareTreasuryOptions, evaluateEconomicRoute } from './economic-route.ts';
+import { compareTreasuryOptions, evaluateEconomicRoute, isRecentRouteBlock } from './economic-route.ts';
 import { readAaveFuji } from './aave-fuji-observation.ts';
 import type { Observation, PoolRead, RouteEconomics } from './economic-route.ts';
 
@@ -67,59 +67,131 @@ async function measure(hash: Hex, onDispatch: boolean) {
   const block = await client.getBlock({blockNumber:receipt.blockNumber});
   return {source:`eip155:${chain}/tx/${hash}`,block:block.number,observed:block.timestamp,
     validUntil:null,kind:'historical' as const,
-    value:{asset:onDispatch?'DIS':'AVAX',wei:receipt.gasUsed*receipt.effectiveGasPrice,payer:receipt.from}};
+    value:{asset:onDispatch?'DIS':'AVAX',gasUsed:receipt.gasUsed,
+      wei:receipt.gasUsed*receipt.effectiveGasPrice,payer:receipt.from}};
 }
 
 async function run() {
-  const [fc,dc,head,dh] = await Promise.all([fuji.getChainId(),dispatch.getChainId(),fuji.getBlock(),dispatch.getBlock()]);
-  if (fc!==43113 || dc!==779672) throw Error('RPC ağ kimliği uyuşmuyor.');
-  const adapter = parseAbi(['function confirmedPool() view returns(address)']);
-  const p = {address:pool,abi:erc4626Abi,blockNumber:dh.number};
-  const [confirmed,asset,decimals,wrappedDecimals,withdrawable,maxDeposit,previewShares] = await Promise.all([
-    fuji.readContract({address:vault,abi:adapter,functionName:'confirmedPool',blockNumber:head.number}),
-    dispatch.readContract({...p,functionName:'asset'}),
-    fuji.readContract({address:token,abi:erc20Abi,functionName:'decimals',blockNumber:head.number}),
-    dispatch.readContract({address:remoteAsset,abi:erc20Abi,functionName:'decimals',blockNumber:dh.number}),
-    dispatch.readContract({...p,functionName:'maxWithdraw',args:[remote]}),
-    dispatch.readContract({...p,functionName:'maxDeposit',args:[remote]}),
-    dispatch.readContract({...p,functionName:'previewDeposit',args:[amount]})
+  const candidateArg=process.argv.find(arg=>arg.startsWith('--candidate='))?.slice(12);
+  const holderArg=process.argv.find(arg=>arg.startsWith('--candidate-holder='))?.slice(19);
+  if ((candidateArg!==undefined && (!isAddress(candidateArg)||BigInt(candidateArg)===0n)) ||
+      (holderArg!==undefined && (!candidateArg||!isAddress(holderArg)||BigInt(holderArg)===0n))) {
+    console.error('Aday havuz ve varsa pozisyon sahibi için geçerli 0x adresi girin.');
+    process.exitCode=1;
+    return;
+  }
+  const failed: {check:string;error:string;http?:number}[]=[];
+  async function observe<T>(check:string,read:()=>Promise<T>) {
+    try { return await read(); }
+    catch(error) {
+      const http=typeof error==='object' && error!==null && 'status' in error && typeof error.status==='number'
+        ? error.status : undefined;
+      // Provider error messages can contain RPC URLs with credentials.
+      failed.push({check,http,error:error instanceof Error?error.name:'Bilinmeyen hata'});
+      return undefined;
+    }
+  }
+  async function readHead(client:typeof fuji,chain:number) {
+    if (await client.getChainId()!==chain) throw new Error('RPC ağ kimliği uyuşmuyor.');
+    const head=await client.getBlock();
+    return head;
+  }
+  const [head,dh]=await Promise.all([
+    observe('Fuji ağ kimliği ve son blok',()=>readHead(fuji,43113)),
+    observe('Dispatch ağ kimliği ve son blok',()=>readHead(dispatch,779672))
   ]);
-  if (confirmed.toLowerCase()!==pool || asset.toLowerCase()!==remoteAsset || decimals!==6 || wrappedDecimals!==6)
-    throw Error('Doğrulanan havuz veya token rotası değişmiş.');
-  // A fresh RPC response can still refer to an old block.
+  const adapter = parseAbi(['function confirmedPool() view returns(address)']);
   const horizon=30n*86400n;
-  const aave=await readAaveFuji(fuji,owner,token,amount,head,horizon).catch(()=>null);
-  const now = [head.timestamp,dh.timestamp,BigInt(Math.floor(Date.now()/1000))].reduce((a,b)=>a>b?a:b);
-  const poolRead: Observation<PoolRead> = {kind:'verified',source:`eip155:779672/${pool}/ERC4626`,
-    block:dh.number,observed:dh.timestamp,validUntil:dh.timestamp+300n,
-    value:{asset,withdrawable,maxDeposit,previewShares,quotedAmount:amount}};
-  const evidence: RouteEconomics = {sourceChain:fc,targetChain:dc,vault,token,remoteAsset,pool,amount,now,
-    due:now+horizon,poolRead,
-    sourceBps:{kind:'verified',source:'Kaynak stratejisi: faizsiz test USDC cüzdan bakiyesi',
-      observed:head.timestamp,validUntil:head.timestamp+300n,block:head.number,value:0n}};
+  async function inspectPool(address:Address,holder:Address,block:bigint) {
+    const p={address,abi:erc4626Abi,blockNumber:block};
+    const asset=await dispatch.readContract({...p,functionName:'asset'});
+    const [decimals,totalAssets,withdrawable,maxDeposit,previewShares]=await Promise.all([
+      dispatch.readContract({address:asset,abi:erc20Abi,functionName:'decimals',blockNumber:block}),
+      dispatch.readContract({...p,functionName:'totalAssets'}),
+      dispatch.readContract({...p,functionName:'maxWithdraw',args:[holder]}),
+      dispatch.readContract({...p,functionName:'maxDeposit',args:[remote]}),
+      dispatch.readContract({...p,functionName:'previewDeposit',args:[amount]})
+    ]);
+    return {asset,decimals,totalAssets,withdrawable,maxDeposit,previewShares,quotedAmount:amount};
+  }
+  const [source,technicalPool,aave,fujiGas,dispatchGas,candidate,approvalUnits] = await Promise.all([
+    head && observe('Fuji kaynak kasa ve USDC',async()=>{
+      const [confirmed,decimals]=await Promise.all([
+        fuji.readContract({address:vault,abi:adapter,functionName:'confirmedPool',blockNumber:head.number}),
+        fuji.readContract({address:token,abi:erc20Abi,functionName:'decimals',blockNumber:head.number})
+      ]);
+      if(confirmed.toLowerCase()!==pool || decimals!==6) throw new Error('Fuji rota yapılandırması değişmiş.');
+      return {kind:'verified' as const,source:'Kaynak stratejisi: faizsiz test USDC cüzdan bakiyesi',
+        observed:head.timestamp,validUntil:head.timestamp+300n,block:head.number,value:0n};
+    }),
+    dh && observe('Dispatch teknik ERC-4626 havuzu',async():Promise<Observation<PoolRead>>=>{
+      const value=await inspectPool(pool,remote,dh.number);
+      if(!isAddressEqual(value.asset,remoteAsset) || value.decimals!==6) throw new Error('Dispatch havuz varlığı değişmiş.');
+      return {kind:'fixture',source:`eip155:779672/${pool}/ERC4626`,block:dh.number,
+        observed:dh.timestamp,validUntil:dh.timestamp+300n,value};
+    }),
+    head && observe('Fuji Aave rezervi',()=>readAaveFuji(fuji,owner,token,amount,head,horizon)),
+    head && observe('Fuji AVAX gas fiyatı',()=>readGas(fuji,43113,'AVAX',head.number)),
+    dh && observe('Dispatch DIS gas fiyatı',()=>readGas(dispatch,779672,'DIS',dh.number)),
+    dh && candidateArg && observe('Aday ERC-4626 havuzu',async()=>{
+      const address=candidateArg as Address;
+      const holder=holderArg as Address|undefined ?? remote;
+      const value=await inspectPool(address,holder,dh.number);
+      return {address,holder,block:dh.number,observed:dh.timestamp,validUntil:dh.timestamp+300n,
+        source:`eip155:779672/${address}/ERC4626`,technicalPool:isAddressEqual(address,pool),
+        tokenCompatible:isAddressEqual(value.asset,remoteAsset)&&value.decimals===6,
+        acceptsAmount:value.maxDeposit>=amount&&value.previewShares>0n,
+        holderCanWithdrawAmount:value.withdrawable>=amount,value};
+    }),
+    head && observe('Fuji hazine izni gas simülasyonu',()=>fuji.estimateGas({account:owner,to:token,
+      data:encodeFunctionData({abi:erc20Abi,functionName:'approve',args:[vault,amount]}),blockNumber:head.number}))
+  ]);
+  const now=BigInt(Math.floor(Date.now()/1000));
+  const evidence: RouteEconomics = {sourceChain:43113,targetChain:779672,vault,token,remoteAsset,pool,amount,now,
+    due:now+horizon,sourceBps:source};
+  const readReceipt=(hash:Hex,onDispatch:boolean)=>(onDispatch?dh:head)
+    ? observe(`${onDispatch?'Dispatch':'Fuji'} makbuzu ${hash}`,()=>measure(hash,onDispatch))
+    : undefined;
   const history=[];
   for (const s of receipts) {
     const [approval,outbound,command,delivery,entry,exitAndReturn,returnDelivery,withdrawal] = await Promise.all([
-      measure(s.approval,false),measure(s.outbound,false),measure(s.command,true),measure(s.delivery,true),
-      measure(s.entry,true),measure(s.exitAndReturn,true),measure(s.returnDelivery,false),measure(s.withdrawal,false)
+      readReceipt(s.approval,false),readReceipt(s.outbound,false),readReceipt(s.command,true),readReceipt(s.delivery,true),
+      readReceipt(s.entry,true),readReceipt(s.exitAndReturn,true),readReceipt(s.returnDelivery,false),readReceipt(s.withdrawal,false)
     ]);
     history.push({name:s.name,
       treasuryOrOperator:{approval,outbound,entry,exitAndReturn,withdrawal},
       relayerGas:{command,delivery,returnDelivery},
-      timing:{kind:'historical',source:[outbound.source,command.source,delivery.source,exitAndReturn.source,returnDelivery.source,withdrawal.source],
+      timing:outbound && command && delivery && exitAndReturn && returnDelivery && withdrawal ?
+        {kind:'historical',source:[outbound.source,command.source,delivery.source,exitAndReturn.source,returnDelivery.source,withdrawal.source],
         observed:withdrawal.observed,validUntil:null,
         outboundSeconds:(command.observed>delivery.observed?command.observed:delivery.observed)-outbound.observed,
         inboundSeconds:returnDelivery.observed-exitAndReturn.observed,
-        roundTripIncludingSignatures:withdrawal.observed-outbound.observed}});
+        roundTripIncludingSignatures:withdrawal.observed-outbound.observed}:null});
   }
   const [approval,supply,withdrawal]=await Promise.all([
-    measure(aaveReceipts.approval,false),measure(aaveReceipts.supply,false),measure(aaveReceipts.withdrawal,false)
+    readReceipt(aaveReceipts.approval,false),readReceipt(aaveReceipts.supply,false),readReceipt(aaveReceipts.withdrawal,false)
   ]);
-  const aaveHistory={approval,supply,withdrawal,totalGasWei:approval.value.wei+supply.value.wei+withdrawal.value.wei,
-    holdingSeconds:withdrawal.observed-supply.observed};
-  console.log(JSON.stringify({economic:evaluateEconomicRoute(evidence),comparison:compareTreasuryOptions(evidence,aave?.inputs),aave,aaveHistory,evidence,history,
+  const aaveHistory={approval,supply,withdrawal,totalGasWei:approval && supply && withdrawal
+    ? approval.value.wei+supply.value.wei+withdrawal.value.wei : null,
+    holdingSeconds:withdrawal && supply ? withdrawal.observed-supply.observed : null};
+  const network=(block:typeof head)=>block ? {block:block.number,observed:block.timestamp,
+    fresh:isRecentRouteBlock(block.timestamp,now)}:null;
+  const approvalEstimate=approvalUnits!==undefined && fujiGas && head && isRecentRouteBlock(head.timestamp,now)
+    ? {...fujiGas,source:'eip155:43113/eth_estimateGas/approve + eth_gasPrice',
+        account:owner,token,spender:vault,amount,gasUnits:approvalUnits,wei:approvalUnits*fujiGas.weiPerGas}
+    : null;
+  console.log(JSON.stringify({economic:evaluateEconomicRoute(evidence),comparison:compareTreasuryOptions(evidence,aave?.inputs),aave,aaveHistory,
+    evidence,history,technicalPool:technicalPool??null,candidate:candidate||null,
+    readiness:{networks:{fuji:network(head),dispatch:network(dh)},gas:{fuji:fujiGas??null,dispatch:dispatchGas??null},approvalEstimate,
+      failed:failed.sort((a,b)=>a.check.localeCompare(b.check))},
     missing:['Dispatch piyasa getiri kaynağı','ileri dönem gas ve relayer ücret teklifleri','test varlıkları için AVAX/DIS → USDC kuru','geçerlilik süresi olan teslim tahmini']},
     (_,value)=>typeof value==='bigint'?String(value):value,2));
+}
+
+async function readGas(client:typeof fuji,chain:number,asset:'AVAX'|'DIS',block:bigint) {
+  const observed=BigInt(Math.floor(Date.now()/1000));
+  const weiPerGas=await client.getGasPrice();
+  return {source:`eip155:${chain}/eth_gasPrice`,asset,block,observed,validUntil:observed+300n,weiPerGas};
 }
 
 run().catch(error=>{

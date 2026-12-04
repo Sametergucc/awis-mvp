@@ -2471,8 +2471,8 @@ code, .mono {
 }
 
 .ledger-cell.primary b {
-  font-size: clamp(2.25rem, 3.6vw, 3.1rem);
-  line-height: 1.02;
+  font-size: clamp(2rem, 3.1vw, 2.85rem);
+  line-height: 1.04;
 }
 
 .ledger-meta {
@@ -2619,6 +2619,7 @@ code, .mono {
 
 /* Left: Precision Order Ticket (single crisp container, flat hairline rows inside) */
 .terminal-ticket {
+  min-width: 0;
   border-radius: 18px;
   background: linear-gradient(180deg, #10131b 0%, #0a0c12 100%);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -3005,6 +3006,165 @@ code, .mono {
   color: #ffffff;
 }
 
+/* Preset Chips, Callout Link & Mainnet Pool Ledger Rows */
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.preset-chip {
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.preset-chip:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.preset-chip.active {
+  border-color: var(--signal-border);
+  background: var(--signal-soft);
+  color: #ffffff;
+}
+
+.callout-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #ff9b9c;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(232, 65, 66, 0.45);
+}
+
+.callout-link:hover {
+  color: #ffffff;
+  text-decoration-color: #ffffff;
+}
+
+.gas-samples-list {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gas-sample-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gas-sample-group strong {
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+
+.gas-sample-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.pool-ledger-row {
+  padding: 22px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.pool-ledger-row.leader {
+  padding-left: 16px;
+  border-left: 2px solid var(--positive);
+  background: linear-gradient(90deg, rgba(52, 211, 153, 0.06), transparent 72%);
+}
+
+.pool-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.pool-row-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pool-row-title h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.pool-apy {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.pool-metrics-grid {
+  margin: 0 0 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+}
+
+.pool-metrics-grid > div {
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.pool-metrics-grid dt {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-bottom: 3px;
+}
+
+.pool-metrics-grid dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.pool-row-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pool-source {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.ws-footer-links a.active {
+  color: #ffffff;
+  font-weight: 600;
+}
+
 /* Unified Workspace Footer */
 .ws-footer {
   margin-top: 40px;
@@ -3211,7 +3371,7 @@ code, .mono {
   .journey-bar,
   .metrics-hero-4,
   .metrics-hero-5 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .ledger-strip,
   .ledger-strip.cols-5 {
@@ -3262,13 +3422,23 @@ code, .mono {
     height: auto;
     min-height: 52px;
     padding: 8px 10px 8px 12px;
-    border-radius: 24px;
+    border-radius: 20px;
     flex-wrap: wrap;
     gap: 8px;
   }
+  .nav-dock .ios-segment {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
   .ios-segment-btn {
-    padding: 6px 10px;
-    font-size: 11.5px;
+    padding: 6px 8px;
+    font-size: 11px;
+    flex: 1;
+    text-align: center;
+  }
+  .pool-metrics-grid {
+    grid-template-columns: 1fr;
   }
   .landing-main,
   .app-main {

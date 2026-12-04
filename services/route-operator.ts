@@ -3,7 +3,7 @@ import { decodeEventLog, decodeFunctionData, encodeAbiParameters, encodeFunction
   isAddressEqual, keccak256, parseAbi, stringToHex, zeroAddress } from 'viem';
 import type { Address, Hex, LocalAccount, PublicClient } from 'viem';
 import { decide } from './decision.ts';
-import { evaluateEconomicRoute } from './economic-route.ts';
+import { evaluateEconomicRoute, isRecentRouteBlock } from './economic-route.ts';
 import { routeAbi } from './chain-io.ts';
 import { followSubmission, readSubmission, stageSubmission } from './operator-submission.ts';
 import type { Submission } from './operator-submission.ts';
@@ -70,8 +70,8 @@ export function routeOperator({source,target,route,account,dir,mode}:{
     if (mode.kind==='economic') {
       const result=evaluateEconomicRoute({sourceChain,targetChain,vault:home,token,remoteAsset:wrapped,pool,amount,now,due:now+30n*86400n,
         sourceBps:{kind:'verified',value:0n,source:'Faizsiz kaynak bakiyesi',observed:s.head.timestamp,validUntil:s.head.timestamp+300n,block:s.head.number},
-        poolRead:{kind:'verified',value:{asset:wrapped,quotedAmount:amount,previewShares:s.shares,maxDeposit:s.maxDeposit,withdrawable:s.withdrawable},
-          source:'Dispatch ERC-4626',observed:s.dhead.timestamp,validUntil:s.dhead.timestamp+300n,block:s.dhead.number}});
+        poolRead:{kind:'fixture',value:{asset:wrapped,quotedAmount:amount,previewShares:s.shares,maxDeposit:s.maxDeposit,withdrawable:s.withdrawable},
+          source:'Dispatch teknik ERC-4626',observed:s.dhead.timestamp,validUntil:s.dhead.timestamp+300n,block:s.dhead.number}});
       return status(result.decision+' · '+result.reason);
     }
     const selectedRevision=mode.revision;
@@ -81,9 +81,13 @@ export function routeOperator({source,target,route,account,dir,mode}:{
     const investmentFile=join(dir,quote+'-invest.json');
     const authorized=!!account && isAddressEqual(account.address,operator) && !isAddressEqual(account.address,s.owner) &&
       s.revision===selectedRevision && operator!==zeroAddress && expiry>now;
+    const sourceFresh=isRecentRouteBlock(s.head.timestamp,wall);
+    const targetFresh=isRecentRouteBlock(s.dhead.timestamp,wall);
+    const routeFresh=sourceFresh && targetFresh;
     const review={quote,requestedRevision:String(selectedRevision),
-      ...(mode.inspectOnly?{sourceBlock:String(s.head.number),targetBlock:String(s.dhead.number)}:{})};
+      sourceBlock:String(s.head.number),targetBlock:String(s.dhead.number),sourceFresh,targetFresh};
     function blocked() {
+      if (!routeFresh) return 'Kaynak veya hedef ağın son bloğu eski. Yeni tahsis durduruldu.';
       if (expiry<=now || operator===zeroAddress || s.revision!==selectedRevision)
         return 'Etkin ve seçilen sürümle eşleşen hazine politikası gerekiyor.';
       if (!account) return 'Keystore hazır olduğunda doğrulanan yetkiyle imzalama açılabilir.';
@@ -149,10 +153,13 @@ export function routeOperator({source,target,route,account,dir,mode}:{
       return status('Dispatch komut ve token teslimatı bekleniyor.',position);
     if (!authorized || !account) return status('Yeni yatırım için yetki kapalı. Hazine teslim alınan fonu geri çağırabilir.',position);
     const data=encodeFunctionData({abi:routeAbi,functionName:'invest',args:[id]});
-    const investment=await stageSubmission(target,account,targetChain,investmentFile,remote,data);
+    const existingInvestment=await readSubmission(investmentFile);
+    if (!routeFresh && !existingInvestment)
+      return status('Kaynak veya hedef ağın son bloğu eski. Mevcut pozisyon izleniyor.',position);
+    const investment=existingInvestment??await stageSubmission(target,account,targetChain,investmentFile,remote,data);
     if (investment.chainId!==targetChain || !isAddressEqual(investment.to,remote) || investment.data!==data)
       throw Error('Kayıtlı Dispatch işlemi pozisyonla uyuşmuyor.');
-    const result=await followSubmission(target,investment,account,true);
+    const result=await followSubmission(target,investment,account,routeFresh);
     return status('Dispatch yatırımı · '+(result.state==='mined'?result.receipt.status:result.state),{...position,investmentHash:investment.hash});
   };
 }

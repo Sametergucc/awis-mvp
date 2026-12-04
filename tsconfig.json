@@ -11,6 +11,6 @@
     "allowImportingTsExtensions": true
   },
   "include": [
-    "apps/web", "services"
+    "apps/web", "services", "api"
   ]
 }

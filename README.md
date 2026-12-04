@@ -17,7 +17,7 @@
     <img src="https://img.shields.io/badge/Solidity-0.8.30-111318?style=flat-square&logo=solidity&logoColor=white" alt="Solidity 0.8.30" />
     <img src="https://img.shields.io/badge/OpenZeppelin-5.4.0%20ERC--4626-111318?style=flat-square" alt="OpenZeppelin 5.4.0 ERC-4626" />
     <img src="https://img.shields.io/badge/Foundry-10%2F10%20Passing-166534?style=flat-square" alt="Foundry 10/10 Passing" />
-    <img src="https://img.shields.io/badge/Node%20Tests-11%2F11%20Passing-166534?style=flat-square" alt="Node Tests 11/11 Passing" />
+    <img src="https://img.shields.io/badge/Node%20Tests-17%2F17%20Passing-166534?style=flat-square" alt="Node Tests 17/17 Passing" />
     <img src="https://img.shields.io/badge/Frontend-React%2019%20%C2%B7%20Vite%206%20%C2%B7%20viem%202-111318?style=flat-square" alt="React 19 Vite 6 viem 2" />
     <img src="https://img.shields.io/badge/Fuji%20%E2%86%94%20Dispatch-Live%20Verified-065f46?style=flat-square" alt="Fuji Dispatch Live Verified" />
   </p>
@@ -62,10 +62,13 @@ AWIS pairs an Alpine obsidian and Avalanche crimson landing page with high-contr
 ### 1. Landing Page — Layered Alpine Parallax & Live Protocol Showcase (`/`)
 <img src="docs/assets/preview-landing.png" alt="AWIS Landing Page — Alpine Horizon Parallax Hero" width="100%" />
 
-### 2. Live Avalanche Testnet Cockpit (`/?testnet` · Fuji `43113` ↔ Dispatch `779672`)
+### 2. Live Avalanche C-Chain Mainnet USDT Comparator (`/?usdt` · Aave V3 vs. BENQI)
+<img src="docs/assets/preview-usdt.png" alt="AWIS Live C-Chain USDT Yield Comparator — Aave V3 vs BENQI" width="100%" />
+
+### 3. Live Avalanche Testnet Treasury Terminal (`/?testnet` · Fuji `43113` ↔ Dispatch `779672`)
 <img src="docs/assets/preview-testnet.png" alt="AWIS Testnet Cockpit — Fuji and Dispatch Live Treasury Dashboard" width="100%" />
 
-### 3. Local EVM Two-Chain Sandbox (`/?app` · Anvil `31337`)
+### 4. Local EVM Two-Chain Sandbox (`/?app` · Anvil `31337`)
 <img src="docs/assets/preview-sandbox.png" alt="AWIS Local EVM Sandbox — Anvil 31337 Launchpad" width="100%" />
 
 ---
@@ -306,7 +309,7 @@ npm test
 ```
 Expected result:
 - `tsc --noEmit && vite build apps/web` succeeds cleanly
-- **11 / 11 Node unit & build tests** pass (`services/startup.test.ts`, `services/decision.test.ts`, `services/economic-route.test.ts`)
+- **17 / 17 Node unit & build tests** pass, including the USDT comparison, the read-only Dispatch endpoint, and the route report when one RPC is unavailable.
 - **10 / 10 Foundry tests** pass (`Treasury.t.sol` + `AsyncRoute.t.sol`)
 
 ### 2. Run the Web Application (Landing + Testnet Cockpit + Local Sandbox)
@@ -317,6 +320,11 @@ Open in your browser:
 - `http://localhost:5173/` — **Landing Page** (Alpine Parallax Hero, 3D Architecture, Live `decide.ts` Simulator, 6-Stage Rail, Verified Contracts, WebGL2 Mosaic, Optical Blinds CTA)
 - `http://localhost:5173/?testnet` — **Live Avalanche Fuji ↔ Dispatch Testnet Cockpit**
 - `http://localhost:5173/?app` — **Local Anvil 31337 Sandbox Cockpit**
+- `http://localhost:5173/?usdt` — **Read-only USDT yield comparison on Avalanche C-Chain**
+
+### Vercel
+
+Use the repository root as the Vercel project root. The checked-in configuration installs the lockfile, runs the production build, and serves `apps/web/dist`. Vercel manages the Node.js 22 patch version. Local development and GitHub CI use the patch pinned in `.nvmrc`. The hosted app includes the landing page, the Fuji–Dispatch testnet cockpit at `/?testnet`, and the read-only USDT comparison at `/?usdt`. The Anvil sandbox at `/?app` uses a local fixture and is run from the development machine.
 
 ### 3. Run the Full Local End-to-End Automation Demo (3 Terminals)
 ```sh
@@ -370,6 +378,36 @@ AWIS maintains strict transparency between **verified MVP evidence** and **remai
   3. Enable `.github/workflows/ci.yml` once repository workflow OAuth permissions are granted.
 
 ---
+
+## Hackathon · Üç dakikalık Türkçe demo
+
+Güncel USDT havuzlarını göstermek için `npm run dev` ile açılan sitede **USDT getiri demosu** bağlantısını seçin (`?usdt`). Tutarı ve 1–365 gün arasındaki vadeyi değiştirince Aave V3 ve BENQI qiUSDTn tahmini USDT kazancına göre sıralanır. Her iki havuz da Avalanche C-Chain ana ağındaki aynı yerel USDT’yi kullanır. Brüt tahmin güncel arz APR’sini vade boyunca doğrusal uygular. Net sıralama geçmiş izin, yatırma ve çekim makbuzlarından ölçülen gas kullanımı ile güncel gas fiyatı ve Chainlink kurlarını kullanır. Otomatik masraf eksikse elle girilebilir. Bir uygun havuzun masrafı hâlâ eksikse karşılaştırma brüttür. Bu ekran salt okunur çalışır. [USDT kaynakları ve makbuzlar](docs/POOLS.md#usdt-getiri-demosu)
+
+1. İlk dakikada USDT ekranında 1.000 USDT için vadeyi 7 ve 30 gün arasında değiştirin. Her havuzun tahmini masrafını ve net kazancını gösterin. **Toplam işlem masrafı** altında kaynakları açın.
+2. İkinci dakikada üç karar örneğini komut satırından çalıştırın. Kaynak stratejide kalma koşulunu ve eksik verinin gönderimi nasıl durdurduğunu gösterin.
+3. Son dakikada Fuji–Dispatch teknik gidiş-dönüş makbuzlarını ve Fuji’deki bağımsız Aave yatırma/çekme makbuzlarını açın. [Test ağı makbuzları](docs/TESTNET-RUN.md)
+
+AWIS, hazinenin ödeme rezervini koruyarak hangi rotanın masraflardan sonra avantajlı olduğunu değerlendirir. Hazine ilk tahsisi onaylar ve operatör yetkisini havuz, toplam açık anapara ve süreyle sınırlar. Kaynak, hedef ve dönüş durumları aynı pozisyon kimliğiyle izlenir.
+
+- `npm run demo:hackathon` aynı tutar ve vadede üç yerel varsayımı gösterir. Düşük giderde `taşıma öner`, yüksek giderde `yerinde kal`, eksik gider verisinde `veri yetersiz`. Çıktıda işlem çağrısı yok.
+- `npm run route:economics` Fuji ve Dispatch verilerini okur. `comparison` alanında cüzdan, Aave Fuji ve Dispatch görünüyor. `history` ve `aaveHistory` alanları tamamlanan test ağı makbuzlarını gösteriyor. Dispatch için doğrulanmış ekonomik veri eksikse karar `veri yetersiz`, `calls` değeri `null` olur. RPC yanıtı gecikirse daha önce doğrulanan karşılaştırma örneğini ve makbuzları açın. [Karşılaştırma örneği](docs/ROUTE.md#üç-seçenekli-karşılaştırma-ve-gas-kanıtı) · [İşlem makbuzları](docs/TESTNET-RUN.md)
+
+Önce `npm ci` ve `npm test` çalıştırın. Yeni Anvil oturumu için iki PowerShell terminalinde proje kökünden aynı `PANEL_DELIVERY_PAUSE_FILE` değerini ayarlayın. İlk terminal fixture'ı açar. İkinci terminalde fixture hazır olduktan sonra kabul komutunu çalıştırın.
+
+```powershell
+# Terminal 1
+New-Item -ItemType Directory -Force .phase12 | Out-Null
+$env:PANEL_DELIVERY_PAUSE_FILE = '.phase12/phase13-delivery.pause'
+npm run panel:local
+```
+
+```powershell
+# Terminal 2
+$env:PANEL_DELIVERY_PAUSE_FILE = '.phase12/phase13-delivery.pause'
+npm run test:route-operator
+```
+
+Test ayrı şifreli fixture imzalayıcısı ile çalışır. Kaynak tahsisi zincire yazıldıktan sonra hedef teslimatı bekletilir ve yeni Node süreci aynı pozisyonu arar. Her koşum yeni yerel makbuzlar üretir. Fuji ve Dispatch ön kontrolü için `node --experimental-strip-types services/testnet-operator.ts --review --operator=<açık-adres>` salt okunur durum ve imzasız istekleri verir.
 
 ## 3-Minute Jury Demo Walkthrough
 

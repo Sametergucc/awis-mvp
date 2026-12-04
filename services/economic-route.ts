@@ -40,6 +40,10 @@ export interface RouteEconomics {
   fx?: Partial<Record<'AVAX' | 'DIS', Observation<Conversion>>>;
 }
 
+export function isRecentRouteBlock(timestamp: bigint, wall: bigint) {
+  return timestamp > 0n && timestamp <= wall + 15n && wall - timestamp < 300n;
+}
+
 function freshAt<T>(now: bigint, observation: Observation<T> | undefined): observation is Observation<T> & {validUntil:bigint} {
   return !!observation && observation.kind==='verified' && !!observation.source.trim() &&
     observation.observed>=0n && observation.observed<=now && observation.validUntil!==null && observation.validUntil>now;

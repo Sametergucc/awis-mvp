@@ -48,7 +48,7 @@ export function Panel({ onNavigate }: { onNavigate?: (view: AppView) => void }) 
   const go =
     onNavigate ??
     ((v: AppView) => {
-      window.location.search = v === 'testnet' ? '?testnet' : v === 'local' ? '?app' : '';
+      window.location.search = v === 'usdt' ? '?usdt' : v === 'testnet' ? '?testnet' : v === 'local' ? '?app' : '';
     });
 
   useEffect(() => {
@@ -411,9 +411,12 @@ export function Panel({ onNavigate }: { onNavigate?: (view: AppView) => void }) 
                 </div>
               </div>
 
-              <div style={{ marginTop: 22 }}>
-                <button type="button" className="btn btn-glass btn-full" onClick={() => go('testnet')}>
-                  Canlı Fuji ↔ Dispatch test ağına geç →
+              <div className="btn-row" style={{ marginTop: 22 }}>
+                <button type="button" className="btn btn-glass" onClick={() => go('usdt')}>
+                  Canlı C-Chain USDT →
+                </button>
+                <button type="button" className="btn btn-glass" onClick={() => go('testnet')}>
+                  Fuji ↔ Dispatch Test Ağı →
                 </button>
               </div>
             </section>

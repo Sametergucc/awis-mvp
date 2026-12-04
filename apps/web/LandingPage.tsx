@@ -206,6 +206,11 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
   const isMove = sim.decision === 'taşıma öner';
   const currentStep = FLOW_STEPS[activeStep];
 
+  const openUsdt = (e: MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    onNavigate('usdt');
+  };
+
   const openTestnet = (e: MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     onNavigate('testnet');
@@ -238,23 +243,18 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
             <a href="#mimari">Mimari</a>
             <a href="#akis">Karar Motoru</a>
             <a href="#sozlesmeler">Sözleşmeler</a>
+            <a href="?usdt" onClick={openUsdt}>
+              Canlı USDT
+            </a>
           </div>
 
           <div className="dock-actions">
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => onNavigate('local')}
-            >
+            <a href="?app" className="btn btn-ghost btn-sm" onClick={openLocal}>
               Sandbox
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              onClick={() => onNavigate('testnet')}
-            >
+            </a>
+            <a href="?testnet" className="btn btn-primary btn-sm" onClick={openTestnet}>
               Launch App
-            </button>
+            </a>
           </div>
         </nav>
       </div>
@@ -646,14 +646,18 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
             </span>
           </button>
           <span className="ws-footer-meta">Avalanche ICM · Fuji 43113 ↔ Dispatch 779672 · AsyncRoute.sol</span>
-          <div className="ws-footer-links">
+          <nav className="ws-footer-links" aria-label="Sayfa bağlantıları">
+            <a href="#top">Ana Sayfa</a>
+            <a href="?usdt" onClick={openUsdt}>
+              Canlı USDT
+            </a>
             <a href="?testnet" onClick={openTestnet}>
-              Test Ağı
+              Fuji ↔ Dispatch
             </a>
             <a href="?app" onClick={openLocal}>
               Yerel Sandbox
             </a>
-          </div>
+          </nav>
         </div>
       </footer>
     </div>

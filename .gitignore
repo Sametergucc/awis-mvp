@@ -1,4 +1,5 @@
 node_modules/
+.vercel/
 .phase8/
 .phase12/
 apps/web/public/panel-local.json
