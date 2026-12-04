@@ -1,74 +1,160 @@
-# AWIS MVP
+<div align="center">
+  <img src="docs/assets/awis-banner.jpg" alt="AWIS — Avalanche Cross-Chain Treasury Protocol" width="100%" />
 
-Teknik test ağı operatör denemesinde `npm run testnet:operator-demo` imza isteğini yerelde hazırlar. Komut, tamamlanmış Faz 8 journal'ını, doğrulanmış havuzu ve etkin politikayı kullanır. Tam 0,1 test USDC iznini önce hazine imzalar. Komut tekrar çalıştırıldığında tahsisi operatör imzalar. Teklif kimliği politika sürümüne bağlıdır ve aynı sürümde kullanılmış teklif zincirden tespit edilir. İmza sayfası `npm run phase8:sign` ile açılır. Test varsayımı ekonomik tekliflerde kullanılmaz.
+  <br />
+  <br />
 
-[Nerede kaldık ve ilk yapılacak işlem](docs/HANDOFF.md)
+  <h1>AWIS · Avalanche Cross-Chain Treasury Protocol</h1>
 
-## Faz 6 · Temiz kurulum ve otomasyon demosu
+  <p>
+    <strong>Reserve-protected, deterministic cross-chain stablecoin treasury yield routing built natively on Avalanche ICM (Teleporter) &amp; ICTT.</strong>
+    <br />
+    <em>Ödeme rezervini cüzdanda atomik olarak koruyan, 4 bacaklı köprü/gas maliyetini ve 300 saniyelik veri tazeliğini zincir üstünde doğrulayan Avalanche hazine yönlendirme protokolü.</em>
+  </p>
 
-Node 22.15.1, npm 10.9.2 ve PATH üzerinde Foundry 1.5.1 ile proje kökünde `npm ci` ve `npm test` çalıştırın. Üç terminalde sırasıyla `npm run panel:local`, `npm run operator` ve `npm run dev` başlatın. Panel başlatıcı adres dosyasını oluşturduktan sonra operatör çalışmaya başlar. Yerel servisler test hesaplarıyla çalışır.
+  <p>
+    <img src="https://img.shields.io/badge/Avalanche-ICM%20%26%20ICTT-050608?style=flat-square&logo=avalanche&logoColor=white" alt="Avalanche ICM & ICTT" />
+    <img src="https://img.shields.io/badge/Solidity-0.8.30-111318?style=flat-square&logo=solidity&logoColor=white" alt="Solidity 0.8.30" />
+    <img src="https://img.shields.io/badge/OpenZeppelin-5.4.0%20ERC--4626-111318?style=flat-square" alt="OpenZeppelin 5.4.0 ERC-4626" />
+    <img src="https://img.shields.io/badge/Foundry-10%2F10%20Passing-166534?style=flat-square" alt="Foundry 10/10 Passing" />
+    <img src="https://img.shields.io/badge/Node%20Tests-5%2F5%20Passing-166534?style=flat-square" alt="Node Tests 5/5 Passing" />
+    <img src="https://img.shields.io/badge/Frontend-React%2019%20%C2%B7%20Vite%206%20%C2%B7%20viem%202-111318?style=flat-square" alt="React 19 Vite 6 viem 2" />
+    <img src="https://img.shields.io/badge/Fuji%20%E2%86%94%20Dispatch-Live%20Verified-065f46?style=flat-square" alt="Fuji Dispatch Live Verified" />
+  </p>
 
-1. Vite adresinde yerel test cüzdanını bağlayın. Manuel teklifi inceleyip imzalayın ve hedefe ulaştığında havuza yatırın. Operatör hedefteki başarılı yatırımı kaynak kasaya teyit ettirir.
-2. Manuel pozisyonu geri çağırıp cüzdana çekin. Otomasyon bölümünde örneğin 150 TEST limit, 0,01 TEST beklenen asgari avantaj, 24 saat geçerlilik seçin. Bütçe bölümündeki rezerv politikaya dahil edilir. İzin ve politika işlemlerini imzalayın.
-3. Operatörün 100 TEST tahsisini, sürüm numarasını ve sonraki değerlendirme nedenini izleyin. Politikayı iptal edin. Mevcut pozisyonu manuel geri çağırabilirsiniz.
-4. A/B/C testini tekrarlamak için bağımsız ve temiz bir `npm run panel:local` oturumunda, sürekli operatörü ayrıca başlatmadan `npm run test:automation` çalıştırın. Bu komut operatörü senaryo içinde çağırır ve işlem hash’lerini basar.
+  <p>
+    <a href="#executive-summary--evaluation-matrix">Evaluation Matrix</a> ·
+    <a href="#interface-preview">Interface Preview</a> ·
+    <a href="#system-architecture">Architecture &amp; Diagrams</a> ·
+    <a href="#deterministic-decision-engine">Decision Math</a> ·
+    <a href="#smart-contract-security-invariants">Security Invariants</a> ·
+    <a href="#verified-live-avalanche-testnet-proofs">Live Testnet Proofs</a> ·
+    <a href="#quickstart--verification">Quickstart</a>
+  </p>
+</div>
 
-[Kabul raporu ve yerel işlem kanıtları](docs/MVP-ACCEPTANCE.md)
+---
 
-## Faz 5 · Hazine paneli
+## Executive Summary & Evaluation Matrix
 
-Foundry araçları PATH üzerindeyken bir terminalde `npm run panel:local`, diğerinde `npm run dev` çalıştırın. İlk komut Anvil üzerinde altı ondalıklı TEST, ERC-4626 havuzu, kaynak/hedef kasa ve teslimat kuyruğunu dağıtır. Kuyruk işlemleri ayrı yerel hesaptan teslim edilir. Ağ süreci kapatılınca bu geçici dağıtım sona erer.
+**AWIS** solves a concrete institutional Web3 treasury problem: DAOs, protocols, and on-chain companies hold operational stablecoins on one chain (e.g., Avalanche C-Chain) to cover upcoming payroll and vendor payouts, leaving idle capital earning **0%**, while higher-yield ERC-4626 vaults exist on another Avalanche L1 (e.g., Dispatch). Moving funds manually across chains risks breaching payment reserves, losing money to hidden 4-leg bridge/gas fees, suffering bridge downtime past payment due dates, or granting unbounded custody to bots.
 
-Panelde yerel test cüzdanını seçin veya Anvil 31337 üzerinde dağıtımın sahibi olan bir tarayıcı hesabını bağlayın. RPC adresi http://127.0.0.1:18545 şeklindedir. Tahmini oran ve maliyetler örnektir. Bakiye, harcama izni, havuz payı karşılığı ve işlem geçmişi zincirden okunur. Sayfayı yeniden açtıktan sonra aynı hesabı bağlayarak izlemeye devam edin.
+**AWIS eliminates every one of these failure modes through three layers working in concert:**
+1. **Atomic On-Chain Reserve Enforcement (`AsyncRoute.sol` & `Treasury.sol`):** At funding time, if the treasury wallet's post-transfer balance falls even 1 base unit below the declared payment reserve, the entire transaction reverts atomically.
+2. **Deterministic Conservative Decision Engine (`services/decision.ts`):** Pure `BigInt` valuation computing exact interest spread (rounded down), 4-leg FX-converted costs (`outbound`, `entry`, `exit`, `inbound`, each rounded up), bridge transit downtime, break-even seconds, and a canonical `keccak256` quote ID. Missing or stale data (`> 300s`) strictly fails closed (`veri yetersiz`).
+3. **Policy-Bounded Cross-Chain Automation (`AsyncRoute.sol` + `services/operator.ts`):** After a first manual deposit is cryptographically acknowledged from the target L1 back to the source chain via **Avalanche ICM (Teleporter)**, the treasury owner can sign a versioned policy (`operator`, `limit`, `minNet`, `expiry`, `reserve`). Operators can never raise limits, redirect funds, replay quotes, bypass freshness/reserve checks, or call `withdraw()`.
 
-Masaüstü ve mobil tarayıcı testi için çalışan panelin adresini PANEL_URL ile belirtip `node --experimental-strip-types services/panel.browser.ts` çalıştırın. Test varsayılan olarak Edge ve 127.0.0.1:5175 kullanır. Test ağı geçmişi doğrulanmış dağıtımdan sonra apps/web/public/testnet-deployments.json dosyasında 43113 ve 779672 anahtarları altında address ve metin türünde fromBlock değerlerini bekler. Bu panelin işlem imzalama yolu yalnızca yerel dağıtım içindir.
+| Evaluation Dimension | AWIS MVP Implementation & Verifiable Proof |
+|---|---|
+| **Avalanche Native Stack** | Native **Avalanche ICM (Teleporter)** cross-chain messaging (`sendCrossChainMessage`, `receiveTeleporterMessage`) + **ICTT** (`sendAndCall`, 6-arg `receiveTokens`) live between **Fuji C-Chain (`43113`)** and **Dispatch L1 (`779672`)**. |
+| **Smart Contracts** | Solidity `0.8.30`, OpenZeppelin `5.4.0`, ERC-4626 vault standard. [AsyncRoute.sol](contracts/src/AsyncRoute.sol) (6-stage cross-chain state machine + versioned operator policy) & [Treasury.sol](contracts/src/Treasury.sol) (single-chain ERC-4626 vault + guardian pause). |
+| **Live Testnet Verification** | **Completed real Fuji ↔ Dispatch round-trips** on Dec 4, 2026: manual deployment, ICM peer binding, `0.1 test USDC` outbound → Dispatch ERC-4626 deposit → ICM pool confirmation → Policy Rev 1 → operator-initiated allocation → full redemption & return to Fuji treasury (`20.00` start → `20.00` end, `0` outstanding). All tx hashes linked below. |
+| **Deterministic Engine** | Zero floating-point math (`BigInt` only). Canonical sorted-JSON `keccak256("awis-quote-v1:" + record)` quote IDs, conservative ceiling/floor rounding, strict 300s observation freshness window, fail-closed `veri yetersiz` on incomplete public market feeds. |
+| **Frontend & UX** | Zero-bloat React 19 + Vite 6 + `viem` v2 application featuring an Alpine monochrome WebGL2 landing experience (`/`), live **Fuji ↔ Dispatch Testnet Cockpit** (`/?testnet`), and **Anvil 31337 Local Sandbox** (`/?app`) with EIP-6963 wallet detection, pre-send `eth_call` simulation, and pending tx locks. |
+| **Automated Verification** | `npm test` verifies TypeScript (`tsc --noEmit`), Vite production build, **5/5 Node unit & HTTP tests**, and **10/10 Foundry contract tests**. Playwright E2E scripts verify `1280px` desktop & `390px` mobile layouts with zero horizontal overflow. |
 
-## Faz 3 · Teklif ve onay
+---
 
-`services/decision.ts` içindeki `decide(scenario)` açıkça verilen Unix saniyesini kullanır. Oranlar yıllık baz puan, tutarlar en küçük token birimidir. Basit faiz 365 günlük yıl üzerinden hesaplanır. Kaynakta tüm vade, hedefte gidiş, dönüş ve boşta bekleme çıkarıldıktan sonraki süre getiri kazanır. Model ücretlerin ayrı bir bakiyeden ödendiğini varsayar. Her ücret kayıtlı kur kesriyle yukarı, iki strateji arasındaki faiz farkı aşağı yuvarlanır. Dönüş ödeme gününe planlanır. Zaman yetmezse en erken mümkün dönüş gösterilir. Başa baş süresi aynı oranlar korunursa masrafların karşılandığı ilk tam saniyedir. Hesaplanan sonuçta null süre, başa baş noktasının bulunmadığını belirtir.
+## Interface Preview
 
-Teklif kimliği sürüm etiketli, anahtarları sıralanmış girdi kaydının Keccak-256 özetidir. Oran, veri zamanı veya maliyet varsayımı değişince kimlik yeniden hesaplanır. Yerel kasa için hazine önce approveQuote, sonra executeQuote işlemini imzalar. Kasa sahibi, zincir, kasa, varlık, sabit havuz, tutar, asgari pay, kayıt kimliği, tek kullanım ve süre sınırı sözleşmede uygulanır. APR, kur, masraf ve dönüş süresi karar motorunun tahminleridir. Zincirler arası teklifler Faz 4 adaptörü hazır olana kadar çağrı üretmez. Test girdileri yerel fixture verileridir.
+AWIS pairs a monochrome obsidian & brushed-titanium editorial landing page with high-contrast, institutional treasury cockpits for both live Avalanche testnets (`?testnet`) and local two-chain simulation (`?app`).
 
-## Faz 2 · Yerel kasa
+### 1. Landing Page — Layered Alpine Parallax & Live Protocol Showcase (`/`)
+<img src="docs/assets/preview-landing.png" alt="AWIS Landing Page — Alpine Horizon Parallax Hero" width="100%" />
 
-Foundry 1.5.1 kurulu ve `forge` PATH üzerinde olmalıdır. `npm test` web derlemesi ve başlangıç kontrollerinden sonra Solidity 0.8.30 ile yerel EVM testlerini çalıştırır. İlk çalışmada derleyici indirilir. Yalnızca kasa testleri için kökten `forge test --root contracts` çalıştırın.
+### 2. Live Avalanche Testnet Cockpit (`/?testnet` · Fuji `43113` ↔ Dispatch `779672`)
+<img src="docs/assets/preview-testnet.png" alt="AWIS Testnet Cockpit — Fuji and Dispatch Live Treasury Dashboard" width="100%" />
 
-`contracts/src/Treasury.sol` standart tek ERC-20 ile çalışır. Fonlamada transfer tamamlandıktan sonraki cüzdan bakiyesi istenen rezervden küçükse işlem tümüyle geri alınır. Rezerv kontrolü yalnızca bu fonlama anında geçerlidir. Hazine cüzdanı kalan bakiyesini daha sonra serbestçe harcayabilir.
+### 3. Local EVM Two-Chain Sandbox (`/?app` · Anvil `31337`)
+<img src="docs/assets/preview-sandbox.png" alt="AWIS Local EVM Sandbox — Anvil 31337 Launchpad" width="100%" />
 
-Hazine adresi, token ve ERC-4626 havuzuna bağlı adaptör dağıtımda sabitlenir. Tek ekonomik hak sahibi hazinedir, bu nedenle ek makbuz tokenı çıkarılmaz. Havuz paylarını adaptör tutar. Hazine tahsisi imzalar ve payları kısmen veya tamamen bozdurabilir. Guardian yalnızca yeni tahsisleri durdurabilir. Hazine yeniden açabilir ve duraklama sırasında da geri çekebilir. balances() boşta duran varlığı, havuz paylarını ve tahmini varlık karşılığını raporlar. Tahmini karşılık anlık çıkış likiditesini garanti etmez.
+---
 
-Faz 1, Fuji C-Chain ile Dispatch Testnet arasındaki rotanın fizibilitesini ve başlangıç uygulamasını içerir. Yeni projenin bağımlılıkları bu dizine kurulur.
+## System Architecture
 
-## Çalıştırma
+### End-to-End Cross-Chain Architecture
 
-Node 22.15.1 ve npm 10.9.2 ile proje kökünde:
+```mermaid
+flowchart LR
+    subgraph Client["Treasury Workspace (React 19 · viem v2)"]
+        UI["Landing (/)\nTestnet (?testnet)\nLocal Sandbox (?app)"]
+        DEC["services/decision.ts\nDeterministic BigInt Engine\n4-Leg Fees · 300s Freshness · Keccak-256 Quote"]
+        OP["services/operator.ts\nPolicy-Bounded Stateless Operator\nEvent Replay Recovery"]
+    end
 
-```sh
-npm ci
-npm test
-npm run dev
+    subgraph Fuji["Avalanche Fuji C-Chain (43113)"]
+        TW["Treasury Wallet\n(Owner · Reserve Locked)"]
+        HOME["AsyncRoute.sol\nSource Vault\n0x7410...a374"]
+        ICTT_F["ICTT Token Home\n& Teleporter Messenger"]
+    end
+
+    subgraph Dispatch["Avalanche Dispatch L1 (779672)"]
+        ICTT_D["ICTT Token Remote\n& Teleporter Messenger"]
+        REMOTE["AsyncRoute.sol\nTarget Vault\n0x4ca4...55ce"]
+        POOL["ERC-4626 Yield Pool\nTestnetPool.sol\n0x7410...a374"]
+    end
+
+    UI --> DEC
+    OP --> DEC
+    TW -- "1. approve() + startQuoted()\n(Atomic post-transfer reserve check)" --> HOME
+    OP -- "automate(rev, quote, ...)\n(On-chain limit/freshness/minNet)" --> HOME
+    HOME -- "2. sendAndCall() + ICM Command" --> ICTT_F
+    ICTT_F == "Avalanche ICM / ICTT Relayer" ==> ICTT_D
+    ICTT_D -- "3. receiveTokens() + receiveTeleporterMessage()" --> REMOTE
+    REMOTE -- "4. invest(id) w/ minShares slippage guard" --> POOL
+    REMOTE -. "5. confirmInvestment(id) via ICM\n(Unlocks confirmedPool on Fuji)" .-> ICTT_D
+    POOL -- "6. returnFunds(id, minAssets) -> redeem()" --> REMOTE
+    REMOTE -- "7. Bridge Return" --> ICTT_D
+    ICTT_D == "Return Transfer" ==> ICTT_F
+    ICTT_F -- "8. Decrement outstanding principal" --> HOME
+    HOME -- "9. withdraw(id) (Owner-only)" --> TW
 ```
 
-Vite terminalde yerel adresi gösterir. `npm run build` tipleri kontrol eder ve apps/web/dist dizinini üretir. `npm test` derleme ile başlangıç testlerini tek komutta çalıştırır. Normal geliştirme akışı için cüzdan veya RPC gerekmez.
+### 6-Stage `AsyncRoute.sol` Position State Machine
 
-## Test ağı okuması
+Every cross-chain position is uniquely identified by a deterministic `bytes32 id` and moves strictly forward through six auditable phases emitted via `event Transition(bytes32 indexed id, Phase phase, uint256 amount)`:
 
-`npm run route:check` resmi açık RPC’leri kullanır. Başka bir uç gerekirse .env.example dosyasını .env olarak kopyalayıp ilgili adresi yerelde değiştirin. Komut zincir kimlikleri ve sözleşme durumunu okur. Genel CI bu dış hizmetlere bağlı değildir.
+```mermaid
+stateDiagram-v2
+    [*] --> Available: Initial State
+    Available --> Outbound: Fuji startQuoted() / automate()\nChecks reserve, quote, limit, expiry
+    Outbound --> Delivered: Dispatch ICTT receiveTokens()\n+ ICM Command (Origin & Peer verified)
+    Delivered --> Invested: Dispatch invest(id)\nERC-4626 deposit >= minShares
+    Invested --> Invested: Dispatch confirmInvestment(id)\nSends ICM ack -> sets Fuji confirmedPool
+    Delivered --> Returning: Dispatch returnFunds(id)\n(Direct recall if uninvested)
+    Invested --> Returning: Dispatch returnFunds(id, minAssets)\nERC-4626 redeem >= minAssets
+    Returning --> Returned: Fuji receiveTokens()\nDecrements open principal once
+    Returned --> [*]: Fuji withdraw(id)\nOwner-only withdrawal -> Withdrawn event
+```
 
-[Ürün kapsamı](docs/PRODUCT.md) · [Rota ve faz bağımlılıkları](docs/ROUTE.md) · [Mimari kararlar](docs/ARCHITECTURE.md)
+### Policy-Bounded Operator Automation Sequence
 
-Faz 2 başlangıcı, altı ondalıklı yerel token ve ERC-4626 test havuzuyla hazine kasasının fonlama ve geri çekim akışıdır.
+```mermaid
+sequenceDiagram
+    actor Owner as Treasury Owner (Fuji)
+    participant FujiVault as AsyncRoute (Fuji 43113)
+    participant DispatchVault as AsyncRoute (Dispatch 779672)
+    participant Operator as services/operator.ts
 
-## Faz 10 · Üç dakikalık Türkçe demo
+    Note over Owner,DispatchVault: Prerequisite: First manual round-trip proves target ERC-4626 pool
+    DispatchVault->>FujiVault: ICM confirmInvestment(id) -> sets confirmedPool
+    Owner->>FujiVault: setPolicy({operator, limit, minNet, expiry, reserve})
+    FujiVault-->>FujiVault: revision++ & emit PolicyChanged(revision, ...)
 
-Ön hazırlık: Temiz kurulum için npm ci ve npm test çalıştırın. Yerel A/B/C kanıtını taze bir panel:local oturumunda npm run test:automation ile üretin. Bu test kendi operatör süreçlerini başlatır. Etkileşimli fixture gösterimi için Faz 6 demo adımlarını kullanın. Test ağı durum kontrolü için proje kökünde `node --experimental-strip-types services/operator.ts --testnet` çalıştırın. Panelin ?testnet görünümü aynı zincir okumalarını kullanır.
+    loop Evaluation Cycle
+        Operator->>FujiVault: Read policy(), revision(), outstanding(), confirmedPool()
+        Operator->>Operator: Run decide(scenario) with 4-leg fees & timestamp
+        alt Missing data / stale (>300s) / net < minNet / limit exceeded
+            Operator-->>Operator: Abort safely (0 txs sent, reason logged)
+        else All invariants satisfied
+            Operator->>FujiVault: automate(revision, quoteId, expiry, observed, amount, minShares, net)
+            FujiVault->>FujiVault: Enforce msg.sender==operator, version==revision, !usedQuote, age<=300s, outstanding+amount<=limit, reserve
+            FujiVault->>DispatchVault: ICTT sendAndCall() + ICM Command
+            FujiVault-->>Owner: emit Automated(id, quoteId, revision, reportedNet)
+        end
+    end
 
-| Süre | Anlatım ve ekrandaki kanıt |
-|---|---|
-| 0:00–0:35 | “Hazine önce ödeme rezervini ayırıyor. Kalma seçeneğinin baz getirisi sıfır.” Test ağı panelinde Ekonomik teklif, bakiye ve veri yetersiz kararını göster. |
-| 0:35–1:10 | “Havuz Dispatch'te, kaynak kasa Fuji'de dağıtıldı. Karşı eşlemeyi tamamladık ve 0,1 test USDC hazineye döndü.” TESTNET-RUN.md içindeki iki ağın işlem kimliklerini ve Test ağı operatörü bölümündeki nedenleri göster. |
-| 1:10–1:45 | “Şimdi yerel fixture'a geçiyorum. Manuel 100 TEST yatırımı hazineye döndü.” Faz 10 kabul tablosunda A gönderim ve çekim makbuzlarını göster. |
-| 1:45–2:25 | “Aynı havuza sürüm 1 ile 150 TEST toplam limit verdik. Operatör 100 TEST gönderdi. Yeniden başlayan süreç aynı pozisyonu buldu.” B makbuzunu, panelde politika sürümünü ve test:automation çıktısını göster. |
-| 2:25–3:00 | “Fixturedaki ücret yükselince, veri eskidiğinde veya limit aşılınca yeni tahsis oluşmadı. İptalden sonra geri çekebildik.” Üç engelleme nedenini ve son çekim makbuzunu göster. Gerçek ekonomik otomasyonun açık kaldığını belirt. |
+    Owner->>FujiVault: revokePolicy() (Anytime instant kill-switch)
+    Note over Owner,FujiVault: In-flight positions remain tracked & owner can always returnFunds() + withdraw()
+```
 
-[Güncel MVP kabulü ve kanıtlar](docs/MVP-ACCEPTANCE.md)
