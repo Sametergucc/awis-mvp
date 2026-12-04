@@ -174,3 +174,32 @@ Operatöre aktarılan 0,01 test AVAX ve 0,01 DIS gas bakiyesidir. Yukarıdaki so
 | Aave pozisyonunun tamamını hazineye çekme | 62107662 | 00:08:27 | 180573 | 28891680 | [Çekim](https://testnet.snowtrace.io/tx/0xd3331a2c95512613ceff136ad6562c8172b46fc500b99a7fd4e5c3c6af108a17) |
 
 Toplam **448314 gas** ve **71730240 wei test AVAX**. Hazine test USDC bakiyesi **20 → 19,9 → 20**, aToken bakiyesi **0 → 0,1 → 0**. Son harcama izni **0**. Yatırma ile çekim arasındaki **55 saniyelik** gözlemde dönen tutar tam 0,1 test USDC. Bu kısa tutma süresinde en küçük token biriminde brüt getiri **0** olarak gerçekleşti. `route:economics` bu üç makbuzu `aaveHistory` alanında saklar. Net USDC maliyeti için geçerli dönüşüm kuru bekleniyor.
+
+## Kontrollü teslimat ön kontrolü · 5 Aralık 2026
+
+Salt okunur inceleme tamamlandı. Yeni transfer veya sözleşme dağıtımı yapılmadı. Geçmiş operatör tahsisi `0x66576753645575a0c7b5907200c2ea63de0eae4bcf8f78502fcd5467c6d7167c` iki ayrı `SendCrossChainMessage` kaydı içeriyor. [Fuji tahsis makbuzu](https://testnet.snowtrace.io/tx/0x66576753645575a0c7b5907200c2ea63de0eae4bcf8f78502fcd5467c6d7167c)
+
+| Mesaj | Kimlik | İzin listesi | ICM teşviki |
+|---|---|---|---:|
+| Fuji kasa → Dispatch kasa, komut | `0xd22317d92cbf865f26617421513588f4667860cdf81619d6f4751028438a2dcf` | Boş, herkese açık | 0 |
+| Fuji ICTT home → Dispatch remote, token | `0x8dd2f3aec4772c70daceaada6d46eccc1ce1454d041db0ad27597ed213c61a4a` | Boş, herkese açık | 0 |
+| Dispatch ICTT remote → Fuji home, dönüş | `0xc43b15efe7c81bc0fd6147f2d7b10df372613f74a3f76225192eae5a237d048a` | Boş, herkese açık | 0 |
+
+Gidiş komutu ve token teslimatı önceki turda birlikte 3 saniye, dönüş 1 saniye, imzalar dahil tam tur 658 saniye sürdü. Bunlar geçmiş ölçümlerdir. Sıfır ICM teşviki makbuza ait alan. Hizmet ücreti teklifi ve relayer’ın ödediği gas ayrı kalemlerdir. Teleporter izin listesinde teslimat çağrısını yapan `msg.sender` kontrol edilir. [Teleporter kaynak kodu](https://github.com/ava-labs/icm-contracts/blob/main/contracts/teleporter/TeleporterMessenger.sol) · [Dispatch çıkış ve dönüş gönderimi](https://subnets-test.avax.network/dispatch/tx/0x78ad6a98c4898d5d0d87f46478c34820ae3023e449bc6b07ba78e85507fd77d3)
+
+Fuji blok 62112476 için gerçek hazine göndereniyle 0,1 USDC kasa izni 56.240 gas olarak simüle edildi. Fiyat 160 wei/gas, tahmin 8.998.400 wei test AVAX. Aynı blokta kasa izni 0 olduğundan manuel gidiş simülasyonunun önkoşulu sağlanmadı. Aşağıdaki tanısal hesap geçmiş operatör makbuzlarındaki gas kullanımını o anda okunan fiyatlarla çarpar. Dispatch gas fiyatı eski blok yanıtına dayanır. Karar motoru bu kolonları güncel teklif olarak kullanmaz.
+
+| Adım | Geçmiş gas | Son okunan fiyatla tanısal native gider |
+|---|---:|---:|
+| Fuji izin | 55.437 | 8.869.920 wei test AVAX |
+| Fuji operatör tahsisi | 524.222 | 83.875.520 wei test AVAX |
+| Dispatch havuz yatırımı | 202.037 | 0,0003030555 DIS |
+| Dispatch havuz çıkışı ve dönüş gönderimi, tek makbuz | 358.593 | 0,0005378895 DIS |
+| Fuji son çekim | 61.405 | 9.824.800 wei test AVAX |
+
+### Ayrı test dağıtımı taslağı
+
+1. İlerleyen bir hedef test ağında ekip denetimli teslimat sağlayın. Mevcut dağıtımın açık mesajları nedeniyle bu test için ayrı kaynak ve hedef kasa ile, gerekiyorsa, ayrı kayıtlı ICTT home/remote kullanın. ICTT adaptörü veya sürümü seçildikten sonra her iki gidiş mesajında da izin listesinin gönderilen Teleporter zarfına geçtiğini doğrulayın. Sadece komutun izin listesini ayarlamak yeterli değildir. Gidiş komutu, token teslimi, teyit ve dönüş için imza toplayan relayer’ın teslimat gönderen adreslerini kaydedin.
+2. Yeni tahsisten önce devreye alma turunda yetkili relayer ile iki yönlü teslimi sınayın. Yeni hedef kasanın çekilebilir varlığını ve dönüş yolunu doğrulayın. Yeni kontrollü turda önce iki gidiş mesajını bekletme koşulunu doğrulayın. Ardından hazine hesabı, politika, izin ve gas önkontrolleri geçince tek bir tahsis gönderin.
+3. Başarılı Fuji makbuzundan teklif ve pozisyon kimliğini, komut ve token mesaj kimliğini alın. Hedefte her iki `messageReceived` sonucu false ve pozisyonun varlık/komut değerleri sıfırken süreci durdurun. Aynı journal ile başlayan süreçte bu kimlikleri yeniden doğrulayın. Açık tahsis makbuzunu bulamadığı durumda yeni tahsis göndermeyin.
+4. Teslimatı serbest bırakın. Aynı pozisyonda bir hedef yatırım, bir dönüş ve bir cüzdan çekimi doğrulayın. Başlangıç ve bitiş hazine bakiyesini, açık anaparayı ve ödeyen hesaplara göre AVAX/DIS giderlerini uzlaştırın. Hedef 34978’de kalmaya devam ettiği ve kontrollü relayer erişimi doğrulanmadığı için bu tur başlatılmadı. [ICTT kayıt modeli](https://github.com/ava-labs/avalanche-interchain-token-transfer/blob/main/contracts/README.md) · [ICM teslimat ayarları](https://docs.avax.network/academy/avalanche-l1/interchain-messaging/06-relayer-deep-dive/02-restricting-relayers)

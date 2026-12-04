@@ -186,3 +186,22 @@ Dexalot’ta aynı adresin boş olması farklı bir ICTT remote adayını dışl
 Fuji blok 62111129’da 0,1 test USDC kasa izni `eth_estimateGas` ile 56.240 gas ölçüldü. 160 wei/gas fiyatıyla tahmin 8.998.400 wei test AVAX. Sorgu ve geçerlilik zamanı `readiness.approvalEstimate` alanında yer alır. Diğer adımlar için doğrulanmış makbuz kullanımı var. Güncel aşama tahminleri, ileri dönem relayer ücreti, test AVAX/DIS dönüşüm kuru ve teslim tahmini bekleniyor. Karar `veri yetersiz`, çağrı `null`. Canlı ana ağ USDT fiyatları bu test rotasının kur girdileriyle birleştirilmez.
 
 Operatör, son blok yaşı 300 saniyeye ulaştığında yeni teknik tahsisi durdurur. Daha önce yayınlanmış işlem ve pozisyon kimliği aynı kayıtla izlenir. Mevcut test dağıtımında ICM komutu ve ICTT transferi için teslimat listeleri açık. Kontrollü bir test turu için iki mesaj türünü kapsayan ekip denetimli teslimat penceresi ve blok üreten hedef gerekir. [ICM relayer izin listesi](https://docs.avax.network/academy/avalanche-l1/interchain-messaging/06-relayer-deep-dive/02-restricting-relayers)
+
+### Ekonomik rota kabul kontrolü · 5 Aralık 2026
+
+İki salt okunur kontrol Türkiye saatiyle yaklaşık 02:00:34 ve 02:00:59’da yapıldı.
+
+| Ağ | EVM kimliği | İlk → son yükseklik | Son blok zamanı (TSİ) | Son blok yaşı |
+|---|---:|---:|---|---:|
+| Fuji | 43113 | 62112406 → 62112426 | 02:00:57 | 1 sn |
+| Dispatch | 779672 | 34978 → 34978 | 4 Aralık 23:32:39 | 8899 sn |
+| Echo | 173750 | 31954 → 31954 | 4 Aralık 19:59:49 | 21669 sn |
+| Dexalot | 432201 | 5934367 → 5934369 | 02:00:54 | 4 sn |
+
+Fuji için Avalanche RPC ve PublicNode iki kontrolde de aynı baş ve hash’i döndürdü. Dispatch RPC iki kontrolde de `0x872b4a8ace56f707cd9ccfcc687375d9306e23b3df44823582035bbb479694b5` döndürdü. Routescan vekil API’si ağ desteği vermedi. Snowtrace ve Avascan sayfaları HTTP 403 döndürdü. Dispatch için bağımsız güncel baş teyidi alınamadı. [Avalanche Fuji RPC](https://docs.avax.network/docs/primary-network) · [Dispatch RPC](https://build.avax.network/academy/blockchain/solidity-foundry/03-smart-contracts/03-foundry-quickstart)
+
+**Dispatch adayı.** Sözleşme `0x7410da9d37bdb30f46e6dd1c3c1972745a8fa374`, blok 34978. Dayanak `0xaf1bdce8b343dc0a34dd78919a78cccd0e4a7e99`, 6 ondalık. `previewDeposit(100000)` 100000 pay, `previewRedeem(100000)` 100000 alt birim, `maxDeposit` sınırsız. Test havuzunda toplam varlık ve hedef kasanın payı sıfır. Pay sahibi çekim sonucu `null` olarak kaydedildi. Sponsor aktarımı yalnız teknik test havuzunun pay fiyatını etkiler. Resmî ağ ve protokol kayıtlarında uyumlu bağımsız strateji doğrulanmadı. [Test havuzu](../contracts/src/TestnetPool.sol) · [Euler havuz veri kaydı](https://docs.euler.finance/build/data-querying/subgraphs/)
+
+**Alternatifler.** Dexalot ilerliyor. Belgelenen OmniVault işlem çifti ve Portfolio modeli için yeni entegrasyon ve uyumlu test varlığı ile çekim kanıtı gerekir. Echo aynı eski blokta kaldı. Ters Dispatch → Fuji Aave rotasında Fuji blok 62112426’da Aave havuzu ve 6 ondalıklı test USDC eşleşti. ICTT home, mevcut Dispatch remote için 29,319996 test USDC kayıtlı tutar döndürdü. `getStataToken(USDC)` sıfır adres döndürdü. Ters yön, ilerleyen Dispatch, yeni rol dağılımıyla iki kasa, doğrulanmış Aave adaptörü, iki yönlü ICTT ve relayer kabulü gerektirir. Rota değişikliği kapsamında sözleşme yayınlanmadı. [Dexalot OmniVault](https://docs.dexalot.com/en/articles/omnivaults/) · [Aave Fuji kayıtları](https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3Fuji.sol) · [Aave StataToken](https://aave.com/docs/aave-v3/smart-contracts/tokenization)
+
+**Ekonomik karşılaştırma.** 0,1 test USDC ve 30 gün için cüzdan neti 0. Fuji blok 62112476’da Aave anlık rezerv likiditesi 168,478525 test USDC ve tam vade brüt örneği 7 alt birim oldu. Aave için gerekli güncel gas, kur ve işlem süre bütçesi tam olmadığı için net `null`. Dispatch için güncel getiri, likidite, test varlık kurları, relayer hizmet teklifi ve teslim tahmini açık. Sonuç `veri yetersiz`, `calls: null`. [Maliyet ve makbuz kayıtları](TESTNET-RUN.md#kontrollü-teslimat-ön-kontrolü--5-aralık-2026)
