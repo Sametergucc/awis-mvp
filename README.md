@@ -215,20 +215,31 @@ Implemented in [`services/decision.ts`](services/decision.ts) with zero floating
 
 ---
 
-## Verified Live Avalanche Testnet Proofs
+## Verified Live Avalanche On-Chain Proofs
 
-All contracts below are deployed and verified on **Avalanche Fuji C-Chain (`43113`)** and **Avalanche Dispatch Testnet L1 (`779672`)** (registered in [`apps/web/public/testnet-deployments.json`](apps/web/public/testnet-deployments.json)).
+AWIS integrates and verifies real on-chain contracts across **three Avalanche networks**: **C-Chain Mainnet (`43114`)** (read-only live USDT yield & gas feeds), **Fuji C-Chain (`43113`)**, and **Dispatch Testnet L1 (`779672`)** (registered in [`apps/web/public/testnet-deployments.json`](apps/web/public/testnet-deployments.json)).
 
-### Deployed Contract Registry
+### Deployed & Observed Contract Registry
 
 | Network | Chain ID | Component | Address | Explorer |
 |---|---:|---|---|---|
+| **Avalanche C-Chain** | `43114` | Native USDT Token | `0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7` | [Snowtrace ↗](https://snowtrace.io/address/0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7) |
+| **Avalanche C-Chain** | `43114` | Aave V3 Pool (Read-Only Feed) | `0x794a61358D6845594F94dc1DB02A252b5b4814aD` | [Snowtrace ↗](https://snowtrace.io/address/0x794a61358D6845594F94dc1DB02A252b5b4814aD) |
+| **Avalanche C-Chain** | `43114` | BENQI `qiUSDTn` (Read-Only Feed) | `0xd8fcDa6ec4Bdc547C0827B8804e89aCd817d56EF` | [Snowtrace ↗](https://snowtrace.io/address/0xd8fcDa6ec4Bdc547C0827B8804e89aCd817d56EF) |
 | **Avalanche Fuji** | `43113` | Source Vault (`AsyncRoute.sol`) | `0x7410da9d37bdb30f46e6dd1c3c1972745a8fa374` | [Snowtrace ↗](https://testnet.snowtrace.io/address/0x7410da9d37bdb30f46e6dd1c3c1972745a8fa374) |
 | **Avalanche Dispatch** | `779672` | Target Vault (`AsyncRoute.sol`) | `0x4ca4a300d18f7f1f6889e923e1c32db4cf1a55ce` | [Subnets Explorer ↗](https://subnets-test.avax.network/dispatch/address/0x4ca4a300d18f7f1f6889e923e1c32db4cf1a55ce) |
 | **Avalanche Dispatch** | `779672` | Test ERC-4626 Pool (`TestnetPool.sol`) | `0x7410da9d37bdb30f46e6dd1c3c1972745a8fa374` | [Subnets Explorer ↗](https://subnets-test.avax.network/dispatch/address/0x7410da9d37bdb30f46e6dd1c3c1972745a8fa374) |
+| **Avalanche Fuji** | `43113` | Aave V3 Fuji Pool (Source Benchmark) | `0x8B9b2AF4afB389b4a70A474dfD4AdCD4a302bb40` | [Snowtrace ↗](https://testnet.snowtrace.io/address/0x8B9b2AF4afB389b4a70A474dfD4AdCD4a302bb40) |
 | **Avalanche Fuji** | `43113` | Test USDC Token | `0x5425890298aed601595a70AB815c96711a31Bc65` | [Snowtrace ↗](https://testnet.snowtrace.io/address/0x5425890298aed601595a70AB815c96711a31Bc65) |
 | **Avalanche Dispatch** | `779672` | Wrapped Test USDC (ICTT Remote) | `0xaf1bdce8b343dc0a34dd78919a78cccd0e4a7e99` | [Subnets Explorer ↗](https://subnets-test.avax.network/dispatch/address/0xaf1bdce8b343dc0a34dd78919a78cccd0e4a7e99) |
 | **Avalanche Fuji** | `43113` | Treasury Owner Account | `0xe5a5fD12e3f9360838A5FD36372499db5999C041` | [Snowtrace ↗](https://testnet.snowtrace.io/address/0xe5a5fD12e3f9360838A5FD36372499db5999C041) |
+
+### C-Chain Mainnet Verified Gas Calibration Receipts (`services/usdt-gas-samples.ts`)
+
+| Protocol | Approve Gas | Supply Gas | Withdraw Gas | Total 3-Step Gas |
+|---|---:|---:|---:|---:|
+| **Aave V3** | [53,944 ↗](https://snowtrace.io/tx/0x71b6bdc503524e5de0f02382e98535da4bf6e5b6367bf92b2c4562923ae02412) | [258,091 ↗](https://snowtrace.io/tx/0x0ac8202a459f0baf6bfb636af819d1af4c836de678de2e54885049821e6f02c4) | [206,115 ↗](https://snowtrace.io/tx/0x0d83b1d8d86ea120373adf3bb21815d5856f302d6c2c8d5003bafceaeef54c98) | **518,150 gas** |
+| **BENQI `qiUSDTn`** | [36,508 ↗](https://snowtrace.io/tx/0x19b8f034938cd1fd8495700a56c8d69e6d407244d2027eed4d432152cca5476) | [217,986 ↗](https://snowtrace.io/tx/0x5ad2f12a3007ad05d8e0f75ff0d9f041ba15b16ba495a70df2b3108f88296f20) | [499,081 ↗](https://snowtrace.io/tx/0x3f5054c658a66c6c75e2a54e2904825ae01c82858d680839e496b263b743a32c) | **753,575 gas** |
 
 ### Completed Live Round-Trip Receipts (Dec 4–5, 2026)
 
