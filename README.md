@@ -439,11 +439,10 @@ Test ayrı şifreli fixture imzalayıcısı ile çalışır. Kaynak tahsisi zinc
 
 | Time | Screen | Key Talking Points & Proof |
 |---|---|---|
-| **0:00 – 0:35** | `/` → `/?testnet` | Open Landing Page (`awis` Alpine parallax + live `decide.ts` simulator), then click **Launch App**. Show Fuji balance (`20 USDC`), zero baseline idle yield, and fail-closed **`veri yetersiz`** badge proving AWIS never fakes market rates. |
-| **0:35 – 1:10** | `/?testnet` + [`TESTNET-RUN.md`](docs/TESTNET-RUN.md) | Point to verified Fuji `43113` & Dispatch `779672` contracts, 3-second outbound ICTT delivery, ICM pool confirmation, and reconciled `0.1 test USDC` round-trip receipts on Snowtrace & Subnets Explorer. |
-| **1:10 – 1:50** | `/?app` (`panel:local`) | Switch via the top segmented toggle to **Yerel 31337**. Connect test wallet (`1000 TEST`), compare routes (`decide.ts`), sign allocation, invest in ERC-4626 Pool B, recall, and withdraw back to `1000 TEST`. |
-| **1:50 – 2:30** | `/?app` (Otomasyon tab) + `npm run test:automation` | Activate Policy Revision 1 (`150 TEST` limit, `0.01 TEST` minNet, `24h` expiry). Watch stateless operator allocate `100 TEST`, survive process restart via on-chain event replay, and track open principal. |
-| **2:30 – 3:00** | `test:automation` output | Show deterministic blocking on high fees, stale `600s` data, and limit overflow, followed by instant `revokePolicy()` and full treasury withdrawal back to `1000 TEST`. |
+| **0:00 – 0:40** | `/` → `/?usdt` | Open **[awis-mvp.vercel.app](https://awis-mvp.vercel.app/)** (`awis` Alpine parallax + live `decide.ts` simulator), then switch to **Canlı USDT** (`/?usdt`). Toggle `1.000 USDT` (negative net → `Cüzdanda Kal`) vs `50.000 USDT` (`+179+ USDT` net green leader on BENQI vs Aave V3) backed by live C-Chain (`43114`) RPC & Chainlink gas quotes. |
+| **0:40 – 1:25** | `/?testnet` + [`TESTNET-RUN.md`](docs/TESTNET-RUN.md) | Switch via top segmented nav to **Fuji ↔ Dispatch** (`/?testnet`). Show Fuji balance (`20 USDC`), fail-closed **`veri yetersiz`** badge proving AWIS never fabricates rates, 3-second outbound ICTT delivery, ICM pool confirmation, continuous operator policy revoke, and Aave V3 Fuji round-trip receipts on Snowtrace & Subnets Explorer. |
+| **1:25 – 2:10** | `/?app` (`panel:local`) | Switch to **Yerel 31337** (`/?app`). Connect test wallet (`1000 TEST`), compare routes (`decide.ts`), sign allocation, invest in ERC-4626 Pool B, recall, and withdraw back to `1000 TEST`. |
+| **2:10 – 3:00** | CLI (`demo:hackathon` + `test:automation` + `test:route-operator`) | Run `npm run demo:hackathon` (low-fee move, high-fee stay, missing-data fail-closed) and `npm run test:automation` / `npm run test:route-operator` to prove policy limits, stale-data rejection (`600s > 300s`), pre-receipt crash-restart recovery, and instant `revokePolicy()`. |
 
 ---
 
