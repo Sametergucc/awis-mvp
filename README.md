@@ -281,3 +281,94 @@ awis-mvp/
     └── assets/                     # Banner & live UI screenshots
 ```
 
+---
+
+## Quickstart & Verification
+
+### Prerequisites
+- **Node.js `22.15.1`** (`npm 10.9.2`) — see [`.nvmrc`](.nvmrc)
+- **Foundry** (`forge` & `anvil` on `PATH`)
+
+### 1. Install & Run Full Verification Suite (`tsc` + `vite build` + Node Tests + Foundry Tests)
+```sh
+npm ci
+npm test
+```
+Expected result:
+- `tsc --noEmit && vite build apps/web` succeeds cleanly
+- **5 / 5 Node tests** pass (`services/decision.test.ts` + `services/startup.test.ts`)
+- **10 / 10 Foundry tests** pass (`Treasury.t.sol` + `AsyncRoute.t.sol`)
+
+### 2. Run the Web Application (Landing + Testnet Cockpit + Local Sandbox)
+```sh
+npm run dev
+```
+Open in your browser:
+- `http://localhost:5173/` — **Landing Page** (Alpine Parallax Hero, 3D Architecture, Live `decide.ts` Simulator, 6-Stage Rail, Verified Contracts, WebGL2 Mosaic, Optical Blinds CTA)
+- `http://localhost:5173/?testnet` — **Live Avalanche Fuji ↔ Dispatch Testnet Cockpit**
+- `http://localhost:5173/?app` — **Local Anvil 31337 Sandbox Cockpit**
+
+### 3. Run the Full Local End-to-End Automation Demo (3 Terminals)
+```sh
+# Terminal 1 — Launches Anvil 31337 + deploys Token, ERC-4626 Pool, Home/Remote Vaults & Relayer
+npm run panel:local
+
+# Terminal 2 — Runs stateless policy-bounded operator against local deployment
+npm run operator
+
+# Terminal 3 — Runs Vite web interface (open http://localhost:5173/?app)
+npm run dev
+```
+
+### 4. Run Automated Local A/B/C Acceptance Suite (Single Command on Clean `panel:local`)
+```sh
+# With `npm run panel:local` active in Terminal 1 (without Terminal 2 operator):
+npm run test:automation
+```
+Verifies: **(A)** Manual deposit/invest/return/withdraw (`1000 TEST` reconciled), **(B)** Policy Rev 1 operator allocation (`100 TEST` within `150 TEST` limit) + crash/restart position recovery, and **(C)** Blocking on high fees (`10 TEST/leg`), stale data (`600s > 300s`), limit breach, and instant `revokePolicy()` kill-switch.
+
+### 5. Read-Only Live Avalanche Testnet Inspection
+```sh
+npm run route:check
+node --experimental-strip-types services/operator.ts --testnet
+```
+
+---
+
+## Current Scope vs. Production Pilot Readiness
+
+AWIS maintains strict transparency between **verified MVP evidence** and **remaining mainnet pilot milestones** (detailed in [`docs/HANDOFF.md`](docs/HANDOFF.md)):
+
+- **Verified & Proven Today:**
+  - Single-chain & cross-chain reserve-enforcing vaults (`Treasury.sol`, `AsyncRoute.sol`) with 10/10 Foundry tests.
+  - Pure `BigInt` deterministic quote engine (`decision.ts`) with fail-closed `'veri yetersiz'` safety.
+  - Real completed Fuji (`43113`) ↔ Dispatch (`779672`) manual and operator-policy round-trips via live Avalanche ICM/ICTT relayers (`20.00` → `20.00 test USDC`, `0` open principal).
+  - Full local A/B/C automation, crash-restart recovery, and rejection proofs.
+  - Production-grade, responsive frontend across Landing, Testnet Cockpit, and Local Sandbox.
+- **Next Milestones for Mainnet Pilot:**
+  1. Connect a live production ERC-4626 yield source & verified real-time APR/FX/relayer-fee oracle feed to replace test-pool assumptions.
+  2. Wire `services/operator.ts` to a continuously running KMS/MPC signer for unattended testnet/mainnet policy execution.
+  3. Enable `.github/workflows/ci.yml` once repository workflow OAuth permissions are granted.
+
+---
+
+## 3-Minute Jury Demo Walkthrough
+
+| Time | Screen | Key Talking Points & Proof |
+|---|---|---|
+| **0:00 – 0:35** | `/` → `/?testnet` | Open Landing Page (`hazine` Alpine parallax + live `decide.ts` simulator), then click **Launch App**. Show Fuji balance (`20 USDC`), zero baseline idle yield, and fail-closed **`veri yetersiz`** badge proving AWIS never fakes market rates. |
+| **0:35 – 1:10** | `/?testnet` + [`TESTNET-RUN.md`](docs/TESTNET-RUN.md) | Point to verified Fuji `43113` & Dispatch `779672` contracts, 3-second outbound ICTT delivery, ICM pool confirmation, and reconciled `0.1 test USDC` round-trip receipts on Snowtrace & Subnets Explorer. |
+| **1:10 – 1:50** | `/?app` (`panel:local`) | Switch seamlessly via the floating Liquid Glass segmented toggle to **Yerel 31337**. Connect test wallet (`1000 TEST`), compare routes (`decide.ts`), sign allocation, invest in ERC-4626 Pool B, recall, and withdraw back to `1000 TEST`. |
+| **1:50 – 2:30** | `/?app` (Otomasyon tab) + `npm run test:automation` | Activate Policy Revision 1 (`150 TEST` limit, `0.01 TEST` minNet, `24h` expiry). Watch stateless operator allocate `100 TEST`, survive process restart via on-chain event replay, and track open principal. |
+| **2:30 – 3:00** | `test:automation` output | Show deterministic blocking on high fees, stale `600s` data, and limit overflow, followed by instant `revokePolicy()` and full treasury withdrawal back to `1000 TEST`. |
+
+---
+
+## Additional Documentation
+
+- [Product Scope (`docs/PRODUCT.md`)](docs/PRODUCT.md)
+- [Architectural Decisions (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)
+- [Cross-Chain Route & Feasibility (`docs/ROUTE.md`)](docs/ROUTE.md)
+- [Live Fuji–Dispatch Receipts & Gas Reconciliation (`docs/TESTNET-RUN.md`)](docs/TESTNET-RUN.md)
+- [MVP Acceptance Evidence (`docs/MVP-ACCEPTANCE.md`)](docs/MVP-ACCEPTANCE.md)
+- [Current Status & Pilot Roadmap (`docs/HANDOFF.md`)](docs/HANDOFF.md)
