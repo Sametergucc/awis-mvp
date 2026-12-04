@@ -1,9 +1,8 @@
 import * as React from 'react';
-import { BrandMark } from '../../ui';
 
 /**
- * Alpine Horizon Finale (adapted from CloudLedgeHero for AWIS Avalanche Treasury)
- * Multi-layer pointer-parallax nocturnal Alpine scene using local bespoke monochrome assets:
+ * Alpine Horizon Opening Hero for AWIS Avalanche Treasury
+ * Multi-layer pointer-parallax nocturnal Alpine scene using local assets:
  * starry moonlit sea of clouds (/alpine-sky.jpg) behind a giant interactive italic Fraunces word,
  * with a transparent-sky obsidian granite Alpine peak cutout (/alpine-ridge.png) rising in front
  * for genuine 3D depth separation. Letters lift, tilt, soften, and catch cool moonlight on hover.
@@ -129,22 +128,23 @@ const CSS = [
   '.cle-card{position:absolute;inset:0;overflow:hidden;container-type:size;isolation:isolate}',
   '.cle-l{position:absolute;left:0;top:0;will-change:transform}',
   '.cle-l img{position:absolute;left:0;top:0;display:block;user-select:none;-webkit-user-drag:none}',
-  '.cle-sky-img{filter:contrast(1.06) brightness(.94)}',
-  '.cle-ridge-img{filter:contrast(1.1) brightness(.96) drop-shadow(0 -18px 36px rgba(0,0,0,.65))}',
+  '.cle-sky-img{filter:contrast(1.12) brightness(.94) saturate(1.08)}',
+  '.cle-ridge-img{filter:contrast(1.16) brightness(.96) drop-shadow(0 -18px 36px rgba(0,0,0,.72))}',
   '.cle-drift{position:absolute;inset:0}',
   '.cle-mist{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen}',
-  '.cle-mist i{position:absolute;display:block;border-radius:50%;width:72cqw;height:28cqh;left:36cqw;top:50cqh;background:radial-gradient(closest-side,rgba(216,226,242,.13),rgba(216,226,242,0))}',
-  '.cle-mist i+i{width:54cqw;height:22cqh;left:54cqw;top:64cqh;background:radial-gradient(closest-side,rgba(235,240,250,.09),rgba(235,240,250,0))}',
+  '.cle-mist i{position:absolute;display:block;border-radius:50%;width:72cqw;height:28cqh;left:36cqw;top:50cqh;background:radial-gradient(closest-side,rgba(232,65,66,.16),rgba(232,65,66,0))}',
+  '.cle-mist i+i{width:54cqw;height:22cqh;left:54cqw;top:64cqh;background:radial-gradient(closest-side,rgba(166,196,245,.15),rgba(166,196,245,0))}',
   '.cle-moon-glow{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen}',
-  '.cle-moon-glow i{position:absolute;inset:0;display:block;border-radius:50%;background:radial-gradient(closest-side,rgba(230,238,252,.34),rgba(195,208,228,.12) 45%,rgba(160,175,200,0) 78%)}',
+  '.cle-moon-glow i{position:absolute;inset:0;display:block;border-radius:50%;background:radial-gradient(closest-side,rgba(255,220,220,.42),rgba(232,65,66,.16) 44%,rgba(120,158,224,0) 78%)}',
   '.cle-topo{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:.34}',
   '.cle-topo path{fill:none;stroke:rgba(255,255,255,.32);stroke-width:1px;vector-effect:non-scaling-stroke;stroke-dasharray:4 6}',
   '.cle-grain{position:absolute;inset:-60px;pointer-events:none;opacity:.14;mix-blend-mode:overlay;background-image:' + GRAIN + '}',
-  '.cle-vig{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,#050608 0%,rgba(5,6,8,.52) 7%,rgba(5,6,8,0) 18%),linear-gradient(to top,rgba(4,5,7,.94) 0%,rgba(4,5,7,.64) clamp(44px,10cqh,96px),rgba(4,5,7,0) clamp(120px,24cqh,240px))}',
+  '.cle-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 68% 48% at 76% 24%,rgba(232,65,66,.12),transparent 62%),linear-gradient(to bottom,#06070a 0%,rgba(6,7,10,.56) 8%,rgba(6,7,10,0) 20%),linear-gradient(to top,rgba(6,7,10,.96) 0%,rgba(6,7,10,.68) clamp(44px,10cqh,96px),rgba(6,7,10,0) clamp(120px,24cqh,240px))}',
   '.cle-grid{position:absolute;inset:0;display:grid;padding:max(96px,6.8cqw) clamp(20px,3.6cqw,60px) clamp(18px,2.8cqw,38px);grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:\'head side\' \'head side\' \'. .\' \'foot foot\';column-gap:clamp(20px,4cqw,72px);pointer-events:none;color:' + PAL.ink + '}',
   '.cle-ghost{visibility:hidden}',
   '.cle-head{grid-area:head;align-self:start;justify-self:start;min-width:0}',
-  '.cle-eyebrow{margin:0 0 .55em;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:clamp(10.5px,0.92cqw,12.5px);font-weight:500;letter-spacing:.14em;text-transform:uppercase;line-height:1.3;color:rgba(232,237,245,.82);text-shadow:0 2px 14px rgba(0,0,0,.8)}',
+  '.cle-eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 .55em;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:clamp(10.5px,0.92cqw,12.5px);font-weight:600;letter-spacing:.14em;line-height:1.3;color:#ff9b9c;text-shadow:0 2px 14px rgba(0,0,0,.85)}',
+  '.cle-eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:#e84142;box-shadow:0 0 12px rgba(232,65,66,.85);flex-shrink:0}',
   '.cle-word{margin:0;font-family:Fraunces,"Instrument Serif",Georgia,serif;font-style:italic;font-weight:340;font-size:var(--cle-ws,min(17.2cqw,33cqh));line-height:.9;letter-spacing:-.025em;white-space:nowrap;font-variation-settings:\'opsz\' 144,\'SOFT\' 0,\'WONK\' 1;color:' + PAL.ink + ';text-shadow:0 16px 48px rgba(0,0,0,.6)}',
   '.cle-ch{display:inline-block}',
   '.cle-ci{display:inline-block;will-change:transform}',
@@ -600,9 +600,8 @@ export default function CloudLedgeHero({
           </div>
           <div ref={footRef} className="cle-foot">
             <span className="cle-brand cle-in" style={delay(BEAT.chrome + 0.08)}>
-              <BrandMark size={24} />
-              <span>
-                {name} <em>treasury</em>
+              <span style={{ fontFamily: '"JetBrains Mono", ui-monospace, monospace', fontSize: '0.84em', fontWeight: 500, letterSpacing: '0.08em', color: 'rgba(232,237,245,0.78)' }}>
+                {name}
               </span>
             </span>
             <a className="cle-note cle-in" href={noteHref} onClick={onNoteClick} style={delay(BEAT.chrome + 0.16)}>

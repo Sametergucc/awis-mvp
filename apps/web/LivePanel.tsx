@@ -12,9 +12,7 @@ import {
   AppHeader,
   CopyButton,
   PhaseStepper,
-  RouteCorridorVisual,
   WorkspaceFooter,
-  handleSpotlight,
   shortHex,
   statusTone,
 } from './ui';
@@ -41,7 +39,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
   const go =
     onNavigate ??
     ((v: AppView) => {
-      window.location.search = v === 'testnet' ? '?testnet' : v === 'local' ? '?app' : '';
+      window.location.search = v === 'usdt' ? '?usdt' : v === 'testnet' ? '?testnet' : v === 'local' ? '?app' : '';
     });
 
   useEffect(() => {
@@ -202,6 +200,10 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
   const statusMessage = [networkNotice, error].filter(Boolean).join(' ');
   const tone = statusTone(statusMessage);
   const isOwner = acct.toLowerCase() === owner.toLowerCase();
+  const hasPositions = (s?.positions.length ?? 0) > 0;
+  const step1State = acct ? 'done' : 'active';
+  const step2State = hasPositions ? 'done' : acct ? 'active' : '';
+  const step3State = hasPositions ? 'active' : '';
 
   return (
     <div className="awis-shell">
@@ -210,20 +212,20 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
       <AppHeader mode="testnet" onNavigate={go} />
 
       <main className="app-main">
-        {/* COCKPIT HEADER */}
+        {/* HEADER */}
         <header className="ws-header">
           <div className="ws-header-left">
             <div className="ws-status-line">
               <span className={`sync-dot${stale || !s?.sourceFresh || !s.targetFresh ? ' loading' : ' live'}`} aria-hidden="true" />
               <span>
-                Avalanche Testnet · {stale ? 'RPC bağlantısı yenileniyor' : !s?.targetFresh ? 'Dispatch blok bekleniyor' : s.bound ? 'ICM eşlemesi aktif' : 'Eşleme bekleniyor'}
+                Avalanche Testnet · {stale ? 'RPC bağlantısı yenileniyor' : !s?.targetFresh ? 'Dispatch blok bekleniyor' : s.bound ? 'Fuji ↔ Dispatch ICM bağlı' : 'Eşleme bekleniyor'}
               </span>
             </div>
             <h1 className="editorial-h1">
               Test ağı <em>hazinesi.</em>
             </h1>
             <p className="ws-subtitle">
-              Fuji ve Dispatch hazine bakiyelerini izleyin, rezerv sınırını kilitleyin ve zincirler arası pozisyonları yönetin.
+              Fuji’deki test USDC rezervini koruyarak Dispatch ERC-4626 havuzuna güvenli çapraz zincir transferi yapın.
             </p>
           </div>
 
@@ -249,97 +251,157 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
           {statusMessage}
         </p>
 
-        {/* HERO TREASURY STAGE (ASYMMETRIC BENTO + LIVE CORRIDOR) */}
-        <div className="metrics metrics-hero-4">
-          <section className="metric-featured" onMouseMove={handleSpotlight}>
-            <div className="metric-featured-top">
-              <div>
-                <small>Fuji · 43113 · Ana Hazine</small>
-                <h3>Hazine bakiyesi</h3>
-              </div>
-              <span className="ws-tag">Test USDC</span>
-            </div>
+        {/* 1. ARCHITECTURAL TREASURY LEDGER STRIP (FLAT HAIRLINES — ZERO NESTED BOXES) */}
+        <div className="metrics ledger-strip">
+          <div className="ledger-cell primary">
+            <span className="ledger-kicker">FUJI 43113 · ANA HAZİNE</span>
             <b className={!s ? 'metric-loading' : ''}>{s ? `${val(s.balance)} USDC` : '…'}</b>
-            <RouteCorridorVisual
-              fromTitle="Fuji"
-              fromSub="43113 · Kaynak"
-              toTitle="Dispatch"
-              toSub="779672 · Havuz"
-              badge={s?.bound ? 'ICM Bağlı' : 'Teleporter'}
-              active={!stale}
-            />
-          </section>
+            <div className="ledger-route-micro">
+              <span>Fuji</span>
+              <span className="ledger-route-bar" aria-hidden="true" />
+              <span>Dispatch</span>
+            </div>
+          </div>
 
-          <div className="metrics-subgrid">
-            <section onMouseMove={handleSpotlight}>
-              <small>Fuji · Harcama İzni</small>
-              <h3>Kasa izni</h3>
-              <b className={!s ? 'metric-loading' : ''}>{s ? `${val(s.allowance)} USDC` : '…'}</b>
-            </section>
-            <section onMouseMove={handleSpotlight}>
-              <small>Dispatch · 779672</small>
-              <h3>Çekilebilir likidite</h3>
-              <b className={s?.liquidity === undefined ? 'metric-loading' : ''}>{s?.liquidity === undefined ? '…' : `${val(s.liquidity)} USDC`}</b>
-            </section>
-            <section onMouseMove={handleSpotlight}>
-              <small>ICM Eşlemesi</small>
-              <h3>Kasa bağlantısı</h3>
-              <b className={!s ? 'metric-loading' : ''}>{s ? (s.bound ? 'Bağlı' : 'Bekliyor') : '…'}</b>
-            </section>
+          <div className="ledger-cell">
+            <span className="ledger-kicker">FUJI · KASA İZNİ</span>
+            <b className={!s ? 'metric-loading' : ''}>{s ? `${val(s.allowance)} USDC` : '…'}</b>
+            <span className="ledger-meta">Kaynak kasaya onaylı</span>
+          </div>
+
+          <div className="ledger-cell">
+            <span className="ledger-kicker">DISPATCH · HAVUZ LİKİDİTESİ</span>
+            <b className={s?.liquidity === undefined ? 'metric-loading' : ''}>
+              {s?.liquidity === undefined ? '…' : `${val(s.liquidity)} USDC`}
+            </b>
+            <span className="ledger-meta">ERC-4626 çekilebilir</span>
+          </div>
+
+          <div className="ledger-cell">
+            <span className="ledger-kicker">ICM KÖPRÜ EŞLEMESİ</span>
+            <b className={!s ? 'metric-loading' : ''}>{s ? (s.bound ? 'Bağlı' : 'Bekliyor') : '…'}</b>
+            <span className="ledger-meta">
+              <a href={`${fuji.explorer}/address/${fuji.addr}`} target="_blank" rel="noreferrer">
+                {shortHex(fuji.addr, 6, 4)} ↗
+              </a>
+            </span>
           </div>
         </div>
 
-        {/* PRIMARY 2-COLUMN WORKSPACE */}
-        <div className="ws-grid">
-          {/* LEFT: TRANSFER & SIGNATURE COCKPIT */}
-          <section className="ws-card ws-card-primary">
-            <div className="ws-card-head">
+        {/* 2. DYNAMIC 3-STEP JOURNEY STRIP */}
+        <div className="journey-bar" aria-label="İşlem adımları">
+          <div className={`journey-step ${step1State}`}>
+            <span className="journey-num">{acct ? '✓' : '1'}</span>
+            <div className="journey-copy">
+              <strong>Cüzdanı bağla</strong>
+              <span>{acct ? `${shortHex(acct, 6, 4)} bağlı` : 'Sağ üstten MetaMask bağlayın'}</span>
+            </div>
+          </div>
+          <div className={`journey-step ${step2State}`}>
+            <span className="journey-num">{hasPositions ? '✓' : '2'}</span>
+            <div className="journey-copy">
+              <strong>Rezervi kilitle ve onayla</strong>
+              <span>0,1 test USDC teknik transfer emri</span>
+            </div>
+          </div>
+          <div className={`journey-step ${step3State}`}>
+            <span className="journey-num">3</span>
+            <div className="journey-copy">
+              <strong>Havuzu ve dönüşü izle</strong>
+              <span>Fuji → Dispatch 6 aşamalı takip</span>
+            </div>
+          </div>
+        </div>
+
+        {/* 3. TWO-COLUMN ARCHITECTURAL TERMINAL SPLIT */}
+        <div className="terminal-split">
+          {/* LEFT: PRECISION ORDER TICKET */}
+          <section className="terminal-ticket">
+            <div className="ticket-head">
               <div>
-                <h2>Transfer ve Onay</h2>
-                <p className="ws-card-sub">Ödeme rezervini koruyarak 0,1 test USDC teknik transferini yürütün.</p>
+                <h2>Transfer Emri</h2>
+                <p>Rezerv korumalı çapraz zincir transferini hazırlayın ve imzalayın.</p>
               </div>
               <span className="ws-tag">0,1 test USDC</span>
             </div>
 
-            <div className="ws-notice">
-              <div className="ws-notice-top">
-                <span className="ws-notice-label">Ekonomik teklif durumu</span>
-                <strong className="decision-tag warn">{economic.decision}</strong>
+            <div className="route-inline">
+              <div className="route-inline-ends">
+                <span className="route-node">
+                  <i className="route-dot src" aria-hidden="true" />
+                  Fuji (43113)
+                </span>
+                <span className="route-arrow">→</span>
+                <span className="route-node">
+                  <i className="route-dot dst" aria-hidden="true" />
+                  Dispatch (779672)
+                </span>
               </div>
-              <p>{economic.reason}</p>
-              <a href="?usdt">Canlı USDT getiri karşılaştırmasını aç</a>
+              <span className="route-amount-pill">ERC-4626 Havuz</span>
             </div>
 
-            <label className="glass-checkbox">
-              <input
-                type="checkbox"
-                checked={tech}
-                onChange={(e) => {
-                  setTech(e.target.checked);
-                  setStep(undefined);
+            <div className="callout-strip">
+              <div className="callout-strip-head">
+                <span className="callout-strip-title">Otomatik ekonomik teklif</span>
+                <strong className="decision-tag warn">{economic.decision}</strong>
+              </div>
+              <p>
+                {economic.reason} Canlı piyasa kuru olmadan sistem tahmini getiri uydurmaz; aşağıdan yalnız teknik test transferi başlatılabilir.
+              </p>
+              <a
+                href="?usdt"
+                className="callout-link"
+                onClick={(e) => {
+                  e.preventDefault();
+                  go('usdt');
                 }}
-              />
-              <span>0,1 test USDC ile teknik test transferini seçiyorum</span>
-            </label>
+              >
+                Canlı C-Chain USDT getiri karşılaştırmasını aç →
+              </a>
+            </div>
 
-            <label className="field-label">
-              Cüzdanda kalacak asgari rezerv
-              <div className="input-shell">
+            <div className="ticket-section">
+              <label className="field-label" style={{ marginBottom: 0 }}>
+                Cüzdanda kilitlenecek asgari rezerv
+                <div className="input-shell">
+                  <input
+                    className="field-input"
+                    value={reserve}
+                    onChange={(e) => {
+                      setReserve(e.target.value);
+                      setStep(undefined);
+                    }}
+                  />
+                  <span className="input-unit">test USDC</span>
+                </div>
+              </label>
+              <p className="ticket-field-note">
+                Transfer sonrası cüzdan bakiyesi bu tutarın altına düşerse sözleşme işlemi atomik olarak reddeder.
+              </p>
+            </div>
+
+            <div className="ticket-section">
+              <label className="ticket-check">
                 <input
-                  className="field-input"
-                  value={reserve}
+                  type="checkbox"
+                  checked={tech}
                   onChange={(e) => {
-                    setReserve(e.target.value);
+                    setTech(e.target.checked);
                     setStep(undefined);
                   }}
                 />
-                <span className="input-unit">test USDC</span>
-              </div>
-            </label>
+                <span>
+                  0,1 test USDC teknik test transferini onaylıyorum
+                  <small>Hedefte havuza giriş ve çıkış Dispatch ağında ayrı cüzdan imzası ister.</small>
+                </span>
+              </label>
+            </div>
 
-            <p className="ws-helper">
-              Hedefte havuza giriş ve çıkış işlemleri Dispatch ağında ayrı cüzdan imzası gerektirir.
-            </p>
+            {!tech && !step && (
+              <p className="ticket-field-note" style={{ marginTop: 0 }}>
+                Devam etmek için yukarıdaki teknik transfer onay kutusunu işaretleyin.
+              </p>
+            )}
 
             {tech && s && (!s.bound || !s.positions.length) && !step && (
               <button
@@ -353,7 +415,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
             )}
 
             {step && (
-              <div className="ws-review-box">
+              <div className="ticket-review">
                 <div className="ws-review-head">
                   <strong>{step.name}</strong>
                   <span className="ws-tag">
@@ -361,7 +423,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
                   </span>
                 </div>
 
-                <dl className="ws-kv">
+                <dl className="ticket-kv">
                   <div>
                     <dt>İşlem tutarı</dt>
                     <dd>{val(step.units)} test USDC</dd>
@@ -382,7 +444,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
 
                 <details className="ws-details">
                   <summary>Sözleşme ve token adreslerini göster</summary>
-                  <dl className="ws-kv ws-kv-compact">
+                  <dl className="ticket-kv">
                     <div>
                       <dt>Çağrılan sözleşme</dt>
                       <dd title={step.to}>{shortHex(step.to, 10, 6)}</dd>
@@ -409,7 +471,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
                     Teklif süresi doldu. Yeniden inceleyin.
                   </strong>
                 ) : (
-                  <div className="btn-row" style={{ marginTop: 16 }}>
+                  <div className="btn-row" style={{ marginTop: 18 }}>
                     <button
                       type="button"
                       className="btn btn-primary btn-lg btn-full"
@@ -424,32 +486,56 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
             )}
           </section>
 
-          {/* RIGHT: ACTIVE POSITIONS & PIPELINE */}
-          <section className="ws-card">
-            <div className="ws-card-head">
-              <div>
-                <h2>Aktif Pozisyonlar</h2>
-                <p className="ws-card-sub">Fuji ↔ Dispatch arası 6 aşamalı köprü ve ERC-4626 havuz takibi.</p>
-              </div>
-              <span className="ws-tag">{s ? `${s.positions.length} pozisyon` : 'Okunuyor'}</span>
+          {/* RIGHT: FLAT ARCHITECTURAL PIPELINE & POSITIONS LEDGER */}
+          <section className="terminal-ledger">
+            <div className="ledger-col-head">
+              <h2>Canlı Pozisyon Takibi</h2>
+              <span>{s ? `${s.positions.length} aktif pozisyon` : 'Okunuyor…'}</span>
             </div>
 
             {!s ? (
-              <div className="ws-empty">
+              <div className="ledger-pipeline-wrap">
                 <PhaseStepper phase={0} preview />
-                <strong>İki zincirin olayları okunuyor…</strong>
-                <p>Fuji (43113) ve Dispatch (779672) sözleşme kayıtları senkronize ediliyor.</p>
+                <p className="ticket-field-note" style={{ marginTop: 16 }}>
+                  Fuji (43113) ve Dispatch (779672) sözleşme olayları okunuyor…
+                </p>
               </div>
             ) : s.positions.length === 0 ? (
-              <div className="ws-empty">
-                <PhaseStepper phase={0} preview />
-                <strong>Açılmış pozisyon yok.</strong>
-                <p>Sol panelden 0,1 test USDC teknik transferini seçerek 6 aşamalı akışı başlatabilirsiniz.</p>
-              </div>
+              <>
+                <div className="ledger-pipeline-wrap">
+                  <PhaseStepper phase={0} preview />
+                </div>
+                <div className="explainer-wrap">
+                  <h3 className="explainer-title">Bu transfer nasıl çalışır?</h3>
+                  <div className="explainer-list">
+                    <div className="explainer-row">
+                      <span className="explainer-idx">01</span>
+                      <div>
+                        <strong>Fuji’de atomik rezerv koruması</strong>
+                        <p>0,1 test USDC köprüye gönderilirken cüzdanda tanımladığın rezerv sınırı zincir üzerinde doğrulanır.</p>
+                      </div>
+                    </div>
+                    <div className="explainer-row">
+                      <span className="explainer-idx">02</span>
+                      <div>
+                        <strong>Avalanche ICM + ICTT ile Dispatch teslimatı</strong>
+                        <p>Token ve hedef talimatı aynı pozisyon kimliğiyle Dispatch kasasına (~3 sn) ulaşır ve ERC-4626 havuzuna yatırılır.</p>
+                      </div>
+                    </div>
+                    <div className="explainer-row">
+                      <span className="explainer-idx">03</span>
+                      <div>
+                        <strong>Güvenli çıkış ve yalnız hazine çekimi</strong>
+                        <p>Fon Fuji kasasına döndüğünde açık anapara sıfırlanır ve tutar yalnızca hazine sahibi tarafından cüzdana çekilir.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </>
             ) : (
-              <div className="ws-stack">
+              <div>
                 {s.positions.map((pos) => (
-                  <article key={pos.id} className="position-card">
+                  <article key={pos.id} className="pos-ledger-row">
                     <div className="position-top">
                       <strong className="position-title">
                         {labels[pos.phase]} · {val(pos.amount)} test USDC
@@ -485,7 +571,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
           </section>
         </div>
 
-        {/* CLEAN SECONDARY WORKSPACE TABS */}
+        {/* SECONDARY TABS */}
         <section className="ws-secondary">
           <div className="ws-tabbar" role="tablist" aria-label="Gelişmiş kayıtlar">
             <button

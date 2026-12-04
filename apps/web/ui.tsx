@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { MouseEvent } from 'react';
 import { LiquidGlassDefs } from './LiquidGlass';
 
-export type AppView = 'landing' | 'testnet' | 'local';
+export type AppView = 'landing' | 'usdt' | 'testnet' | 'local';
 
 export function handleSpotlight(e: MouseEvent<HTMLElement>) {
   const rect = e.currentTarget.getBoundingClientRect();
@@ -42,10 +42,11 @@ export function BrandMark({ size = 30 }: { size?: number }) {
         />
         <path
           d="M15 36.8C22.5 31.2 41.5 31.2 49 36.8"
-          stroke="#FFFFFF"
-          strokeWidth="3.2"
+          stroke="#E84142"
+          strokeWidth="3.4"
           strokeLinecap="round"
         />
+        <circle cx="49" cy="36.8" r="3" fill="#E84142" />
       </svg>
     </span>
   );
@@ -171,51 +172,53 @@ export function AppHeader({
   mode,
   onNavigate,
 }: {
-  mode: 'testnet' | 'local';
+  mode: 'usdt' | 'testnet' | 'local';
   onNavigate: (view: AppView) => void;
 }) {
+  const nav = (view: AppView) => (e: MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    onNavigate(view);
+  };
+
   return (
     <div className="nav-dock-wrap">
       <header className="nav-dock nav-dock-wide">
-        <button type="button" className="brand-btn" onClick={() => onNavigate('landing')}>
+        <a href="/" className="brand-btn" onClick={nav('landing')}>
           <BrandMark size={30} />
           <span className="brand-wordmark">
             AWIS <em>treasury</em>
           </span>
-        </button>
+        </a>
 
         <nav className="ios-segment" aria-label="Çalışma ortamı">
           <a
+            href="?usdt"
+            className={`ios-segment-btn${mode === 'usdt' ? ' active' : ''}`}
+            aria-current={mode === 'usdt' ? 'page' : undefined}
+            onClick={nav('usdt')}
+          >
+            Canlı USDT
+          </a>
+          <a
             href="?testnet"
             className={`ios-segment-btn${mode === 'testnet' ? ' active' : ''}`}
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('testnet');
-            }}
+            aria-current={mode === 'testnet' ? 'page' : undefined}
+            onClick={nav('testnet')}
           >
             Fuji ↔ Dispatch
           </a>
           <a
             href="?app"
             className={`ios-segment-btn${mode === 'local' ? ' active' : ''}`}
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('local');
-            }}
+            aria-current={mode === 'local' ? 'page' : undefined}
+            onClick={nav('local')}
           >
             Yerel 31337
           </a>
         </nav>
 
         <div className="dock-actions">
-          <a
-            href="?"
-            className="btn btn-ghost btn-sm"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('landing');
-            }}
-          >
+          <a href="/" className="btn btn-ghost btn-sm" onClick={nav('landing')}>
             Ana Sayfa
           </a>
         </div>
@@ -228,45 +231,47 @@ export function WorkspaceFooter({
   mode,
   onNavigate,
 }: {
-  mode: 'testnet' | 'local';
+  mode: 'usdt' | 'testnet' | 'local';
   onNavigate: (view: AppView) => void;
 }) {
+  const nav = (view: AppView) => (e: MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    onNavigate(view);
+  };
+
+  const meta =
+    mode === 'usdt'
+      ? 'Avalanche C-Chain (43114) · Aave V3 & BENQI · Chainlink Salt Okunur'
+      : mode === 'testnet'
+        ? 'Avalanche ICM · Fuji 43113 ↔ Dispatch 779672 · AsyncRoute.sol'
+        : 'Yerel EVM · Anvil 31337 · decide.ts + ERC-4626';
+
   return (
     <footer className="ws-footer">
       <div className="ws-footer-inner">
-        <button type="button" className="brand-btn" onClick={() => onNavigate('landing')}>
+        <a href="/" className="brand-btn" onClick={nav('landing')}>
           <BrandMark size={26} />
           <span className="brand-wordmark">
             AWIS <em>treasury</em>
           </span>
-        </button>
+        </a>
 
-        <span className="ws-footer-meta">
-          {mode === 'testnet'
-            ? 'Avalanche ICM · Fuji 43113 ↔ Dispatch 779672 · AsyncRoute.sol'
-            : 'Yerel EVM · Anvil 31337 · decide.ts + ERC-4626'}
-        </span>
+        <span className="ws-footer-meta">{meta}</span>
 
-        <div className="ws-footer-links">
-          <a
-            href="?"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('landing');
-            }}
-          >
+        <nav className="ws-footer-links" aria-label="Sayfa bağlantıları">
+          <a href="/" onClick={nav('landing')}>
             Ana Sayfa
           </a>
-          <a
-            href={mode === 'testnet' ? '?app' : '?testnet'}
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate(mode === 'testnet' ? 'local' : 'testnet');
-            }}
-          >
-            {mode === 'testnet' ? 'Yerel Sandbox' : 'Test Ağı'}
+          <a href="?usdt" className={mode === 'usdt' ? 'active' : undefined} onClick={nav('usdt')}>
+            Canlı USDT
           </a>
-        </div>
+          <a href="?testnet" className={mode === 'testnet' ? 'active' : undefined} onClick={nav('testnet')}>
+            Fuji ↔ Dispatch
+          </a>
+          <a href="?app" className={mode === 'local' ? 'active' : undefined} onClick={nav('local')}>
+            Yerel Sandbox
+          </a>
+        </nav>
       </div>
     </footer>
   );

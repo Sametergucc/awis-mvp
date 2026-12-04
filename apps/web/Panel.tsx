@@ -11,9 +11,7 @@ import {
   AppHeader,
   CopyButton,
   PhaseStepper,
-  RouteCorridorVisual,
   WorkspaceFooter,
-  handleSpotlight,
   shortHex,
   statusTone,
 } from './ui';
@@ -50,7 +48,7 @@ export function Panel({ onNavigate }: { onNavigate?: (view: AppView) => void }) 
   const go =
     onNavigate ??
     ((v: AppView) => {
-      window.location.search = v === 'testnet' ? '?testnet' : v === 'local' ? '?app' : '';
+      window.location.search = v === 'usdt' ? '?usdt' : v === 'testnet' ? '?testnet' : v === 'local' ? '?app' : '';
     });
 
   useEffect(() => {
@@ -246,7 +244,11 @@ export function Panel({ onNavigate }: { onNavigate?: (view: AppView) => void }) 
   const overBudget = state ? reserveNum + amountNum > walletNum : false;
   const reservePct = Math.min(100, (reserveNum / totalBudget) * 100);
   const routePct = Math.min(100 - reservePct, (amountNum / totalBudget) * 100);
-  const tone = statusTone(msg);
+  const showBanner = Boolean(msg) && !(!m && msg.includes('panel:local'));
+  const tone = statusTone(showBanner ? msg : '');
+  const j1 = m ? 'done' : 'active';
+  const j2 = account ? 'done' : m ? 'active' : '';
+  const j3 = state ? 'active' : '';
 
   return (
     <div className="awis-shell">
@@ -255,20 +257,20 @@ export function Panel({ onNavigate }: { onNavigate?: (view: AppView) => void }) 
       <AppHeader mode="local" onNavigate={go} />
 
       <main className="app-main">
-        {/* COCKPIT HEADER */}
+        {/* HEADER */}
         <header className="ws-header">
           <div className="ws-header-left">
             <div className="ws-status-line">
               <span className={`sync-dot${account ? ' live' : ' loading'}`} aria-hidden="true" />
               <span>
-                Anvil 31337 Sandbox · {account ? 'Yerel kasa bağlı' : m ? 'Dağıtım hazır' : 'Yerel ağ bekleniyor'}
+                Anvil 31337 Sandbox · {account ? 'Yerel kasa bağlı' : m ? 'Yerel ağ hazır' : 'Yerel ağ bekleniyor'}
               </span>
             </div>
             <h1 className="editorial-h1" aria-label="Hazine rotası">
               Hazine <em>rotası.</em>
             </h1>
             <p className="ws-subtitle">
-              Ödeme rezervini ayırın, iki rotayı deterministik motorla karşılaştırın ve fonun dönüşünü uçtan uca izleyin.
+              Gerçek gas harcamadan ödeme rezervini ayırın, iki rotayı deterministik motorla karşılaştırın ve fonun dönüşünü izleyin.
             </p>
           </div>
 
@@ -294,206 +296,229 @@ export function Panel({ onNavigate }: { onNavigate?: (view: AppView) => void }) 
         </header>
 
         <p role="status" className={`status-banner${tone ? ` tone-${tone}` : ''}`}>
-          {msg}
+          {showBanner ? msg : ''}
         </p>
 
-        {/* DEVELOPER SANDBOX LAUNCHPAD (WHEN DISCONNECTED OR ANVIL STOPPED) */}
+        {/* DYNAMIC 3-STEP JOURNEY STRIP */}
+        <div className="journey-bar" aria-label="Sandbox adımları">
+          <div className={`journey-step ${j1}`}>
+            <span className="journey-num">{m ? '✓' : '1'}</span>
+            <div className="journey-copy">
+              <strong>Yerel EVM ağını başlat</strong>
+              <span>{m ? 'Anvil 31337 algılandı' : 'Terminalde npm run panel:local'}</span>
+            </div>
+          </div>
+          <div className={`journey-step ${j2}`}>
+            <span className="journey-num">{account ? '✓' : '2'}</span>
+            <div className="journey-copy">
+              <strong>Test cüzdanını bağla</strong>
+              <span>{account ? `${shortHex(account, 6, 4)} bağlı` : '1.000 TEST hazır bakiye'}</span>
+            </div>
+          </div>
+          <div className={`journey-step ${j3}`}>
+            <span className="journey-num">3</span>
+            <div className="journey-copy">
+              <strong>Teklifi imzala ve takip et</strong>
+              <span>Kaynak A → ERC-4626 Havuz B</span>
+            </div>
+          </div>
+        </div>
+
+        {/* DEVELOPER SANDBOX TERMINAL (WHEN DISCONNECTED OR ANVIL STOPPED) */}
         {!state && (
-          <div className="ws-grid">
-            <section className="ws-card ws-card-primary">
-              <div className="ws-card-head">
-                <div>
-                  <h2>{m ? 'Yerel test ortamı hazır' : 'Yerel Sandbox’ı Başlat'}</h2>
-                  <p className="ws-card-sub">
+          <div className="terminal-split">
+            <section className="dev-terminal">
+              <div className="term-chrome">
+                <span className="term-dots" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span className="term-title">zsh — awis-mvp</span>
+                <span className="ws-tag">{m ? 'Bağlı' : 'Bekliyor'}</span>
+              </div>
+
+              <div className="term-body">
+                <p className="ws-card-sub" style={{ marginTop: 0, marginBottom: 16 }}>
+                  {m
+                    ? 'Anvil 31337 sözleşmeleri hazır. Hazır 1.000 TEST bakiyeli yerel test hesabıyla hemen simülasyona başlayabilirsiniz.'
+                    : 'İki uçlu yerel EVM kasasını, ERC-4626 havuzunu ve relayer’ı tek komutla başlatın:'}
+                </p>
+
+                <div className="term-cmd-line">
+                  <code>
+                    <span className="term-prompt">$</span>npm run panel:local
+                  </code>
+                  <CopyButton value="npm run panel:local" />
+                </div>
+
+                <div className="term-status">
+                  <span className={`sync-dot${m ? ' live' : ' loading'}`} aria-hidden="true" />
+                  <span>
                     {m
-                      ? 'Anvil 31337 sözleşmeleri algılandı. Tek tıkla test cüzdanıyla simülasyona başlayabilirsiniz.'
-                      : 'İki uçlu yerel EVM ve ERC-4626 havuz simülasyonunu terminalden tek komutla ayağa kaldırın.'}
-                  </p>
+                      ? 'Anvil 31337 çalışıyor · Sözleşmeler doğrulandı'
+                      : 'localhost:8545 dinleniyor — komut çalıştığında ekran otomatik güncellenir'}
+                  </span>
                 </div>
-                <span className="ws-tag">Anvil 31337</span>
-              </div>
 
-              <div className="ws-steps-list">
-                <div className={`ws-step-item${m ? ' done' : ' active'}`}>
-                  <span className="ws-step-num">01</span>
-                  <div className="ws-step-body">
-                    <strong>Yerel iki uçlu ağı başlatın</strong>
-                    <div className="ws-cmd-row">
-                      <code>npm run panel:local</code>
-                      <CopyButton value="npm run panel:local" />
-                    </div>
+                {m && (
+                  <div className="btn-row" style={{ marginTop: 20 }}>
+                    <button type="button" className="btn btn-primary btn-lg btn-full" onClick={() => connect(false)}>
+                      Test cüzdanıyla başla
+                    </button>
                   </div>
-                </div>
-                <div className={`ws-step-item${m ? ' active' : ''}`}>
-                  <span className="ws-step-num">02</span>
-                  <div className="ws-step-body">
-                    <strong>Hazine cüzdanını bağlayın</strong>
-                    <p>Tarayıcı cüzdanı veya hazır 1.000 TEST bakiyeli yerel test hesabı ile bağlanın.</p>
-                  </div>
-                </div>
-                <div className="ws-step-item">
-                  <span className="ws-step-num">03</span>
-                  <div className="ws-step-body">
-                    <strong>Teklifi imzalayın ve dönüşü izleyin</strong>
-                    <p>Kaynak A’dan ERC-4626 Havuz B’ye transfer, yatırım, geri çağırma ve çekimi test edin.</p>
-                  </div>
-                </div>
+                )}
               </div>
-
-              {m && (
-                <div className="btn-row" style={{ marginTop: 20 }}>
-                  <button type="button" className="btn btn-primary btn-lg btn-full" onClick={() => connect(false)}>
-                    Test cüzdanıyla başla
-                  </button>
-                </div>
-              )}
             </section>
 
-            <section className="ws-card">
-              <div className="ws-card-head">
-                <div>
-                  <h2>Simülasyon Mimarisi</h2>
-                  <p className="ws-card-sub">Canlı Fuji ↔ Dispatch sözleşmelerinin yerel birebir kopyası.</p>
-                </div>
-                <span className="ws-tag">ERC-4626</span>
+            <section className="terminal-ledger">
+              <div className="ledger-col-head">
+                <h2>Simülasyon Profili</h2>
+                <span>Anvil 31337 · ERC-4626</span>
               </div>
 
-              <RouteCorridorVisual
-                fromTitle="Kaynak Kasa A"
-                fromSub="Anvil · 31337"
-                toTitle="Havuz B"
-                toSub="ERC-4626 · %8 APY"
-                badge="Yerel ICM"
-                active={Boolean(m)}
-              />
+              <div className="route-inline">
+                <div className="route-inline-ends">
+                  <span className="route-node">
+                    <i className="route-dot src" aria-hidden="true" />
+                    Kaynak Kasa A
+                  </span>
+                  <span className="route-arrow">→</span>
+                  <span className="route-node">
+                    <i className="route-dot dst" aria-hidden="true" />
+                    Havuz B (%8 APY)
+                  </span>
+                </div>
+                <span className="route-amount-pill">Yerel ICM</span>
+              </div>
 
-              <dl className="ws-kv" style={{ marginTop: 18 }}>
-                <div>
-                  <dt>Başlangıç bakiyesi</dt>
-                  <dd>1.000 TEST</dd>
+              <div className="sandbox-spec-list">
+                <div className="sandbox-spec-row">
+                  <span>Başlangıç test bakiyesi</span>
+                  <strong>1.000 TEST</strong>
                 </div>
-                <div>
-                  <dt>4 bacaklı toplam ücret</dt>
-                  <dd>0,04 TEST</dd>
+                <div className="sandbox-spec-row">
+                  <span>4 bacaklı toplam köprü/gas ücreti</span>
+                  <strong>0,04 TEST</strong>
                 </div>
-                <div>
-                  <dt>Hedef / Kaynak oran</dt>
-                  <dd>%8 / %0</dd>
+                <div className="sandbox-spec-row">
+                  <span>Kaynak → Hedef yıllık getiri</span>
+                  <strong>%0 → %8 APY</strong>
                 </div>
-                <div>
-                  <dt>Veri tazelik sınırı</dt>
-                  <dd>300 saniye</dd>
+                <div className="sandbox-spec-row">
+                  <span>Zincir içi veri tazelik sınırı</span>
+                  <strong>300 saniye</strong>
                 </div>
-              </dl>
+              </div>
+
+              <div className="btn-row" style={{ marginTop: 22 }}>
+                <button type="button" className="btn btn-glass" onClick={() => go('usdt')}>
+                  Canlı C-Chain USDT →
+                </button>
+                <button type="button" className="btn btn-glass" onClick={() => go('testnet')}>
+                  Fuji ↔ Dispatch Test Ağı →
+                </button>
+              </div>
             </section>
           </div>
         )}
 
         {state && m && (
           <>
-            {/* ASYMMETRIC HERO KPI STAGE (.metrics b FIRST ELEMENT = '1000 TEST' for panel.browser.ts) */}
-            <div className="metrics metrics-hero-5">
-              <section className="metric-featured" onMouseMove={handleSpotlight}>
-                <div className="metric-featured-top">
-                  <div>
-                    <small>Anvil · 31337 · Ana Hazine</small>
-                    <h3>Cüzdanda kalan</h3>
-                  </div>
-                  <span className="ws-tag">TEST</span>
-                </div>
+            {/* 1. ARCHITECTURAL TREASURY LEDGER STRIP (.metrics b FIRST ELEMENT = '1000 TEST' for panel.browser.ts) */}
+            <div className="metrics ledger-strip cols-5">
+              <div className="ledger-cell primary">
+                <span className="ledger-kicker">ANVIL 31337 · CÜZDAN</span>
                 <b>{money(state.wallet)}</b>
-                <RouteCorridorVisual
-                  fromTitle="Kaynak A"
-                  fromSub="Anvil · 31337"
-                  toTitle="Havuz B"
-                  toSub="ERC-4626 · %8"
-                  badge="Bağlı"
-                  active
-                />
-              </section>
-
-              <div className="metrics-subgrid-4">
-                {(
-                  [
-                    ['Hemen çekilebilir', sum([5]), 'Kaynak kasa'],
-                    ['Yolda', sum([1, 4]), 'Köprü transferi'],
-                    ['Hedefte teslim', sum([2]), 'Yatırıma hazır'],
-                    ['Hedef havuz', sum([3]), 'ERC-4626 aktif'],
-                  ] as const
-                ).map(([k, v, sub]) => (
-                  <section key={k} onMouseMove={handleSpotlight}>
-                    <small>{sub}</small>
-                    <h3>{k}</h3>
-                    <b>{money(BigInt(v))}</b>
-                  </section>
-                ))}
+                <div className="ledger-route-micro">
+                  <span>Kaynak A</span>
+                  <span className="ledger-route-bar" aria-hidden="true" />
+                  <span>Havuz B</span>
+                </div>
               </div>
+
+              {(
+                [
+                  ['Hemen çekilebilir', sum([5]), 'KAYNAK KASA'],
+                  ['Köprüde (Yolda)', sum([1, 4]), 'AKTİF TRANSFER'],
+                  ['Hedefte teslim', sum([2]), 'YATIRIMA HAZIR'],
+                  ['Hedef havuz', sum([3]), 'ERC-4626 · %8'],
+                ] as const
+              ).map(([k, v, sub]) => (
+                <div key={k} className="ledger-cell">
+                  <span className="ledger-kicker">{sub}</span>
+                  <b>{money(BigInt(v))}</b>
+                  <span className="ledger-meta">{k}</span>
+                </div>
+              ))}
             </div>
 
-            {/* PRIMARY 2-COLUMN WORKSPACE */}
-            <div className="ws-grid">
-              {/* LEFT: BUDGET + INLINE QUOTE & SIGN */}
-              <section className="ws-card ws-card-primary">
-                <div className="ws-card-head">
+            {/* 2. TWO-COLUMN ARCHITECTURAL TERMINAL SPLIT */}
+            <div className="terminal-split">
+              {/* LEFT: PRECISION STRATEGY ORDER TICKET */}
+              <section className="terminal-ticket">
+                <div className="ticket-head">
                   <div>
-                    <h2>Strateji Bütçesi</h2>
-                    <p className="ws-card-sub">Kaynak %0 · Hedef %8 · 4 ücret toplamı 0,04 TEST</p>
+                    <h2>Strateji Emri</h2>
+                    <p>Rezervini kilitle, deterministik motorla iki rotayı karşılaştır.</p>
                   </div>
-                  <span className="ws-tag">Anvil 31337</span>
+                  <span className="ws-tag">Kaynak %0 · Hedef %8</span>
                 </div>
 
-                <div className="ios-alloc-track" aria-hidden="true">
-                  <div className="ios-alloc-reserve" style={{ width: `${reservePct}%` }} />
-                  <div
-                    className={`ios-alloc-routed${overBudget ? ' over' : ''}`}
-                    style={{ width: `${routePct}%` }}
-                  />
-                </div>
-                <div className="ios-balance-sub" style={{ marginBottom: 20 }}>
-                  <span>Kilitli Rezerv: {reserve || '0'} TEST</span>
-                  <span style={{ color: overBudget ? 'var(--negative)' : '#ffffff' }}>
-                    Rota: {amount || '0'} TEST
-                  </span>
-                </div>
+                <div className="ticket-section" style={{ borderTop: 0 }}>
+                  <div className="ios-alloc-track" aria-hidden="true">
+                    <div className="ios-alloc-reserve" style={{ width: `${reservePct}%` }} />
+                    <div
+                      className={`ios-alloc-routed${overBudget ? ' over' : ''}`}
+                      style={{ width: `${routePct}%` }}
+                    />
+                  </div>
+                  <div className="ios-balance-sub" style={{ marginBottom: 18 }}>
+                    <span>Kilitli Rezerv: {reserve || '0'} TEST</span>
+                    <span style={{ color: overBudget ? 'var(--negative)' : '#ffffff' }}>
+                      Rota Tutarı: {amount || '0'} TEST
+                    </span>
+                  </div>
 
-                <div className="ws-form-grid">
-                  {(
-                    [
-                      [reserve, setReserve, 'Ödeme rezervi (TEST)', 'TEST'],
-                      [amount, setAmount, 'Strateji tutarı (TEST)', 'TEST'],
-                      [days, setDays, 'Vade (gün)', 'GÜN'],
-                    ] as const
-                  ).map(([v, set, label, unit]) => (
-                    <label key={label} className="field-label">
-                      {label}
-                      <div className="input-shell">
-                        <input
-                          className="field-input"
-                          disabled={busy}
-                          value={v}
-                          onChange={(e) => {
-                            set(e.target.value);
-                            setQuote(undefined);
-                          }}
-                        />
-                        <span className="input-unit">{unit}</span>
-                      </div>
-                    </label>
-                  ))}
-                </div>
+                  <div className="ws-form-grid">
+                    {(
+                      [
+                        [reserve, setReserve, 'Ödeme rezervi (TEST)', 'TEST'],
+                        [amount, setAmount, 'Strateji tutarı (TEST)', 'TEST'],
+                        [days, setDays, 'Vade (gün)', 'GÜN'],
+                      ] as const
+                    ).map(([v, set, label, unit]) => (
+                      <label key={label} className="field-label">
+                        {label}
+                        <div className="input-shell">
+                          <input
+                            className="field-input"
+                            disabled={busy}
+                            value={v}
+                            onChange={(e) => {
+                              set(e.target.value);
+                              setQuote(undefined);
+                            }}
+                          />
+                          <span className="input-unit">{unit}</span>
+                        </div>
+                      </label>
+                    ))}
+                  </div>
 
-                <button type="button" className="btn btn-primary btn-lg btn-full" disabled={busy} onClick={review}>
-                  Rotaları karşılaştır
-                </button>
+                  <button type="button" className="btn btn-primary btn-lg btn-full" disabled={busy} onClick={review}>
+                    Rotaları karşılaştır
+                  </button>
+                </div>
 
                 {quote && (
-                  <div className="ws-review-box">
+                  <div className="ticket-review">
                     <div className="ws-review-head">
                       <strong>{quote.decision}</strong>
                       <span className="ws-tag">ID {shortHex(quote.id, 8, 4)}</span>
                     </div>
 
-                    <dl className="ws-kv">
+                    <dl className="ticket-kv">
                       <div>
                         <dt>Kaynak kazancı</dt>
                         <dd>0 TEST</dd>
@@ -514,7 +539,7 @@ export function Panel({ onNavigate }: { onNavigate?: (view: AppView) => void }) 
 
                     <details className="ws-details">
                       <summary>İmza bilgilerini göster</summary>
-                      <dl className="ws-kv ws-kv-compact">
+                      <dl className="ticket-kv">
                         <div>
                           <dt>Token / Havuz</dt>
                           <dd>
@@ -544,7 +569,7 @@ export function Panel({ onNavigate }: { onNavigate?: (view: AppView) => void }) 
                       <button
                         type="button"
                         className="btn btn-primary btn-lg btn-full"
-                        style={{ marginTop: 16 }}
+                        style={{ marginTop: 18 }}
                         disabled={busy}
                         onClick={() => send(state.allowance < quote.amount ? 'allow' : 'start')}
                       >
@@ -559,26 +584,49 @@ export function Panel({ onNavigate }: { onNavigate?: (view: AppView) => void }) 
                 )}
               </section>
 
-              {/* RIGHT: ACTIVE POSITIONS */}
-              <section className="ws-card">
-                <div className="ws-card-head">
-                  <div>
-                    <h2>Aktif Pozisyonlar</h2>
-                    <p className="ws-card-sub">Açık tahsislerin canlı köprü, havuz ve çekim adımları.</p>
-                  </div>
-                  <span className="ws-tag">{state.positions.length} kayıt</span>
+              {/* RIGHT: FLAT ARCHITECTURAL PIPELINE & ACTIVE POSITIONS */}
+              <section className="terminal-ledger">
+                <div className="ledger-col-head">
+                  <h2>Canlı Pozisyon Takibi</h2>
+                  <span>{state.positions.length} aktif kayıt</span>
                 </div>
 
                 {state.positions.length === 0 ? (
-                  <div className="ws-empty">
-                    <PhaseStepper phase={0} preview />
-                    <strong>Açık pozisyon yok.</strong>
-                    <p>Sol panelden bütçe ve vadeyi belirleyip rotaları karşılaştırarak tahsis başlatabilirsiniz.</p>
-                  </div>
+                  <>
+                    <div className="ledger-pipeline-wrap">
+                      <PhaseStepper phase={0} preview />
+                    </div>
+                    <div className="explainer-wrap">
+                      <h3 className="explainer-title">Yerel simülasyon akışı</h3>
+                      <div className="explainer-list">
+                        <div className="explainer-row">
+                          <span className="explainer-idx">01</span>
+                          <div>
+                            <strong>Rotaları karşılaştır ve izni imzala</strong>
+                            <p>Sol panelden rezerv, tutar ve vadeyi seçip <code>decide.ts</code> teklifini üretin ve harcama iznini onaylayın.</p>
+                          </div>
+                        </div>
+                        <div className="explainer-row">
+                          <span className="explainer-idx">02</span>
+                          <div>
+                            <strong>ERC-4626 Havuz B’ye yatır</strong>
+                            <p>Relayer fonu hedef kasaya ulaştırdığında tek tıkla havuza yatırın ve pay bakiyesini anlık görün.</p>
+                          </div>
+                        </div>
+                        <div className="explainer-row">
+                          <span className="explainer-idx">03</span>
+                          <div>
+                            <strong>Geri çağır ve cüzdana çek</strong>
+                            <p>İstediğiniz anda fonu kaynak kasaya geri çağırıp tam mutabakatla ana cüzdana çekin.</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </>
                 ) : (
-                  <div className="ws-stack">
+                  <div>
                     {state.positions.map((p) => (
-                      <article key={p.id} className="position-card">
+                      <article key={p.id} className="pos-ledger-row">
                         <div className="position-top">
                           <strong className="position-title">
                             {labels[p.phase]} · {money(p.amount)}
