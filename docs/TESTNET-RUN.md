@@ -162,3 +162,15 @@ Gidiş, yatırım, bozdurma, Fuji teslimi ve hazine çekimi **100000 alt birim**
 | Hazine, operatör gas fonlama işlemleri | 0,00000000000336 | 0,0000315 |
 
 Operatöre aktarılan 0,01 test AVAX ve 0,01 DIS gas bakiyesidir. Yukarıdaki son satır bu iki fonlama işleminin makbuz giderini gösterir. Son ekonomik kontrolde Dispatch blok 34978 için çekilebilir bakiye 0 ve sonuç `veri yetersiz`, `calls: null`.
+
+## Aave V3 Fuji · Hazine yatırma ve çekme testi
+
+5 Aralık 2026 Türkiye saatiyle, kaynakta kalma seçeneği için **0,1 test USDC** Aave V3 Fuji havuzuna yatırılıp aynı hazineye geri çekildi. Ağ Fuji `43113`, gönderen ve alıcı hazine `0xe5a5fD12e3f9360838A5FD36372499db5999C041`. İzin Circle test USDC `0x5425890298aed601595a70AB815c96711a31Bc65` üzerinde Aave Pool `0x8B9b2AF4afB389b4a70A474dfD4AdCD4a302bb40` için verildi. [Aave resmî Fuji dağıtımı](https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3Fuji.sol)
+
+| Adım | Fuji blok | Türkiye saati | Gerçekleşen gas | Gider (wei test AVAX) | Makbuz |
+|---|---:|---|---:|---:|---|
+| Tam 0,1 test USDC izin | 62107558 | 00:05:51 | 55437 | 8869920 | [İzin](https://testnet.snowtrace.io/tx/0x6457863d8c05785833ce37e5957af536146b75901c56563e616f2d18126aa14a) |
+| Aave’ye 0,1 test USDC yatırma | 62107629 | 00:07:32 | 212304 | 33968640 | [Yatırma](https://testnet.snowtrace.io/tx/0x86e9c839cb3a8e24e1e0f810cbf89ad8ce5ed6a660e86f55b97273fed24af6e5) |
+| Aave pozisyonunun tamamını hazineye çekme | 62107662 | 00:08:27 | 180573 | 28891680 | [Çekim](https://testnet.snowtrace.io/tx/0xd3331a2c95512613ceff136ad6562c8172b46fc500b99a7fd4e5c3c6af108a17) |
+
+Toplam **448314 gas** ve **71730240 wei test AVAX**. Hazine test USDC bakiyesi **20 → 19,9 → 20**, aToken bakiyesi **0 → 0,1 → 0**. Son harcama izni **0**. Yatırma ile çekim arasındaki **55 saniyelik** gözlemde dönen tutar tam 0,1 test USDC. Bu kısa tutma süresinde en küçük token biriminde brüt getiri **0** olarak gerçekleşti. `route:economics` bu üç makbuzu `aaveHistory` alanında saklar. Net USDC maliyeti için geçerli dönüşüm kuru bekleniyor.

@@ -8,6 +8,8 @@ Son durum 4 Aralık 2026. **Fuji–Dispatch manuel ve sürekli operatörlü tekn
 
 `npm run route:economics` 0,1 test USDC ve 30 gün için cüzdan, Aave Fuji ve Dispatch seçeneklerini üretir. Cüzdanın neti 0, Aave ve Dispatch netleri `null`. Kaynak Aave rezervi ve izin maliyeti doğrulandı. Aave için ileriye dönük işlem süre bütçesi, tamamlanmış gas tahminleri ve test AVAX kuru, Dispatch için bunlara ek olarak uyumlu havuz ve relayer verisi gerekiyor. Yeni bir L1’e geçiş adres, likidite ve geri dönüş doğrulamasından sonra karara bağlanmalı. [Üç seçenek ve gas kayıtları](ROUTE.md#üç-seçenekli-karşılaştırma-ve-gas-kanıtı)
 
+Fuji’de kaynak seçeneği için gerçek Aave turu tamamlandı. Hazine 0,1 test USDC yatırdı ve tamamını geri çekti. `aaveHistory` izin, yatırma ve çekim makbuzlarını ve 71730240 wei test AVAX harcamasını gösterir. Hazine bakiyesi yeniden 20 test USDC, aToken ve izin 0. Bu kısa turun gas makbuzları ileri dönem maliyet tahminine veya 30 günlük getiri kanıtına dönüşmez. [Fuji Aave makbuzları](TESTNET-RUN.md#aave-v3-fuji--hazine-yatırma-ve-çekme-testi)
+
 ### Frontend hariç kapanış sırası
 
 1. **Hedef rotayı doğrula.** Hedef ağ, havuz, dayanak test tokenı ve çekim kanıtı aynı aday için eşleşmeli. Dispatch için aday bulunamazsa ayrı L1 veya salt okunur ekonomik demo kapsamı için ürün kararı alınmalı.

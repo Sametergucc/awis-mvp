@@ -53,6 +53,12 @@ const receipts = [
   }
 ] as const;
 
+const aaveReceipts = {
+  approval:'0x6457863d8c05785833ce37e5957af536146b75901c56563e616f2d18126aa14a',
+  supply:'0x86e9c839cb3a8e24e1e0f810cbf89ad8ce5ed6a660e86f55b97273fed24af6e5',
+  withdrawal:'0xd3331a2c95512613ceff136ad6562c8172b46fc500b99a7fd4e5c3c6af108a17'
+} as const;
+
 async function measure(hash: Hex, onDispatch: boolean) {
   const client = onDispatch ? dispatch : fuji;
   const chain = onDispatch ? 779672 : 43113;
@@ -106,7 +112,12 @@ async function run() {
         inboundSeconds:returnDelivery.observed-exitAndReturn.observed,
         roundTripIncludingSignatures:withdrawal.observed-outbound.observed}});
   }
-  console.log(JSON.stringify({economic:evaluateEconomicRoute(evidence),comparison:compareTreasuryOptions(evidence,aave?.inputs),aave,evidence,history,
+  const [approval,supply,withdrawal]=await Promise.all([
+    measure(aaveReceipts.approval,false),measure(aaveReceipts.supply,false),measure(aaveReceipts.withdrawal,false)
+  ]);
+  const aaveHistory={approval,supply,withdrawal,totalGasWei:approval.value.wei+supply.value.wei+withdrawal.value.wei,
+    holdingSeconds:withdrawal.observed-supply.observed};
+  console.log(JSON.stringify({economic:evaluateEconomicRoute(evidence),comparison:compareTreasuryOptions(evidence,aave?.inputs),aave,aaveHistory,evidence,history,
     missing:['Dispatch piyasa getiri kaynağı','ileri dönem gas ve relayer ücret teklifleri','test varlıkları için AVAX/DIS → USDC kuru','geçerlilik süresi olan teslim tahmini']},
     (_,value)=>typeof value==='bigint'?String(value):value,2));
 }
