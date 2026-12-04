@@ -8,6 +8,13 @@ Son durum 4 Aralık 2026. **Fuji–Dispatch manuel ve sürekli operatörlü tekn
 
 `npm run route:economics` 0,1 test USDC ve 30 gün için cüzdan, Aave Fuji ve Dispatch seçeneklerini üretir. Cüzdanın neti 0, Aave ve Dispatch netleri `null`. Kaynak Aave rezervi ve izin maliyeti doğrulandı. Aave için ileriye dönük işlem süre bütçesi, tamamlanmış gas tahminleri ve test AVAX kuru, Dispatch için bunlara ek olarak uyumlu havuz ve relayer verisi gerekiyor. Yeni bir L1’e geçiş adres, likidite ve geri dönüş doğrulamasından sonra karara bağlanmalı. [Üç seçenek ve gas kayıtları](ROUTE.md#üç-seçenekli-karşılaştırma-ve-gas-kanıtı)
 
+### Frontend hariç kapanış sırası
+
+1. **Hedef rotayı doğrula.** Hedef ağ, havuz, dayanak test tokenı ve çekim kanıtı aynı aday için eşleşmeli. Dispatch için aday bulunamazsa ayrı L1 veya salt okunur ekonomik demo kapsamı için ürün kararı alınmalı.
+2. **Ekonomik girdileri tamamla.** Aynı tutar ve ödeme tarihi için işlem gas tahminleri, test varlığı kurları, relayer ücreti, çekilebilir likidite ve teslim süresi güncel kaynaklardan okunmalı.
+3. **Ekonomik akışın kabulünü yap.** Önce üç seçenekli salt okunur karar, ardından yetki ve pozitif net avantaj varsa seçilen test rotasında uçtan uca koşum. Fon dönüşü, maliyet ve net sonuç aynı pozisyonda uzlaştırılmalı.
+4. **Son teknik kabulü ve teslimi kapat.** Test ağında hedef teslimatından önce yeniden başlatmayı ayrı koşumda doğrula. Sonuçları kabul dokümanlarına, test özetine ve GitHub’a ekle.
+
 ## Dağıtılmış sözleşmeler
 
 | Ağ | Bileşen | Adres |

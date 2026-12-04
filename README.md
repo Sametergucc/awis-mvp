@@ -89,6 +89,8 @@ Faz 2 başlangıcı, altı ondalıklı yerel token ve ERC-4626 test havuzuyla ha
 
 ## Faz 13 · Üç dakikalık Türkçe demo
 
+Ekonomik karşılaştırmayı göstermek için `npm run route:economics` çalıştırın. Çıktının `comparison` alanında aynı tutar ve vade için cüzdan, Aave Fuji ve Dispatch ayrı görünür. `history` alanı tamamlanan test ağı turlarının makbuz maliyetlerini ve teslim sürelerini taşır. Hedef havuz veya zorunlu ekonomik veri eksikse `decision` değeri `veri yetersiz` ve `calls` değeri `null` olur. [Karşılaştırma örneği](docs/ROUTE.md#üç-seçenekli-karşılaştırma-ve-gas-kanıtı)
+
 Önce `npm ci` ve `npm test` çalıştırın. Yeni Anvil oturumu için iki PowerShell terminalinde proje kökünden aynı `PANEL_DELIVERY_PAUSE_FILE` değerini ayarlayın. İlk terminal fixture'ı açar. İkinci terminalde fixture hazır olduktan sonra kabul komutunu çalıştırın.
 
 ```powershell
