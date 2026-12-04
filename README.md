@@ -192,22 +192,26 @@ Implemented in [`services/decision.ts`](services/decision.ts) with zero floating
   - Every field of `Scenario` is recursively key-sorted and serialized into canonical JSON, then hashed via `keccak256(stringToHex("awis-quote-v1:" + record))`. Any change to rate, fee, timestamp, or slippage alters the quote ID.
 - **Fail-Closed Safety (`evaluateObservedRoute`):**
   - On public testnets where real market APR, verified round-trip latency, or FX fee feeds are absent, the engine refuses to fabricate assumptions and deterministically returns **`veri yetersiz`** (`decision: "veri yetersiz"`).
+- **Live Avalanche C-Chain Mainnet USDT Net-Yield Engine (`services/usdt-yield.ts` & `services/usdt-gas.ts`):**
+  - Reads live block-pinned `43114` C-Chain state for **Aave V3** (`getReserveData`, `getReserveCaps`, `getATokenTotalSupply`, `getVirtualUnderlyingBalance`) and **BENQI `qiUSDTn`** (`supplyRatePerTimestamp`, `getCash`, `mintGuardianPaused`, `markets`).
+  - Automatically computes 3-step (`İzin`, `Yatırma`, `Çekim`) gas cost in USDT base units using verified mainnet Snowtrace gas receipts (`services/usdt-gas-samples.ts`), live C-Chain gas price, and Chainlink `AVAX/USD` & `USDT/USD` oracles, rounding **up** via exact `BigInt` math. Pools with stale data (`> 300s`), paused supply, insufficient cash, or exceeded caps are deterministically excluded.
 
 ---
 
-## Smart Contract Security Invariants
+## Smart Contract & Infrastructure Security Invariants
 
-| Security Risk / Attack Vector | On-Chain Enforcement Mechanism | Contract & Function |
+| Security Risk / Attack Vector | Enforcement Mechanism | Source & Function |
 |---|---|---|
 | **Payment Reserve Breach** | Post-transfer `token.balanceOf(owner) >= reserve` checked inside `_start()`; reverts atomically if breached. | [AsyncRoute.sol](contracts/src/AsyncRoute.sol) `_start()`, [Treasury.sol](contracts/src/Treasury.sol) |
 | **Quote Replay Attack** | `mapping(bytes32 => bool) public usedQuote` permanently marks every consumed quote ID. | [AsyncRoute.sol](contracts/src/AsyncRoute.sol) `startQuoted()`, `automate()` |
-| **Stale Market / Rate Data** | Enforces `observed <= block.timestamp` and `block.timestamp - observed <= 300` seconds on-chain. | [AsyncRoute.sol](contracts/src/AsyncRoute.sol) `automate()` |
+| **Stale Market / Rate Data** | Enforces `observed <= block.timestamp` and `block.timestamp - observed <= 300` seconds on-chain and in `usdt-yield.ts`. | [AsyncRoute.sol](contracts/src/AsyncRoute.sol) `automate()`, [usdt-yield.ts](services/usdt-yield.ts) |
 | **Principal Limit Bypass** | Tracks active `outstanding` principal across both manual and automated positions; `outstanding + amount <= policy.limit`. Profit/loss does not inflate limit; verified return decrements original principal exactly once. | [AsyncRoute.sol](contracts/src/AsyncRoute.sol) `outstanding`, `principal[id]` |
 | **Unverified Target Pool** | `setPolicy()` reverts unless `confirmedPool != address(0)`, which can only be set by an authenticated ICM `confirmInvestment()` callback from the bound peer after a real manual deposit. | [AsyncRoute.sol](contracts/src/AsyncRoute.sol) `confirmInvestment()`, `setPolicy()` |
 | **Cross-Chain Origin Spoofing** | Target vault strictly verifies `msg.sender == config.messenger`, `sourceChain == config.otherChain`, and `originSender == peer` (and `config.bridge` + `config.otherBridge` for ICTT tokens). | [AsyncRoute.sol](contracts/src/AsyncRoute.sol) `receiveTeleporterMessage()`, `receiveTokens()` |
 | **Operator Custody / Escalation** | Operator can **only** invoke `automate()` within active `revision`, `limit`, `minNet`, `expiry`, and `reserve`. Operator cannot alter policy, choose recipients, or call `withdraw()`. Owner can call `revokePolicy()` at any instant. | [AsyncRoute.sol](contracts/src/AsyncRoute.sol) `ownerOnly`, `revokePolicy()`, `withdraw()` |
 | **Slippage / Share Inflation** | Enforces `minShares` on ERC-4626 `deposit()` and `minAssets` on `redeem()`; fallback tokens route directly to `config.fallbackRecipient` (the treasury owner). | [AsyncRoute.sol](contracts/src/AsyncRoute.sol) `invest()`, `returnFunds()` |
-| **Double-Send While In-Flight** | Web clients run pre-send `eth_call` simulation, enforce a `localStorage` pending-receipt lock, and disable re-submission while phase is `Outbound (1)` or `Returning (4)`. | [LivePanel.tsx](apps/web/LivePanel.tsx), [Panel.tsx](apps/web/Panel.tsx) |
+| **Double-Send & Stale Chain Head** | Web clients verify source/target head freshness (`isRecentRouteBlock`), run pre-send `eth_call` simulation, enforce a `localStorage` pending-receipt lock, and block re-submission while `Outbound (1)` or `Returning (4)`. | [LivePanel.tsx](apps/web/LivePanel.tsx), [Panel.tsx](apps/web/Panel.tsx) |
+| **RPC Proxy Abuse (Write / DoS)** | Vercel serverless Dispatch proxy allows `POST` JSON-RPC 2.0 read methods only (`<= 16KB`, `<= 16` batch items), allowlists only the two Dispatch contract addresses for `eth_call`, and caps `eth_getLogs` spans to `< 100` blocks. | [api/dispatch-rpc.ts](api/dispatch-rpc.ts), [dispatch-rpc.test.ts](services/dispatch-rpc.test.ts) |
 
 ---
 
