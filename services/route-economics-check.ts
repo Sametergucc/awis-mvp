@@ -1,0 +1,103 @@
+import { createPublicClient, http, erc20Abi, erc4626Abi, parseAbi } from 'viem';
+import type { Hex } from 'viem';
+import deployments from '../apps/web/public/testnet-deployments.json' with {type:'json'};
+import route from './route.json' with {type:'json'};
+import { evaluateEconomicRoute } from './economic-route.ts';
+import type { Observation, PoolRead, RouteEconomics } from './economic-route.ts';
+
+const vault = deployments[43113].address as Hex;
+const remote = deployments[779672].address as Hex;
+const pool = vault; // The same numeric address on Dispatch hosts the technical pool.
+const token = route.token as Hex;
+const remoteAsset = '0xaf1bdce8b343dc0a34dd78919a78cccd0e4a7e99';
+const amount = 100000n;
+const fuji = createPublicClient({transport:http(process.env.FUJI_RPC_URL || 'https://api.avax-test.network/ext/bc/C/rpc',{retryCount:0,timeout:12000})});
+const dispatch = createPublicClient({transport:http(process.env.DISPATCH_RPC_URL || 'https://subnets.avax.network/dispatch/testnet/rpc',{retryCount:0,timeout:12000})});
+
+// Receipt references from the two settled 0.1 test USDC round trips.
+const receipts = [
+  {
+    name:'manual',
+    approval:'0x97af68192e34dbe642667af7d14060ddcd1f5c929b60eff4e741a46cdcb6a9f5',
+    outbound:'0x242be6e3697c9307d4cbaba958cd007d90816a0d64c3dbe20eaaadf301f883ab',
+    command:'0xcd9d5a6a1bf163ce230d321157af62463651d2a430458716bd279c1f74ef2faf',
+    delivery:'0x77f564d3150ad0f4ff2ae6b6a582ca35a73b5f12b830bb8613afdd6847f22c40',
+    entry:'0x4c0462358e61c72a450516724c3dc1d15d1addaacecb2f582e2634c3f88fb42c',
+    exitAndReturn:'0x76c1874687bb6375d18857c43074a18aa2ccf34d67fc54d7bd042a5688f610ef',
+    returnDelivery:'0x34408de781c48cbf99e792526cce90101046528a316c3c92b7b434cc3acd42b2',
+    withdrawal:'0x93a1f16931bd0a9ba49642a8c658873cef5fa537f5928c0f9576c3949f61f765'
+  },
+  {
+    name:'operator-fixture',
+    approval:'0xa43a7e5d5908a2473c740322143d0df7d36864afaeb575f8331fca58cc467bcb',
+    outbound:'0x09f4222cf7908cb9f495457a38dd42c8340b4ae89143ae0207e66d1f29d327fb',
+    command:'0xd05f0f36e22fc308419c4e15faf054e655f18522b86741abc39b146f22501517',
+    delivery:'0x2b1cbbf373bf6c84440b75ea0ebab7da95b2207e0c70c7c704109b5ec239a99c',
+    entry:'0x60741a3da5d25fe0d1051b0625c88c619e66fe007048910f96fbb03dcd86774c',
+    exitAndReturn:'0xf1fa1dd7531b7038f3402364c0fb8263de207784700c8cb420487d84e63ea11e',
+    returnDelivery:'0x7926b66276efa429bec8ef80a897007174fc3752b33d3d91f1dae79c14f03c97',
+    withdrawal:'0x5fcd6af5eb72e12a9c04dcc659162211a78c6684247542720861902dbb66e1fc'
+  }
+] as const;
+
+async function measure(hash: Hex, onDispatch: boolean) {
+  const client = onDispatch ? dispatch : fuji;
+  const chain = onDispatch ? 779672 : 43113;
+  const receipt = await client.getTransactionReceipt({hash});
+  if (receipt.status!=='success') throw Error('İşlem makbuzu başarısız: '+hash);
+  const block = await client.getBlock({blockNumber:receipt.blockNumber});
+  return {source:`eip155:${chain}/tx/${hash}`,block:block.number,observed:block.timestamp,
+    validUntil:null,kind:'historical' as const,
+    value:{asset:onDispatch?'DIS':'AVAX',wei:receipt.gasUsed*receipt.effectiveGasPrice,payer:receipt.from}};
+}
+
+async function run() {
+  const [fc,dc,head,dh] = await Promise.all([fuji.getChainId(),dispatch.getChainId(),fuji.getBlock(),dispatch.getBlock()]);
+  if (fc!==43113 || dc!==779672) throw Error('RPC ağ kimliği uyuşmuyor.');
+  const adapter = parseAbi(['function confirmedPool() view returns(address)']);
+  const p = {address:pool,abi:erc4626Abi,blockNumber:dh.number};
+  const [confirmed,asset,decimals,wrappedDecimals,withdrawable,maxDeposit,previewShares] = await Promise.all([
+    fuji.readContract({address:vault,abi:adapter,functionName:'confirmedPool',blockNumber:head.number}),
+    dispatch.readContract({...p,functionName:'asset'}),
+    fuji.readContract({address:token,abi:erc20Abi,functionName:'decimals',blockNumber:head.number}),
+    dispatch.readContract({address:remoteAsset,abi:erc20Abi,functionName:'decimals',blockNumber:dh.number}),
+    dispatch.readContract({...p,functionName:'maxWithdraw',args:[remote]}),
+    dispatch.readContract({...p,functionName:'maxDeposit',args:[remote]}),
+    dispatch.readContract({...p,functionName:'previewDeposit',args:[amount]})
+  ]);
+  if (confirmed.toLowerCase()!==pool || asset.toLowerCase()!==remoteAsset || decimals!==6 || wrappedDecimals!==6)
+    throw Error('Doğrulanan havuz veya token rotası değişmiş.');
+  // A fresh RPC response can still refer to an old block.
+  const now = [head.timestamp,dh.timestamp,BigInt(Math.floor(Date.now()/1000))].reduce((a,b)=>a>b?a:b);
+  const poolRead: Observation<PoolRead> = {kind:'verified',source:`eip155:779672/${pool}/ERC4626`,
+    block:dh.number,observed:dh.timestamp,validUntil:dh.timestamp+300n,
+    value:{asset,withdrawable,maxDeposit,previewShares,quotedAmount:amount}};
+  const evidence: RouteEconomics = {sourceChain:fc,targetChain:dc,vault,token,remoteAsset,pool,amount,now,
+    due:now+30n*86400n,poolRead,
+    sourceBps:{kind:'verified',source:'Kaynak stratejisi: faizsiz test USDC cüzdan bakiyesi',
+      observed:head.timestamp,validUntil:head.timestamp+300n,block:head.number,value:0n}};
+  const history=[];
+  for (const s of receipts) {
+    const [approval,outbound,command,delivery,entry,exitAndReturn,returnDelivery,withdrawal] = await Promise.all([
+      measure(s.approval,false),measure(s.outbound,false),measure(s.command,true),measure(s.delivery,true),
+      measure(s.entry,true),measure(s.exitAndReturn,true),measure(s.returnDelivery,false),measure(s.withdrawal,false)
+    ]);
+    history.push({name:s.name,
+      treasuryOrOperator:{approval,outbound,entry,exitAndReturn,withdrawal},
+      relayerGas:{command,delivery,returnDelivery},
+      timing:{kind:'historical',source:[outbound.source,command.source,delivery.source,exitAndReturn.source,returnDelivery.source,withdrawal.source],
+        observed:withdrawal.observed,validUntil:null,
+        outboundSeconds:(command.observed>delivery.observed?command.observed:delivery.observed)-outbound.observed,
+        inboundSeconds:returnDelivery.observed-exitAndReturn.observed,
+        roundTripIncludingSignatures:withdrawal.observed-outbound.observed}});
+  }
+  console.log(JSON.stringify({economic:evaluateEconomicRoute(evidence),evidence,history,
+    missing:['Dispatch piyasa getiri kaynağı','ileri dönem gas ve relayer ücret teklifleri','test varlıkları için AVAX/DIS → USDC kuru','geçerlilik süresi olan teslim tahmini']},
+    (_,value)=>typeof value==='bigint'?String(value):value,2));
+}
+
+run().catch(error=>{
+  // Provider errors can include URLs with credentials.
+  console.error('Rota gözlemi tamamlanamadı.',error instanceof Error?error.name:'Bilinmeyen hata');
+  process.exitCode=1;
+});

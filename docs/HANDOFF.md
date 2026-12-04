@@ -16,11 +16,34 @@ Son durum 4 Aralık 2026. Yerel MVP çalışıyor. **Fuji–Dispatch manuel gidi
 
 Aynı adres farklı ağlarda farklı sözleşmelere aittir. Gerçek dağıtım makbuzları TESTNET-RUN.md içindedir. Test hazine hesabı 0xe5a5fD12e3f9360838A5FD36372499db5999C041 olarak sabittir.
 
-## Frontend dışındaki kalan üç iş
+## Faz 11 · Veri ve karar motoru
 
-1. **Gerçek getiri ve maliyet verisini bağla.** Uyumlu bir getiri havuzu seç. Oranı, çekilebilir likiditeyi, gidiş-dönüş gas ve relayer maliyetinin USDC karşılığını ve teslim süresini teklif motoruna bağla. Tamamlanma ölçütü, doğrulanmış verilerle net avantajın hesaplanması ve eksik veya eski veriyle tahsis başlatılmaması.
-2. **Operatörü sürekli çalışan bir imzalayıcıya bağla.** Geçerli politika, rezerv, limit ve teklif koşulları sağlandığında yetkili operatör işlemi imzalayıp teslimatı takip etsin. Tamamlanma ölçütü, uygun teklifin manuel MetaMask imzası gerektirmeden tek sefer gönderilmesi ve pozisyonun zincir olaylarından takip edilebilmesi.
-3. **Kalan test ağı kabul senaryolarını doğrula.** Maliyet yükseldiğinde ve politika iptal edildiğinde yeni transfer oluşmadığını göster. Fon yoldayken operatörü durdurup yeniden başlat. Aynı pozisyonun devam ettiğini, ikinci tahsis oluşmadığını ve hazinenin çekim yapabildiğini kayıt altına al. Kullanılmış teklif, limit aşımı ve eski veri kontrolleri Fuji'de salt okunur simülasyonda geçti.
+**Veri katmanı ve yerel kabul tamamlandı.** `npm run route:economics` rota ve token kimliklerini, havuzun çekilebilir tutarını ve 0,1 test USDC için pay önizlemesini RPC üzerinden okur. İki test koşumunun makbuzlarını gas ödeyen adrese, ağa, bloka ve zamana göre kaydeder. Sonuç JSON olarak alınabilir. `FUJI_RPC_URL` ve `DISPATCH_RPC_URL` salt okunur uçları değiştirmek için kullanılır.
+
+Dispatch blok **34973**, 4 Aralık 2026 **16:59:57 UTC**, hash `0x2bc82689d9f53d12c8ffef816629efdc9a9de82a7de5d7c2626185d0a17d3d2a`. Standart ERC-4626 `Deposit` olayları 0–34973 aralığında tarandı. İki olayın yayıcısı da kendi test havuzumuzdu. Bu tarama henüz kullanılmamış veya başka arayüz kullanan havuzları kapsamaz. Resmî Dispatch tanımı ve sarılı test USDC adresine yönelik kaynak taraması da bağımsız bir getiri stratejisi göstermedi. [Dispatch ağ tanımı](https://build.avax.network/docs/tooling/avalanche-sdk/interchain/chains) · [Dispatch blok kaydı](https://subnets-test.avax.network/dispatch/block/34973)
+
+Havuzun `asset()` değeri Dispatch sarılı test USDC `0xaf1bdce8b343dc0a34dd78919a78cccd0e4a7e99` ile eşleşti. Token her iki ağda 6 ondalıklı. `totalAssets=0`, `maxWithdraw(hedef kasa)=0` ve `previewDeposit(100000)=100000` ölçüldü. Kaynakta cüzdanda boşta duran tutar için baz getiri %0. Mevcut havuzun kazanç senaryosu sponsor transferine bağlı olduğundan piyasa oranı alanı boş. Hesap için aynı varlığı kabul eden, çekilebilir bakiyesi ve getiri yöntemi zincir veya protokol kaydıyla doğrulanabilen bir havuz gerekiyor. Yeni havuz için mevcut hedef kasanın sabit havuz bağlantısı tekrar değerlendirilmelidir. [Test havuzu sözleşmesi](../contracts/src/TestnetPool.sol)
+
+| Adım | Ödeyen | Manuel koşum gas | Operatör koşumu gas |
+| --- | --- | ---: | ---: |
+| USDC izni | Hazine | 8.869.920 wei test AVAX | 8.869.920 wei test AVAX |
+| Fuji gidişi | Hazine veya operatör | 78.189.760 wei test AVAX | 81.409.920 wei test AVAX |
+| Dispatch komut teslimi | Relayer | 0,0005142195 DIS | 0,0005142195 DIS |
+| Dispatch token teslimi | Relayer | 0,0007188105 DIS | 0,0007188105 DIS |
+| Havuz girişi | Hazine | 0,0003030555 DIS | 0,0003030555 DIS |
+| Havuz çıkışı ve dönüş gönderimi | Hazine | 0,0005378895 DIS | 0,0005378895 DIS |
+| Fuji dönüş teslimi | Relayer | 119.032.960 wei test AVAX | 119.032.960 wei test AVAX |
+| Hazineye çekim | Hazine | 9.824.800 wei test AVAX | 9.824.800 wei test AVAX |
+
+Her ikisinde gidiş komut ve token teslimine **3 saniye** sürdü. Dönüş teslimi blok zamanı farkıyla **0 ve 1 saniye**, gidişten son çekime kadar süre **523 ve 590 saniye**. Sıfır iki bloğun aynı saniyede kaydedildiği anlamına gelir. Bunlar iki gözlem ve ileri dönem süre tahmini açık. Çıkış ile dönüş gönderimi aynı Dispatch makbuzunda bulunduğundan gas bir kez sayılır. Sözleşme aracı mesaj ücretini sıfır gönderir, relayer'ın ödediği gas makbuzları hazineye kesilen ücret olarak yazılmaz. [Manuel makbuzlar](TESTNET-RUN.md) · [Operatör makbuzları](MVP-ACCEPTANCE.md) · [Gönderim sözleşmesi](../contracts/src/AsyncRoute.sol)
+
+`services/economic-route.ts` her ekonomik girdide kaynak, gözlem zamanı, tür ve ayrı son geçerlilik arar. Canlı likidite okumaları için 300 saniyelik geçerlilik seçildi. Geçmiş makbuzlar ve teslim süreleri geçmiş veri olarak saklanır. Her aşama için gas ve ayrıca iki yönün varsa hazineye kesilen relayer ücreti ayrı girilir. Ortak işlemde ikinci aşamaya açıkça ek gas sıfır girilir. Pozitif AVAX ve DIS maliyetleri kendi kurlarından USDC alt birimine yukarı yuvarlanır. Güncel test varlıklarına uygun kur ve ekonomik getiri kaynağı bulunmadığı için gerçek rota sonucu **veri yetersiz**, tahsis çağrısı boş. [Circle testnet varlıkları](https://developers.circle.com/stablecoins/usdc-contract-addresses)
+
+## Faz 12'ye açık bağımlılıklar
+
+1. Ekonomik yürütme için tutara ve vadeye uygun bağımsız havuz getirisi ve çekilebilir likidite, doğrulanmış gas tahminleri, relayer ücret beyanı, test rotasına uygun kur ve güncel teslim tahmini sağlanmalı. Bu girdiler tamamlanana kadar gerçek veri yolundan ekonomik gönderim çıkmaz.
+2. Yetkili operatör sürekli çalışan bir imzalayıcıya bağlanmalı. İşlem öncesinde mevcut politika, rezerv, limit ve teklif koşulları zincirden yeniden okunmalı.
+3. Faz 13'te maliyet, politika iptali ve fon yoldayken yeniden başlatma iki ağdaki kanıtlarla doğrulanmalı. Kullanılmış teklif, limit aşımı ve eski veri Fuji'de salt okunur simülasyonda geçti.
 
 ## Kanıtın kapsamı
 

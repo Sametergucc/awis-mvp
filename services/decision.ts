@@ -3,7 +3,9 @@ import type { Address } from 'viem';
 
 // FX numerator/denominator converts one fee-asset base unit to token base units.
 type Fee = { units: bigint; asset: string; numerator: bigint; denominator: bigint; source: string; observed: bigint };
-const legs = ['outbound', 'entry', 'exit', 'inbound'] as const;
+const requiredLegs = ['outbound', 'entry', 'exit', 'inbound'] as const;
+const optionalLegs = ['approval', 'withdrawal'] as const;
+const legs = [...requiredLegs, ...optionalLegs] as const;
 export interface Scenario {
   sourceChain: number; targetChain: number; vault: Address; token: Address; pool: Address;
   amount: bigint; minShares: bigint; now: bigint; due: bigint; expires: bigint;
@@ -44,6 +46,7 @@ export function decide(s: Scenario) {
   let expiry = [s.expires,s.observed + s.maxAge + 1n].reduce((a,b) => a < b ? a : b);
   for (const leg of legs) {
     const f = s.fees[leg];
+    if (!f && (leg === 'approval' || leg === 'withdrawal')) continue;
     if (!f || !f.source.trim() || !f.asset.trim() || !fresh(f.observed) || f.units < 0n || f.numerator <= 0n || f.denominator <= 0n)
       return insufficient(leg + ' maliyeti veya dönüşüm verisi eksik/eski.');
     cost += ceil(f.units * f.numerator, f.denominator);
@@ -78,7 +81,8 @@ export function decide(s: Scenario) {
   } : null;
   return {...base, decision:move ? 'taşıma öner' as const : 'yerinde kal' as const,
     reason:returnAt > s.due ? 'En erken dönüş ödeme gününden sonra.' : move ? 'Tahmini net fark pozitif.' : 'Tahmini net avantaj yok.',
-    cost, net, breakEvenSeconds, returnAt, expiry, calls};
+    cost, net, sourceEarnings:sourceInterest / scale, targetEarnings:targetInterest / scale - cost,
+    breakEvenSeconds, returnAt, expiry, calls};
 }
 
 // Public network observations may be incomplete. Preserve unknowns before valuation.
