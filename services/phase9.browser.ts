@@ -62,6 +62,10 @@ try{for(const width of [1280,390]){
     const name=(s:string)=>keccak256(stringToHex(s)).slice(0,10);
     if(sig===name('peer()'))result=encodeAbiParameters([{type:'address'}],[d?(invested?home:zeroAddress):remote]);
     else if(sig===name('asset()'))result=encodeAbiParameters([{type:'address'}],[wrapped]);
+    else if(sig===name('getPool()'))result=encodeAbiParameters([{type:'address'}],['0x8B9b2AF4afB389b4a70A474dfD4AdCD4a302bb40']);
+    else if(sig===name('UNDERLYING_ASSET_ADDRESS()'))result=encodeAbiParameters([{type:'address'}],['0x5425890298aed601595a70AB815c96711a31Bc65']);
+    else if(sig===name('getReserveData(address)'))result=encodeAbiParameters([{type:'uint256'},{type:'uint128'},{type:'uint128'}],[1n<<56n,10n**27n,10n**24n]);
+    else if(sig===name('getReserveCaps(address)'))result=encodeAbiParameters([{type:'uint256'},{type:'uint256'}],[0n,0n]);
     else if(sig===name('confirmedPool()'))result=encodeAbiParameters([{type:'address'}],[zeroAddress]);
     else if(sig===name('policy()'))result=encodeAbiParameters([{type:'address'},{type:'uint256'},{type:'uint256'},{type:'uint256'},{type:'uint256'}],[zeroAddress,0n,0n,0n,0n]);
     else if(sig===name('positions(bytes32)'))result=encodeAbiParameters([{type:'uint8'},{type:'uint256'},{type:'uint256'},{type:'uint256'},{type:'uint256'}],[3,0n,100000n,100000n,100000n]);
@@ -76,6 +80,11 @@ try{for(const width of [1280,390]){
  });
  await p.goto(process.env.PHASE9_URL||'http://127.0.0.1:5179/?testnet');
  await p.getByText('veri yetersiz',{exact:true}).waitFor();
+ await p.getByText('Hangi veriler hazır, hangileri eksik?',{exact:true}).click();
+ await p.getByText('%0,1',{exact:true}).waitFor();
+ await p.getByText('Uyumlu getirili havuz, APR ve çekim koşulu bekleniyor.',{exact:true}).waitFor();
+ await p.getByText('Geçmiş turun makbuzları var. İleriye dönük gidiş-dönüş tahmini eksik.',{exact:true}).waitFor();
+ assert.equal(await p.getByRole('button',{name:'MetaMask’ta incele ve imzala'}).count(),0);
  await p.getByRole('button',{name:'Cüzdan bağla'}).click();
  await p.getByRole('checkbox').check();
  await p.getByRole('status').filter({hasText:'Dispatch işlemleri beklemede.'}).waitFor();

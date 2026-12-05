@@ -16,25 +16,33 @@ const abi=parseAbi([
   'function withdraw(address,uint256,address) returns (uint256)'
 ]);
 
-export async function readAaveFuji(client:PublicClient, owner:Address, token:Address, amount:bigint,
-  block:{number:bigint;timestamp:bigint}, horizon:bigint) {
+export async function readAaveFujiMarket(client:PublicClient, token:Address, block:{number:bigint;timestamp:bigint}) {
   const blockNumber=block.number;
-  const [registeredPool,asset,[configuration,,aprRay],[,supplyCap],liquidity,wallet,shares,allowance,gasPrice]=await Promise.all([
+  const [registeredPool,asset,[configuration,,aprRay],[,supplyCap],liquidity]=await Promise.all([
     client.readContract({address:addressProvider,abi,functionName:'getPool',blockNumber}),
     client.readContract({address:aToken,abi,functionName:'UNDERLYING_ASSET_ADDRESS',blockNumber}),
     client.readContract({address:pool,abi,functionName:'getReserveData',args:[token],blockNumber}),
     client.readContract({address:dataProvider,abi,functionName:'getReserveCaps',args:[token],blockNumber}),
-    client.readContract({address:token,abi:erc20Abi,functionName:'balanceOf',args:[aToken],blockNumber}),
+    client.readContract({address:token,abi:erc20Abi,functionName:'balanceOf',args:[aToken],blockNumber})
+  ]);
+  if (!isAddressEqual(pool,registeredPool) || !isAddressEqual(asset,token)) throw Error('Aave Fuji rezerv kimliği eşleşmedi.');
+  const active=(configuration & (1n<<56n))!==0n;
+  const frozen=(configuration & (1n<<57n))!==0n;
+  const paused=(configuration & (1n<<60n))!==0n;
+  return {pool,aToken,asset,aprRay,active,frozen,paused,supplyCap,liquidity,block:blockNumber,observed:block.timestamp};
+}
+
+export async function readAaveFuji(client:PublicClient, owner:Address, token:Address, amount:bigint,
+  block:{number:bigint;timestamp:bigint}, horizon:bigint) {
+  const blockNumber=block.number;
+  const [market,wallet,shares,allowance,gasPrice]=await Promise.all([
+    readAaveFujiMarket(client,token,block),
     client.readContract({address:token,abi:erc20Abi,functionName:'balanceOf',args:[owner],blockNumber}),
     client.readContract({address:aToken,abi:erc20Abi,functionName:'balanceOf',args:[owner],blockNumber}),
     client.readContract({address:token,abi:erc20Abi,functionName:'allowance',args:[owner,pool],blockNumber}),
     client.getGasPrice()
   ]);
-  if (!isAddressEqual(pool,registeredPool) || !isAddressEqual(asset,token)) throw Error('Aave Fuji rezerv kimliği eşleşmedi.');
-
-  const active=(configuration & (1n<<56n))!==0n;
-  const frozen=(configuration & (1n<<57n))!==0n;
-  const paused=(configuration & (1n<<60n))!==0n;
+  const {asset,aprRay,active,frozen,paused,supplyCap,liquidity}=market;
   const price={source:'Fuji eth_gasPrice',observed:BigInt(Math.floor(Date.now()/1000)),value:gasPrice};
   async function estimate(to:Address,data:`0x${string}`) {
     const evidence={account:owner,to,block:blockNumber,source:'Fuji block-pinned eth_estimateGas',gasPrice:price};

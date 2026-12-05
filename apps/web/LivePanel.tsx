@@ -3,10 +3,10 @@ import { formatUnits, parseUnits, toHex } from 'viem';
 import type { EIP1193Provider, Hex } from 'viem';
 import { owner, fuji, dispatch, token, wrapped, pool, amount, tracker, prepare, client, isOpenPosition, readManualRouteState } from './live-route';
 import type { Snapshot, Step } from './live-route';
-import { evaluateObservedRoute } from '../../services/decision';
 import { isRecentRouteBlock } from '../../services/economic-route';
 import { labels } from './panel-chain';
 import { NetworkPolicy } from './NetworkPolicy';
+import { RouteDataReadiness } from './RouteDataReadiness';
 import {
   AmbientBackdrop,
   AppHeader,
@@ -189,20 +189,6 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
     }
   }
 
-  const economic = evaluateObservedRoute(
-    {
-      sourceChain: 43113,
-      targetChain: 779672,
-      token,
-      pool,
-      vault: fuji.addr,
-      sourceBps: 0n,
-      amount,
-      minShares: s?.shares,
-    },
-    s?.liquidity ?? null
-  );
-
   const targetBlockTime = s?.targetBlockTime === undefined ? '' : new Date(Number(s.targetBlockTime) * 1000)
     .toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' });
   const networkNotice = syncError || (s && !s.sourceFresh
@@ -286,11 +272,11 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
           </div>
 
           <div className="ledger-cell">
-            <span className="ledger-kicker">DISPATCH · HAVUZ LİKİDİTESİ</span>
+            <span className="ledger-kicker">DISPATCH · KASA ÇEKİM LİMİTİ</span>
             <b className={s?.liquidity === undefined ? 'metric-loading' : ''}>
-              {s?.liquidity === undefined ? '…' : `${val(s.liquidity)} USDC`}
+              {s?.liquidity === undefined ? '…' : `${val(s.liquidity)} test USDC`}
             </b>
-            <span className="ledger-meta">ERC-4626 çekilebilir</span>
+            <span className="ledger-meta">Kasaya ait mevcut havuz payları</span>
           </div>
 
           <div className="ledger-cell">
@@ -356,25 +342,13 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
               <span className="route-amount-pill">ERC-4626 Havuz</span>
             </div>
 
-            <div className="callout-strip">
-              <div className="callout-strip-head">
-                <span className="callout-strip-title">Otomatik ekonomik teklif</span>
-                <strong className="decision-tag warn">{economic.decision}</strong>
-              </div>
-              <p>
-                {economic.reason} Canlı piyasa kuru olmadan sistem tahmini getiri uydurmaz; aşağıdan yalnız teknik test transferi başlatılabilir.
-              </p>
-              <a
-                href="?usdt"
-                className="callout-link"
-                onClick={(e) => {
-                  e.preventDefault();
-                  go('usdt');
-                }}
-              >
-                Canlı C-Chain USDT getiri karşılaştırmasını aç →
-              </a>
-            </div>
+            <RouteDataReadiness snapshot={s} syncLost={stale} now={BigInt(Math.floor(clock / 1000))} />
+            <a href="?usdt" className="callout-link" onClick={(e) => {
+              e.preventDefault();
+              go('usdt');
+            }}>
+              Aave ve BENQI canlı C-Chain USDT karşılaştırması →
+            </a>
 
             <div className="ticket-section">
               <label className="field-label" style={{ marginBottom: 0 }}>

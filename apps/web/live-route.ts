@@ -61,11 +61,11 @@ export function tracker(){
  f.readContract({address:token,abi:erc20Abi,functionName:'balanceOf',args:[owner],blockNumber:head.number}),
  f.readContract({address:token,abi:erc20Abi,functionName:'allowance',args:[owner,fuji.addr],blockNumber:head.number}),
  readManualRouteState(f,head.number)])),
- Promise.all([d.getBlock(),d.getChainId(),
- d.readContract({address:dispatch.addr,abi:peerAbi,functionName:'peer'}),
- d.readContract({address:pool,abi:erc4626Abi,functionName:'asset'}),
- d.readContract({address:pool,abi:erc4626Abi,functionName:'previewDeposit',args:[amount]}),
- d.readContract({address:pool,abi:erc4626Abi,functionName:'maxWithdraw',args:[dispatch.addr]})]).catch(()=>null)]);
+ d.getBlock().then(head=>Promise.all([head,d.getChainId(),
+ d.readContract({address:dispatch.addr,abi:peerAbi,functionName:'peer',blockNumber:head.number}),
+ d.readContract({address:pool,abi:erc4626Abi,functionName:'asset',blockNumber:head.number}),
+ d.readContract({address:pool,abi:erc4626Abi,functionName:'previewDeposit',args:[amount],blockNumber:head.number}),
+ d.readContract({address:pool,abi:erc4626Abi,functionName:'maxWithdraw',args:[dispatch.addr],blockNumber:head.number})])).catch(()=>null)]);
  const [head,fc,fp,balance,allowance,manualState]=source;
  if(fc!==fuji.id||fp.toLowerCase()!==dispatch.addr)throw Error('Fuji kasa kaydı uyuşmuyor.');
  const validTarget=target&&target[1]===dispatch.id&&target[3].toLowerCase()===wrapped&&
