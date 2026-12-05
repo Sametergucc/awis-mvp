@@ -483,5 +483,5 @@ Built collaboratively by a 3-person engineering team:
 | Contributor | GitHub | Focus Areas |
 |---|---|---|
 | **Samet Ergüç** | [@Sametergucc](https://github.com/Sametergucc) | Smart Contracts (`AsyncRoute.sol`, `Treasury.sol`), Avalanche ICM/ICTT Cross-Chain Protocol, Decision Engine, Testnet Operators & CI |
-| **Uğur Coşkun** | — | Frontend Architecture, Unified 4-View Terminal UI/UX, WebGL2 Visual Components & Integration |
+| **Uğur Coşkun** | [@ugurrcoskun](https://github.com/ugurrcoskun) | Frontend Architecture, Unified 4-View Terminal UI/UX, WebGL2 Visual Components & Integration |
 | **Zeynep Gül Özataş** | [@zeynepozatass](https://github.com/zeynepozatass) | Frontend Collaboration, Interface Design & Project Documentation |
