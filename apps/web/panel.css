@@ -1249,6 +1249,14 @@ code, .mono {
   padding: 6px 20px;
 }
 
+.proof-run { padding: 20px 0; }
+.proof-run + .proof-run { border-top: 1px solid var(--hairline); }
+.proof-run h3 { margin: 0; font-size: clamp(18px, 2.4vw, 25px); }
+.proof-run p { max-width: 72ch; margin: 8px 0; color: var(--ink-secondary); line-height: 1.55; }
+.proof-run summary { width: fit-content; padding: 8px 0; cursor: pointer; }
+.proof-receipts { padding: 0; margin: 4px 0 0; list-style: none; }
+.proof-receipts .micro-btn { justify-self: start; }
+
 .contracts-list {
   display: flex;
   flex-direction: column;

@@ -24,6 +24,28 @@ const TESTNET_RECEIPTS = [
   { label: 'Hazineye çekim', chain: fuji, block: 62089342, hash: '0x93a1f16931bd0a9ba49642a8c658873cef5fa537f5928c0f9576c3949f61f765' },
 ] as const;
 
+const AAVE_FUJI_RECEIPTS = [
+  { label: 'USDC harcama izni', chain: fuji, block: 62107558, hash: '0x6457863d8c05785833ce37e5957af536146b75901c56563e616f2d18126aa14a' },
+  { label: 'Aave V3 havuzuna yatırma', chain: fuji, block: 62107629, hash: '0x86e9c839cb3a8e24e1e0f810cbf89ad8ce5ed6a660e86f55b97273fed24af6e5' },
+  { label: 'Aave V3 havuzundan hazineye çekim', chain: fuji, block: 62107662, hash: '0xd3331a2c95512613ceff136ad6562c8172b46fc500b99a7fd4e5c3c6af108a17' },
+] as const;
+
+function ReceiptList({ receipts }: { receipts: ReadonlyArray<{
+  label: string; chain: typeof fuji; block: number; hash: string;
+}> }) {
+  return <ul className="contracts-list proof-receipts">
+    {receipts.map(({ label, chain, block, hash }) => (
+      <li key={hash} className="contract-row">
+        <span className="contract-net">{chain.name}</span>
+        <span className="contract-role">{label}</span>
+        <span className="contract-addr">Blok {block.toLocaleString('tr-TR')}</span>
+        <a href={`${chain.explorer}/tx/${hash}`} target="_blank" rel="noreferrer"
+          className="micro-btn" aria-label={`${chain.name} · ${label} makbuzu`}>Makbuzu aç ↗</a>
+      </li>
+    ))}
+  </ul>;
+}
+
 const FLOW_STEPS = [
   {
     num: '01',
@@ -278,7 +300,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
         ctaLabel="Demoyu dene"
         ctaHref="#akis"
         name="AVALANCHE ICM · ICTT"
-        note="Zincir kanıtlarını gör"
+        note="Tamamlanan turu göster"
         noteHref="#kanit"
         services={['rezerv', 'köprü', 'otomasyon']}
         asSectionHeading={false}
@@ -558,13 +580,9 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
 
               <div className="rail-foot">
                 <span className="card-meta">Tamamlanan test turunun adımlarını makbuzlardan incele.</span>
-                <button
-                  type="button"
-                  className="btn btn-glass btn-sm"
-                  onClick={() => onNavigate('testnet')}
-                >
-                  Test Ağında İncele <ArrowUpRightIcon />
-                </button>
+                <a href="#kanit" className="btn btn-glass btn-sm">
+                  Turun sonucunu gör <ArrowUpRightIcon />
+                </a>
               </div>
             </LiquidGlass>
           </div>
@@ -573,29 +591,35 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
         <section id="kanit" className="editorial-section" aria-labelledby="proof-heading">
           <div className="section-header-split">
             <div>
-              <span className="section-kicker">4 ARALIK 2026 · AVALANCHE TEST AĞI</span>
-              <h2 id="proof-heading" className="editorial-h2">Zincir kanıtları.</h2>
+              <span className="section-kicker">4–5 ARALIK 2026 · TEST AĞI KAYITLARI</span>
+              <h2 id="proof-heading" className="editorial-h2">Para hazineye döndü.</h2>
             </div>
             <p className="section-note">
-              Manuel turda 0,1 test USDC Dispatch havuzuna yatırıldı ve Fuji’deki hazine cüzdanına döndü.
-              Gerçekleşen havuz getirisi 0 test USDC. Hazine bakiyesi 20 test USDC’ye döndü.
+              Hazine 20 test USDC’nin 19,9’unu cüzdanında tuttu. Kalan 0,1 test USDC
+              Dispatch’e gitti, test havuzuna yatırıldı ve 8 dakika 43 saniye sonra Fuji’deki cüzdana geri çekildi.
             </p>
           </div>
           <LiquidGlass className="contracts-shell">
-            <div className="contracts-list">
-              {TESTNET_RECEIPTS.map(({ label, chain, block, hash }) => (
-                <div key={hash} className="contract-row">
-                  <span className="contract-net">{chain.name}</span>
-                  <span className="contract-role">{label}</span>
-                  <span className="contract-addr">Blok {block.toLocaleString('tr-TR')}</span>
-                  <div className="contract-actions">
-                    <a href={`${chain.explorer}/tx/${hash}`} target="_blank" rel="noreferrer" className="micro-btn" aria-label={`${label} makbuzu`}>
-                      Makbuzu aç ↗
-                    </a>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <article className="proof-run">
+              <h3>Fuji → Dispatch test havuzu → Fuji</h3>
+              <p>Tur sonunda cüzdanda 20 test USDC vardı. Açık anapara ve gerçekleşen havuz getirisi 0 test USDC oldu. Ağ ücretleri AVAX ve DIS ile ödendi.</p>
+              <details open><summary>Gidişten çekime 7 işlem makbuzu</summary>
+                <ReceiptList receipts={TESTNET_RECEIPTS} />
+              </details>
+            </article>
+            <article className="proof-run">
+              <h3>Kaynak ağda kalma seçeneği · Aave V3 Fuji</h3>
+              <p>Hazine ayrı bir işlemde 0,1 test USDC’yi doğrudan Aave’ye yatırdı.
+                55 saniye sonra 0,1 test USDC çekti. Cüzdan bakiyesi 20 test USDC’ye, aToken bakiyesi sıfıra döndü.</p>
+              <details><summary>Aave için izin, yatırma ve çekim makbuzları</summary>
+                <ReceiptList receipts={AAVE_FUJI_RECEIPTS} />
+              </details>
+            </article>
+            <article className="proof-run">
+              <h3>Aave adaptörü · Yerel Fuji fork testi</h3>
+              <p>Fuji’nin 62.142.508 numaralı bloktaki durumuyla çalışan testte kasa, Aave ERC-4626 paylarını aldı,
+                bozdurdu ve açık anaparayı sıfırladı. Bu testte zincirler arası teslimatı yerel test sözleşmesi sağladı.</p>
+            </article>
           </LiquidGlass>
         </section>
 
@@ -648,7 +672,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
         proofs={[
           { value: '3 sn', label: 'Fuji → Dispatch ICTT' },
           { value: '20 → 20 test USDC', label: 'Tarihsel hazine bakiyesi' },
-          { value: '27 / 27', label: 'Foundry & Node testi' },
+          { value: '8 dk 43 sn', label: 'Manuel turda cüzdana dönüş' },
         ]}
         painting="/awis-panorama.jpg"
         focus={[0.5, 0.5]}
