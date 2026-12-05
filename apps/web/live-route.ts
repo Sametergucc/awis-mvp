@@ -15,9 +15,21 @@ export const client=(n:typeof fuji)=>createPublicClient({transport:n.id===fuji.i
   ? http(new URL('/api/dispatch-rpc',window.location.origin).href,{timeout:6500,retryCount:0,batch:true})
   : transport(n.rpc)});
 const peerAbi=parseAbi(['function peer() view returns(address)','function bind(address)']);
+const routeStateAbi=parseAbi(['function nonce() view returns(uint256)','function outstanding() view returns(uint256)']);
 const withdrawal=parseAbiItem('event Withdrawn(bytes32 indexed id,uint256 amount)');
 type Row={id:Hex;phase:number;amount:bigint;hash:Hex;url:string;network:string};
 type Position=Row & { estimatedReturn?: bigint };
+export const isOpenPosition=(position:Position)=>position.phase!==6;
+
+export async function readManualRouteState(source:ReturnType<typeof client>,blockNumber:bigint){
+ const contract={address:fuji.addr,abi:routeStateAbi,blockNumber} as const;
+ const [routeNonce,outstanding]=await Promise.all([
+  source.readContract({...contract,functionName:'nonce'}),
+  source.readContract({...contract,functionName:'outstanding'})
+ ]);
+ return {routeNonce,outstanding};
+}
+
 export function tracker(){
  const cursors=[fuji.from,dispatch.from];const rows:Row[]=[];
  const [f,d]=[client(fuji),client(dispatch)];
@@ -44,16 +56,17 @@ export function tracker(){
  }
  return async()=>{
  const [source,target]=await Promise.all([
- Promise.all([f.getBlock(),f.getChainId(),
- f.readContract({address:fuji.addr,abi:peerAbi,functionName:'peer'}),
- f.readContract({address:token,abi:erc20Abi,functionName:'balanceOf',args:[owner]}),
- f.readContract({address:token,abi:erc20Abi,functionName:'allowance',args:[owner,fuji.addr]})]),
+ f.getBlock().then(head=>Promise.all([head,f.getChainId(),
+ f.readContract({address:fuji.addr,abi:peerAbi,functionName:'peer',blockNumber:head.number}),
+ f.readContract({address:token,abi:erc20Abi,functionName:'balanceOf',args:[owner],blockNumber:head.number}),
+ f.readContract({address:token,abi:erc20Abi,functionName:'allowance',args:[owner,fuji.addr],blockNumber:head.number}),
+ readManualRouteState(f,head.number)])),
  Promise.all([d.getBlock(),d.getChainId(),
  d.readContract({address:dispatch.addr,abi:peerAbi,functionName:'peer'}),
  d.readContract({address:pool,abi:erc4626Abi,functionName:'asset'}),
  d.readContract({address:pool,abi:erc4626Abi,functionName:'previewDeposit',args:[amount]}),
  d.readContract({address:pool,abi:erc4626Abi,functionName:'maxWithdraw',args:[dispatch.addr]})]).catch(()=>null)]);
- const [head,fc,fp,balance,allowance]=source;
+ const [head,fc,fp,balance,allowance,manualState]=source;
  if(fc!==fuji.id||fp.toLowerCase()!==dispatch.addr)throw Error('Fuji kasa kaydı uyuşmuyor.');
  const validTarget=target&&target[1]===dispatch.id&&target[3].toLowerCase()===wrapped&&
   (target[2]===zeroAddress||target[2].toLowerCase()===fuji.addr)?target:null;
@@ -63,7 +76,7 @@ export function tracker(){
  const positions=new Map<Hex,Row>();for(const r of rows)if(!positions.has(r.id)||positions.get(r.id)!.phase<r.phase)positions.set(r.id,r);
  const sourceHistoryComplete=cursors[0]>head.number;
  const targetFresh=!!targetHead&&isRecentRouteBlock(targetHead.timestamp,now);
- const activePositions=await Promise.all([...positions.values()].map(async (position):Promise<Position>=>{
+ const currentPositions=await Promise.all([...positions.values()].map(async (position):Promise<Position>=>{
   if(position.phase!==3||!targetHead||!targetFresh)return position;
   try {
    const blockNumber=targetHead.number;
@@ -76,14 +89,14 @@ export function tracker(){
   }
  }));
  return {bound:validTarget!==null&&validTarget[2]!==zeroAddress,balance,allowance,shares:validTarget?.[4],
-  liquidity:validTarget?.[5],rows:[...rows],positions:activePositions,
+  liquidity:validTarget?.[5],rows:[...rows],positions:currentPositions,...manualState,
   sourceHistoryComplete,historyComplete:sourceHistoryComplete&&!!targetHead&&cursors[1]>targetHead.number,
   sourceFresh:isRecentRouteBlock(head.timestamp,now),targetFresh,
   sourceBlock:head.number,targetBlock:targetHead?.number,targetBlockTime:targetHead?.timestamp};
  };
 }
 export type Snapshot=Awaited<ReturnType<ReturnType<typeof tracker>>>;
-export type Step={name:string;n:typeof fuji;to:Address;data:Hex;minimum:string;units:bigint;expiry:number;requiresTarget?:boolean;exit?:{estimatedReturn?:bigint}};
+export type Step={name:string;n:typeof fuji;to:Address;data:Hex;minimum:string;units:bigint;expiry:number;requiresTarget?:boolean;exit?:{estimatedReturn?:bigint};manual?:{quoteId:Hex;routeNonce:bigint}};
 export function prepare(s:Snapshot,reserve:bigint,pos?:Position,returnMinimum=''):Step{
  const expiry=Math.floor(Date.now()/1000)+300;
  const step=(name:string,n:typeof fuji,to:Address,data:Hex,minimum:string,units:bigint):Step=>({name,n,to,data,minimum,units,expiry});
@@ -102,11 +115,13 @@ export function prepare(s:Snapshot,reserve:bigint,pos?:Position,returnMinimum=''
   throw Error(labels[pos.phase]+'. Teslimat beklenirken yeniden gönderim yapılmaz.');
  }
  if(!s.bound)return step('Hedef kasayı Fuji kasasına bağla',dispatch,dispatch.addr,encodeFunctionData({abi:peerAbi,functionName:'bind',args:[fuji.addr]}),'Uygulanmaz',0n);
- if(s.positions.length)throw Error('Bu teknik koşum için pozisyon zaten açılmış.');
+ if(s.outstanding!==0n||s.positions.some(isOpenPosition))throw Error('Yeni test turu için mevcut pozisyonu hazine cüzdanına kadar kapatın.');
  if(s.balance<amount+reserve)throw Error('Tutar ve rezerv cüzdan bakiyesini aşıyor.');
  if(s.allowance<amount)return {...step('Harcama izni ver',fuji,token,encodeFunctionData({abi:erc20Abi,functionName:'approve',args:[fuji.addr,amount]}),'Uygulanmaz',amount),requiresTarget:true};
  if(s.shares===undefined||s.shares<amount)throw Error('Teknik testin 100000 pay alt birimi sınırı sağlanmıyor.');
- const id=keccak256(stringToHex('AWIS:phase8:'+fuji.addr+':'+dispatch.addr));
- return {...step('Teknik transferi başlat',fuji,fuji.addr,encodeFunctionData({abi,functionName:'startQuoted',args:[id,BigInt(expiry),amount,reserve,amount]}),'100000 pay alt birimi',amount),requiresTarget:true};
+ // All retries for the same next position share one contract-enforced quote ID.
+ const quoteId=keccak256(stringToHex(`AWIS:testnet:manual:v2:${fuji.id}:${fuji.addr}:${dispatch.addr}:${s.routeNonce}`));
+ const data=encodeFunctionData({abi,functionName:'startQuoted',args:[quoteId,BigInt(expiry),amount,reserve,amount]});
+ return {...step('Teknik transferi başlat',fuji,fuji.addr,data,'100000 pay alt birimi',amount),requiresTarget:true,manual:{quoteId,routeNonce:s.routeNonce}};
 }
 

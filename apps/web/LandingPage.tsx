@@ -14,6 +14,15 @@ const FIXED_NOW = 1_764_880_000n;
 const TOTAL_TREASURY = 1000;
 const PRESET_AMOUNTS = [200, 400, 700] as const;
 const PRESET_DAYS = [7, 30, 90] as const;
+const TESTNET_RECEIPTS = [
+  { label: 'Gönderim', chain: fuji, block: 62088955, hash: '0x242be6e3697c9307d4cbaba958cd007d90816a0d64c3dbe20eaaadf301f883ab' },
+  { label: 'Token teslimi', chain: dispatch, block: 34962, hash: '0x77f564d3150ad0f4ff2ae6b6a582ca35a73b5f12b830bb8613afdd6847f22c40' },
+  { label: 'ICM komutu', chain: dispatch, block: 34963, hash: '0xcd9d5a6a1bf163ce230d321157af62463651d2a430458716bd279c1f74ef2faf' },
+  { label: 'Havuz girişi', chain: dispatch, block: 34964, hash: '0x4c0462358e61c72a450516724c3dc1d15d1addaacecb2f582e2634c3f88fb42c' },
+  { label: 'Havuz çıkışı ve dönüş', chain: dispatch, block: 34965, hash: '0x76c1874687bb6375d18857c43074a18aa2ccf34d67fc54d7bd042a5688f610ef' },
+  { label: 'Dönüş teslimatı', chain: fuji, block: 62089234, hash: '0x34408de781c48cbf99e792526cce90101046528a316c3c92b7b434cc3acd42b2' },
+  { label: 'Hazineye çekim', chain: fuji, block: 62089342, hash: '0x93a1f16931bd0a9ba49642a8c658873cef5fa537f5928c0f9576c3949f61f765' },
+] as const;
 
 const FLOW_STEPS = [
   {
@@ -30,7 +39,7 @@ const FLOW_STEPS = [
     fn: 'sendAndCall()',
     chain: 'Avalanche Teleporter',
     detail:
-      'Token köprüsü ve hedef talimatı aynı pozisyon kimliğiyle iletilir; transfer yoldayken çift gönderim zincir seviyesinde kilitlenir.',
+      'Token köprüsü ve hedef talimatı aynı pozisyon kimliğiyle iletilir. Sözleşme her teklif kimliğini bir kez kabul eder.',
   },
   {
     num: '03',
@@ -242,18 +251,18 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
           <div className="dock-links">
             <a href="#mimari">Mimari</a>
             <a href="#akis">Karar Motoru</a>
-            <a href="#sozlesmeler">Sözleşmeler</a>
+            <a href="#kanit">Zincir kanıtları</a>
             <a href="?usdt" onClick={openUsdt}>
               Canlı USDT
             </a>
           </div>
 
           <div className="dock-actions">
-            <a href="?app" className="btn btn-ghost btn-sm" onClick={openLocal}>
-              Sandbox
+            <a href="?testnet" className="btn btn-ghost btn-sm" onClick={openTestnet}>
+              Test ağı
             </a>
-            <a href="?testnet" className="btn btn-primary btn-sm" onClick={openTestnet}>
-              Launch App
+            <a href="#akis" className="btn btn-primary btn-sm">
+              Demoyu dene
             </a>
           </div>
         </nav>
@@ -265,14 +274,12 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
         height="min(100svh, 900px)"
         eyebrow="AVALANCHE FUJI · DISPATCH ÜZERİNDE"
         word="awis"
-        blurb="Ödeme rezervini koruyan, net getiri farkı kanıtlanmadan fon taşımayan deterministik Web3 hazine yönlendirmesi."
-        ctaLabel="Launch App"
-        ctaHref="?testnet"
-        onCtaClick={openTestnet}
+        blurb="Ödeme rezervi cüzdanında kalsın. Kalan bakiyeyi taşımaya değip değmeyeceğini cüzdan bağlamadan dene."
+        ctaLabel="Demoyu dene"
+        ctaHref="#akis"
         name="AVALANCHE ICM · ICTT"
-        note="Yerel EVM · 31337 Sandbox"
-        noteHref="?app"
-        onNoteClick={openLocal}
+        note="Zincir kanıtlarını gör"
+        noteHref="#kanit"
         services={['rezerv', 'köprü', 'otomasyon']}
         asSectionHeading={false}
         immediate
@@ -358,7 +365,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
 
             <article className="lilix-feature-card card-seq-3" onMouseMove={handleSpotlight}>
               <div className="lilix-card-visual">
-                <span className="lilix-float-pill">%8 Hedef · 300 sn Tazelik</span>
+                <span className="lilix-float-pill">Örnek hedef APR %8 · Simülasyon</span>
                 <div className="mini-spin-scene" aria-hidden="true">
                   <div className="mini-spin-3d">
                     <div className="metal-card-face metal-card-front">
@@ -410,12 +417,11 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
             <div>
               <span className="section-kicker">02 / KARAR MOTORU &amp; DURUM MAKİNESİ</span>
               <h2 className="editorial-h2">
-                Canlı karar motoru <em>ve 6 aşamalı akış.</em>
+                Cüzdansız demo <em>ve 6 aşamalı akış.</em>
               </h2>
             </div>
             <p className="section-note">
-              Gerçek <code>decide.ts</code> BigInt matematiğini anlık test et, <code>AsyncRoute.sol</code>{' '}
-              yaşam döngüsünü adım adım incele.
+              Örnek hazine için strateji tutarını ve vadeyi seç. Karar motoru, varsayılan getiri ve masraflarla iki seçeneği karşılaştırsın.
             </p>
           </div>
 
@@ -426,7 +432,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
                   <span className="card-idx">A</span>
                   <h2>Teklif Simülatörü</h2>
                 </div>
-                <span className="card-meta">decide.ts · 1.000 USDC</span>
+                <span className="card-meta">Örnek bakiye · 1.000 USDC</span>
               </div>
 
               <div className="ios-alloc-track" aria-hidden="true">
@@ -441,7 +447,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
               </div>
 
               <div className="ios-balance-sub" style={{ marginBottom: 16 }}>
-                <span>Kilitli Rezerv: {reserveAmount} USDC</span>
+                <span>Cüzdanda kalacak rezerv: {reserveAmount} USDC</span>
                 <span style={{ color: '#ffffff' }}>Rota: {routeAmount} USDC</span>
               </div>
 
@@ -481,12 +487,12 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
 
               <div className="sim-assumption-grid">
                 <div className="sim-assumption-cell">
-                  <span>Kaynak → Hedef APY</span>
-                  <strong>%0.0 → %8.0</strong>
+                  <span>Varsayılan APR · Kaynak → Hedef</span>
+                  <strong>%0 → %8</strong>
                 </div>
                 <div className="sim-assumption-cell">
                   <span>Veri Tazelik Sınırı</span>
-                  <strong>≤ 300 sn · BigInt</strong>
+                  <strong>≤ 300 sn</strong>
                 </div>
               </div>
 
@@ -496,7 +502,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
                   <strong className={isMove ? 'pos' : ''}>{sim.decision}</strong>
                 </div>
                 <div className="ios-kv-row">
-                  <span>4 Bacaklı Maliyet</span>
+                  <span>Varsayılan toplam masraf</span>
                   <strong>0.0400 USDC</strong>
                 </div>
                 <div className="ios-kv-row">
@@ -551,7 +557,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
               </div>
 
               <div className="rail-foot">
-                <span className="card-meta">Her geçiş zincir olaylarıyla doğrulanır ve tekrar gönderim kilitlidir.</span>
+                <span className="card-meta">Tamamlanan test turunun adımlarını makbuzlardan incele.</span>
                 <button
                   type="button"
                   className="btn btn-glass btn-sm"
@@ -562,6 +568,35 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
               </div>
             </LiquidGlass>
           </div>
+        </section>
+
+        <section id="kanit" className="editorial-section" aria-labelledby="proof-heading">
+          <div className="section-header-split">
+            <div>
+              <span className="section-kicker">4 ARALIK 2026 · AVALANCHE TEST AĞI</span>
+              <h2 id="proof-heading" className="editorial-h2">Zincir kanıtları.</h2>
+            </div>
+            <p className="section-note">
+              Manuel turda 0,1 test USDC Dispatch havuzuna yatırıldı ve Fuji’deki hazine cüzdanına döndü.
+              Gerçekleşen havuz getirisi 0 test USDC. Hazine bakiyesi 20 test USDC’ye döndü.
+            </p>
+          </div>
+          <LiquidGlass className="contracts-shell">
+            <div className="contracts-list">
+              {TESTNET_RECEIPTS.map(({ label, chain, block, hash }) => (
+                <div key={hash} className="contract-row">
+                  <span className="contract-net">{chain.name}</span>
+                  <span className="contract-role">{label}</span>
+                  <span className="contract-addr">Blok {block.toLocaleString('tr-TR')}</span>
+                  <div className="contract-actions">
+                    <a href={`${chain.explorer}/tx/${hash}`} target="_blank" rel="noreferrer" className="micro-btn" aria-label={`${label} makbuzu`}>
+                      Makbuzu aç ↗
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </LiquidGlass>
         </section>
 
         <section
@@ -612,7 +647,7 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
         body="Fuji ve Dispatch test ağlarında tamamlanan gerçek ICM/ICTT gidiş-dönüşleri, şifreli operatör iptal turları ve Aave V3 Fuji kaynak havuzu mutabakatı."
         proofs={[
           { value: '3 sn', label: 'Fuji → Dispatch ICTT' },
-          { value: '20 → 20 USDC', label: 'Tam mutabakat' },
+          { value: '20 → 20 test USDC', label: 'Tarihsel hazine bakiyesi' },
           { value: '27 / 27', label: 'Foundry & Node testi' },
         ]}
         painting="/awis-panorama.jpg"
@@ -624,13 +659,11 @@ export function LandingPage({ onNavigate }: { onNavigate: (view: AppView) => voi
       <FinalCtaBanner
         eyebrow="AVALANCHE FUJI · DISPATCH HAZİNESİ"
         heading="Rezervini koru, atıl hazineyi zincirde çalıştır."
-        body="Ödeme rezervini cüzdanda kilitleyip doğrulanmış 4 bacaklı maliyet hesabı ile zincirler arası getiri rotasını hemen test et."
-        primaryLabel="Launch App"
-        primaryHref="?testnet"
-        onPrimaryClick={openTestnet}
-        secondaryLabel="Yerel Sandbox’ı aç"
-        secondaryHref="?app"
-        onSecondaryClick={openLocal}
+        body="Örnek bütçeyle getiri karşılaştırmasını dene ve tamamlanan test ağı turunun makbuzlarını aç."
+        primaryLabel="Demoyu dene"
+        primaryHref="#akis"
+        secondaryLabel="Zincir kanıtlarını gör"
+        secondaryHref="#kanit"
       />
 
       <footer className="landing-foot">

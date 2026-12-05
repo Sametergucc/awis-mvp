@@ -19,6 +19,8 @@ try{for(const width of [1280,390]){
  let delayed=false;
  let invested=false;
  let dispatchStale=true;
+ let closed=false;
+ let routeNonce=0n;
  await p.addInitScript(owner=>{
   (window as FixtureWindow).ethereum={request:async({method,params})=>{
    if(method==='eth_requestAccounts'||method==='eth_accounts')return [owner];
@@ -46,6 +48,15 @@ try{for(const width of [1280,390]){
     const filterTopic=req.params?.[0]?.topics?.[0];
     const matches=filterTopic===topic||(Array.isArray(filterTopic)&&filterTopic.includes(topic));
     result=matches&&(d?invested:delayed)?[{address:d?remote:home,topics:[topic,keccak256(stringToHex('fixture'))],data:encodeAbiParameters([{type:'uint8'},{type:'uint256'}],[d?3:1,100000n]),blockNumber:toHex(d?34960:62081025),blockHash:toHex(2,{size:32}),transactionHash:toHex(3,{size:32}),transactionIndex:'0x0',logIndex:'0x0',removed:false}]:[];
+    const withdrawn=toEventSelector('Withdrawn(bytes32,uint256)');
+    if(!d&&closed&&(filterTopic===withdrawn||(Array.isArray(filterTopic)&&filterTopic.includes(withdrawn)))){
+     const count=Number(routeNonce);
+     result=[...(result as unknown[]),...Array.from({length:count},(_,i)=>({
+      address:home,topics:[withdrawn,keccak256(stringToHex(i===0?'fixture':`fixture-${i}`))],
+      data:encodeAbiParameters([{type:'uint256'}],[95000n]),blockNumber:toHex(62081025),
+      blockHash:toHex(2,{size:32}),transactionHash:toHex(4+i,{size:32}),transactionIndex:'0x1',logIndex:toHex(i+1),removed:false
+     }))];
+    }
    }else if(req.method==='eth_call'){
     const sig=(req.params?.[0]?.data as string).slice(0,10);
     const name=(s:string)=>keccak256(stringToHex(s)).slice(0,10);
@@ -55,6 +66,8 @@ try{for(const width of [1280,390]){
     else if(sig===name('policy()'))result=encodeAbiParameters([{type:'address'},{type:'uint256'},{type:'uint256'},{type:'uint256'},{type:'uint256'}],[zeroAddress,0n,0n,0n,0n]);
     else if(sig===name('positions(bytes32)'))result=encodeAbiParameters([{type:'uint8'},{type:'uint256'},{type:'uint256'},{type:'uint256'},{type:'uint256'}],[3,0n,100000n,100000n,100000n]);
     else if(sig===name('previewRedeem(uint256)'))result=encodeAbiParameters([{type:'uint256'}],[95000n]);
+    else if(sig===name('nonce()'))result=encodeAbiParameters([{type:'uint256'}],[routeNonce]);
+    else if(sig===name('outstanding()'))result=encodeAbiParameters([{type:'uint256'}],[delayed&&!closed?100000n:0n]);
     else result=encodeAbiParameters([{type:'uint256'}],[sig===name('balanceOf(address)')?20000000n:100000n]);
    }else throw Error(req.method);
    return {jsonrpc:'2.0',id:req.id,result};
@@ -93,7 +106,39 @@ try{for(const width of [1280,390]){
  const data=await p.evaluate(()=>(window as FixtureWindow).attemptedData);
  assert.ok(data);
  assert.deepEqual(decodeFunctionData({abi:parseAbi(['function returnFunds(bytes32,uint256)']),data}).args,[keccak256(stringToHex('fixture')),94000n]);
+ assert.equal(await p.getByText('Sonraki işlemi incele').count(),0);
+ closed=true;routeNonce=1n;
+ async function reviewNewRound() {
+  await p.reload();await p.getByRole('button',{name:'Cüzdan bağla'}).click();
+  await p.evaluate(()=>{(window as FixtureWindow).fixtureChain='0xa869';});
+  await p.getByRole('checkbox').check();
+  await p.getByText('0 aktif pozisyon',{exact:true}).waitFor();
+  await p.getByText(`Kapalı pozisyonlar (${routeNonce})`).click();
+  assert.equal(await p.getByRole('link',{name:'Çekim makbuzu ↗'}).count(),Number(routeNonce));
+  await p.getByText('Sonraki işlemi incele').click();
+  await p.getByText('Teknik transferi başlat',{exact:true}).waitFor();
+ }
+ const startAbi=parseAbi(['function startQuoted(bytes32,uint256,uint256,uint256,uint256)']);
+ async function rejectedQuote() {
+  await p.evaluate(()=>{delete (window as FixtureWindow).attemptedData;});
+  await sign.click();
+  await p.waitForFunction(()=>!!(window as FixtureWindow).attemptedData);
+  await p.getByText('Cüzdanda imza reddedildi.').waitFor();
+  await p.waitForFunction(()=>[...document.querySelectorAll('button')].some(button=>!button.disabled&&button.textContent?.includes('MetaMask’ta incele ve imzala')));
+  const call=await p.evaluate(()=>(window as FixtureWindow).attemptedData);
+  assert.ok(call);
+  return decodeFunctionData({abi:startAbi,data:call}).args[0];
+ }
+ await reviewNewRound();
+ const firstQuote=await rejectedQuote();
+ assert.equal(await rejectedQuote(),firstQuote);
+ await p.evaluate(()=>{delete (window as FixtureWindow).attemptedData;});
+ routeNonce=2n;
+ await sign.click();await p.getByText('Kasa durumu değişti.',{exact:false}).waitFor();
+ assert.equal(await p.evaluate(()=>(window as FixtureWindow).attemptedData),undefined);
+ await reviewNewRound();
+ assert.notEqual(await rejectedQuote(),firstQuote);
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
- console.log(width+'px: yanlış ağ, ret, süre, bekleyen teslim ve zararlı pozisyonda seçilen dönüş sınırı geçti (fixture).');await p.close();
+ console.log(width+'px: kapanan pozisyon geçmişi, tekrar turu, teklif kimliği ve dönüş sınırı geçti (fixture).');await p.close();
 }}finally{await browser.close();}
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatUnits, parseUnits, toHex } from 'viem';
 import type { EIP1193Provider, Hex } from 'viem';
-import { owner, fuji, dispatch, token, wrapped, pool, amount, tracker, prepare, client } from './live-route';
+import { owner, fuji, dispatch, token, wrapped, pool, amount, tracker, prepare, client, isOpenPosition, readManualRouteState } from './live-route';
 import type { Snapshot, Step } from './live-route';
 import { evaluateObservedRoute } from '../../services/decision';
 import { isRecentRouteBlock } from '../../services/economic-route';
@@ -110,8 +110,11 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
     try {
       if (!s || !tech || stale || !s.sourceHistoryComplete || !s.sourceFresh) return;
       if ((!s.targetFresh || !s.historyComplete) && pos?.phase !== 5) return;
-      if (!/^\d+(\.\d{1,6})?$/.test(reserve)) throw Error('Rezerv için pozitif sayı veya sıfır girin.');
-      setStep(prepare(s, parseUnits(reserve, 6), pos, pos ? returnMinimums[pos.id] : undefined));
+      const normalizedReserve = reserve.trim().replace(',', '.');
+      if (!pos && !/^\d{1,12}(\.\d{1,6})?$/.test(normalizedReserve)) {
+        throw Error('Rezerv için en fazla altı ondalık basamakla pozitif sayı veya sıfır girin.');
+      }
+      setStep(prepare(s, pos ? 0n : parseUnits(normalizedReserve, 6), pos, pos ? returnMinimums[pos.id] : undefined));
       setError('');
     } catch (e) {
       setStep(undefined);
@@ -155,6 +158,13 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
       const wall = BigInt(Math.floor(Date.now() / 1000));
       if (heads.some(head => !isRecentRouteBlock(head.timestamp, wall)))
         throw Error('Ağın son bloğu eski. İmza isteği durduruldu.');
+      if (step.manual) {
+        const state = await readManualRouteState(client(fuji), heads[0].number);
+        if (state.routeNonce !== step.manual.routeNonce || state.outstanding !== 0n) {
+          setStep(undefined);
+          throw Error('Kasa durumu değişti. Pozisyonları kontrol edip teklifi yeniden hazırlayın.');
+        }
+      }
       await client(step.n).call({ account, to: step.to, data: step.data });
       if (Date.now() / 1000 >= step.expiry) throw Error('Teklif süresi doldu.');
       const hash = (await p.request({
@@ -204,7 +214,9 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
   const statusMessage = [networkNotice, error].filter(Boolean).join(' ');
   const tone = statusTone(statusMessage);
   const isOwner = acct.toLowerCase() === owner.toLowerCase();
-  const hasPositions = (s?.positions.length ?? 0) > 0;
+  const openPositions = s?.positions.filter(isOpenPosition) ?? [];
+  const closedPositions = s?.positions.filter((position) => !isOpenPosition(position)).reverse() ?? [];
+  const hasPositions = openPositions.length > 0;
   const step1State = acct ? 'done' : 'active';
   const step2State = hasPositions ? 'done' : acct ? 'active' : '';
   const step3State = hasPositions ? 'active' : '';
@@ -304,7 +316,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
           <div className={`journey-step ${step2State}`}>
             <span className="journey-num">{hasPositions ? '✓' : '2'}</span>
             <div className="journey-copy">
-              <strong>Rezervi kilitle ve onayla</strong>
+              <strong>Rezervi belirle ve onayla</strong>
               <span>0,1 test USDC teknik transfer emri</span>
             </div>
           </div>
@@ -366,7 +378,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
 
             <div className="ticket-section">
               <label className="field-label" style={{ marginBottom: 0 }}>
-                Cüzdanda kilitlenecek asgari rezerv
+                Cüzdanda kalacak asgari rezerv
                 <div className="input-shell">
                   <input
                     className="field-input"
@@ -407,7 +419,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
               </p>
             )}
 
-            {tech && s && (!s.bound || !s.positions.length) && !step && (
+            {tech && s && (!s.bound || (!hasPositions && s.outstanding === 0n)) && !step && (
               <button
                 type="button"
                 className="btn btn-primary btn-lg btn-full"
@@ -451,6 +463,12 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
                     <dt>Gas birimi</dt>
                     <dd>{step.n.gas}</dd>
                   </div>
+                  {step.manual && (
+                    <div>
+                      <dt>Teklif kimliği</dt>
+                      <dd title={step.manual.quoteId}>{shortHex(step.manual.quoteId, 14, 10)}</dd>
+                    </div>
+                  )}
                 </dl>
 
                 <details className="ws-details">
@@ -493,6 +511,9 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
                     </button>
                   </div>
                 )}
+                <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setStep(undefined)}>
+                  İncelemeyi kapat
+                </button>
               </div>
             )}
           </section>
@@ -501,7 +522,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
           <section className="terminal-ledger">
             <div className="ledger-col-head">
               <h2>Canlı Pozisyon Takibi</h2>
-              <span>{s ? `${s.positions.length} aktif pozisyon` : 'Okunuyor…'}</span>
+              <span>{s ? `${openPositions.length} aktif pozisyon` : 'Okunuyor…'}</span>
             </div>
 
             {!s ? (
@@ -511,7 +532,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
                   Fuji (43113) ve Dispatch (779672) sözleşme olayları okunuyor…
                 </p>
               </div>
-            ) : s.positions.length === 0 ? (
+            ) : !hasPositions ? (
               <>
                 <div className="ledger-pipeline-wrap">
                   <PhaseStepper phase={0} preview />
@@ -545,7 +566,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
               </>
             ) : (
               <div>
-                {s.positions.map((pos) => (
+                {openPositions.map((pos) => (
                   <article key={pos.id} className="pos-ledger-row">
                     <div className="position-top">
                       <strong className="position-title">
@@ -607,6 +628,22 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
                   </article>
                 ))}
               </div>
+            )}
+            {closedPositions.length > 0 && (
+              <details className="ws-details">
+                <summary>Kapalı pozisyonlar ({closedPositions.length})</summary>
+                <div className="log-list">
+                  {closedPositions.map((pos) => (
+                    <div key={pos.id} className="log-row">
+                      <span className="log-label">
+                        <strong>Cüzdana çekildi · {val(pos.amount)} test USDC</strong>
+                        <code title={pos.id}>{shortHex(pos.id, 14, 10)}</code>
+                      </span>
+                      <a href={pos.url} className="log-link" target="_blank" rel="noreferrer">Çekim makbuzu ↗</a>
+                    </div>
+                  ))}
+                </div>
+              </details>
             )}
           </section>
         </div>

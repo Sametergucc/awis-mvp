@@ -386,7 +386,7 @@ export function Panel({ onNavigate }: { onNavigate?: (view: AppView) => void }) 
                   <span className="route-arrow">→</span>
                   <span className="route-node">
                     <i className="route-dot dst" aria-hidden="true" />
-                    Havuz B (%8 APY)
+                    Havuz B (%8 örnek APR)
                   </span>
                 </div>
                 <span className="route-amount-pill">Yerel ICM</span>
@@ -403,7 +403,7 @@ export function Panel({ onNavigate }: { onNavigate?: (view: AppView) => void }) 
                 </div>
                 <div className="sandbox-spec-row">
                   <span>Kaynak → Hedef yıllık getiri</span>
-                  <strong>%0 → %8 APY</strong>
+                  <strong>%0 → %8 örnek APR</strong>
                 </div>
                 <div className="sandbox-spec-row">
                   <span>Zincir içi veri tazelik sınırı</span>
@@ -442,7 +442,7 @@ export function Panel({ onNavigate }: { onNavigate?: (view: AppView) => void }) 
                   ['Hemen çekilebilir', sum([5]), 'KAYNAK KASA'],
                   ['Köprüde (Yolda)', sum([1, 4]), 'AKTİF TRANSFER'],
                   ['Hedefte teslim', sum([2]), 'YATIRIMA HAZIR'],
-                  ['Hedef havuz', sum([3]), 'ERC-4626 · %8'],
+                  ['Hedef havuz', sum([3]), 'ERC-4626'],
                 ] as const
               ).map(([k, v, sub]) => (
                 <div key={k} className="ledger-cell">
@@ -460,9 +460,9 @@ export function Panel({ onNavigate }: { onNavigate?: (view: AppView) => void }) 
                 <div className="ticket-head">
                   <div>
                     <h2>Strateji Emri</h2>
-                    <p>Rezervini kilitle, deterministik motorla iki rotayı karşılaştır.</p>
+                    <p>Cüzdanında kalacak rezervi belirle ve iki rotayı karşılaştır.</p>
                   </div>
-                  <span className="ws-tag">Kaynak %0 · Hedef %8</span>
+                  <span className="ws-tag">Varsayılan APR · Kaynak %0 · Hedef %8</span>
                 </div>
 
                 <div className="ticket-section" style={{ borderTop: 0 }}>
@@ -474,7 +474,7 @@ export function Panel({ onNavigate }: { onNavigate?: (view: AppView) => void }) 
                     />
                   </div>
                   <div className="ios-balance-sub" style={{ marginBottom: 18 }}>
-                    <span>Kilitli Rezerv: {reserve || '0'} TEST</span>
+                    <span>Cüzdanda kalacak rezerv: {reserve || '0'} TEST</span>
                     <span style={{ color: overBudget ? 'var(--negative)' : '#ffffff' }}>
                       Rota Tutarı: {amount || '0'} TEST
                     </span>

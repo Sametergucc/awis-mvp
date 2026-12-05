@@ -36,7 +36,7 @@ function compactUsdt(value: bigint) {
   return `${n.toFixed(2).replace('.', ',')} USDT`;
 }
 
-function formatApy(aprRay: bigint) {
+function formatApr(aprRay: bigint) {
   return `%${formatUnits(aprRay / 10n ** 22n, 3).replace('.', ',')}`;
 }
 
@@ -189,16 +189,16 @@ export function UsdtYieldDemo({ onNavigate }: { onNavigate?: (view: AppView) => 
           </div>
 
           <div className="ledger-cell">
-            <span className="ledger-kicker">AAVE V3 · YILLIK APY</span>
-            <b className={!aaveMarket ? 'metric-loading' : ''}>{aaveMarket ? formatApy(aaveMarket.aprRay) : '…'}</b>
+            <span className="ledger-kicker">AAVE V3 · YILLIK APR</span>
+            <b className={!aaveMarket ? 'metric-loading' : ''}>{aaveMarket ? formatApr(aaveMarket.aprRay) : '…'}</b>
             <span className="ledger-meta">
               {aaveMarket ? `Likidite: ${compactUsdt(aaveMarket.cash)}` : 'Okunuyor'}
             </span>
           </div>
 
           <div className="ledger-cell">
-            <span className="ledger-kicker">BENQI qiUSDTn · APY</span>
-            <b className={!benqiMarket ? 'metric-loading' : ''}>{benqiMarket ? formatApy(benqiMarket.aprRay) : '…'}</b>
+            <span className="ledger-kicker">BENQI qiUSDTn · YILLIK APR</span>
+            <b className={!benqiMarket ? 'metric-loading' : ''}>{benqiMarket ? formatApr(benqiMarket.aprRay) : '…'}</b>
             <span className="ledger-meta">
               {benqiMarket ? `Likidite: ${compactUsdt(benqiMarket.cash)}` : 'Okunuyor'}
             </span>
@@ -356,6 +356,7 @@ export function UsdtYieldDemo({ onNavigate }: { onNavigate?: (view: AppView) => 
             </div>
 
             <div className="ticket-section" style={{ paddingBottom: 0 }}>
+              <p className="ticket-field-note">Fuji–Dispatch demosu ayrı bir test USDC rotasıdır ve teknik transferi gösterir.</p>
               <button
                 type="button"
                 className="btn btn-glass btn-full"
@@ -416,7 +417,7 @@ export function UsdtYieldDemo({ onNavigate }: { onNavigate?: (view: AppView) => 
                             ) : null}
                           </div>
                           {row.market && (
-                            <strong className="pool-apy">{formatApy(row.market.aprRay)} APY</strong>
+                            <strong className="pool-apy">{formatApr(row.market.aprRay)} APR</strong>
                           )}
                         </div>
 
