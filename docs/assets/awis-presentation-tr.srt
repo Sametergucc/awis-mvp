@@ -1,0 +1,91 @@
+1
+00:00:00,554 --> 00:00:05,585
+Web3 hazinelerinde yaklaşan ödemeler için elde tutulan stablecoin'ler sıfır getiri üretiyor.
+
+2
+00:00:05,773 --> 00:00:11,973
+Fonları manuel olarak başka zincirlere taşımak ise rezerv ihlali, gizli köprü masrafı ve kontrolsüz bot riski yaratıyor.
+
+3
+00:00:12,160 --> 00:00:18,088
+AWIS, Avalanche ICM ve ICTT üzerine kurulu, rezerv korumalı çapraz zincir hazine protokolüdür.
+
+4
+00:00:18,770 --> 00:00:22,642
+AWIS'i klasik getiri protokollerinden ayıran üç temel mimari fark var.
+
+5
+00:00:22,830 --> 00:00:28,882
+Birincisi atomik rezerv koruması: Bakiye ödeme rezervinin tek alt birim bile altına düşerse işlem zincirde geri alınır.
+
+6
+00:00:29,070 --> 00:00:36,627
+İkincisi muhafazakâr karar motoru: Getiri aşağı, dört bacaklı masraf yukarı yuvarlanır; üç yüz saniyeden eski veride asla varsayım üretilmez.
+
+7
+00:00:36,815 --> 00:00:45,207
+Üçüncüsü politika sınırlı otomasyon: Operatör yalnızca ICM onaylı havuza ve limit içinde gönderim yapar; fon çekemez ve yetkisi tek işlemle iptal edilir.
+
+8
+00:00:45,888 --> 00:00:51,203
+Ana ekranda hazine ekipleri rezervini, tutarını ve vadesini belirleyerek rotayı anında simüle eder.
+
+9
+00:00:51,391 --> 00:00:57,078
+Karar motoru kayan noktalı sayı kullanmaz; saf BigInt matematiğiyle net farkı ve başa baş süresini hesaplar.
+
+10
+00:00:57,266 --> 00:01:03,203
+Altı aşamalı durum makinesi, fonun kaynak zincirden hedef havuza gidişini ve dönüşünü tek pozisyon kimliğiyle izler.
+
+11
+00:01:03,885 --> 00:01:11,086
+Şimdi çalışan sistem üzerinde görelim. Ana ağ USDT ekranında C-Chain üzerindeki Aave V3 ve BENQI havuzları canlı okunuyor.
+
+12
+00:01:11,274 --> 00:01:17,372
+Vadeyi yedi günden otuz güne veya tutarı elli bin USDT'ye çıkardığımızda net kazanç sıralaması anında güncelleniyor.
+
+13
+00:01:17,560 --> 00:01:23,552
+Masraf bölümünde canlı gas, Chainlink kurları ve altı Snowtrace makbuzuyla üç adımlı maliyet otomatik hesaplanıyor.
+
+14
+00:01:23,740 --> 00:01:29,216
+BENQI için yüksek masraf girildiğinde net liderlik anında Aave V3'e geçerek hazineyi zarardan koruyor.
+
+15
+00:01:29,899 --> 00:01:34,798
+Fuji ve Dispatch test ağı terminalinde ise AWIS'in fail-closed güvenlik disiplini öne çıkıyor.
+
+16
+00:01:34,986 --> 00:01:41,339
+Hedef havuzda doğrulanmış piyasa verisi yoksa sistem sahte oran üretmez; net biçimde veri yetersiz diyerek gönderimi kilitler.
+
+17
+00:01:41,527 --> 00:01:48,143
+Aynı ekranda üç saniyelik gerçek ICM ve ICTT makbuzları, politika sürümü ve zincir geçmişi şeffafça izlenir.
+
+18
+00:01:48,825 --> 00:01:54,489
+Şimdi iki zincir ve ERC-4626 havuzu üzerinde uçtan uca bir hazine turunu canlı izleyelim.
+
+19
+00:01:54,676 --> 00:02:00,298
+Test cüzdanı bağlanıp rotalar karşılaştırılıyor; izin ve tahsis imzalandığında fonlar hedef zincire ulaşıyor.
+
+20
+00:02:00,486 --> 00:02:06,360
+Teslimat sonrası varlıklar kayma korumasıyla havuza yatırılıyor, ardından bozdurulup kaynak kasaya geri çağrılıyor.
+
+21
+00:02:06,548 --> 00:02:11,775
+Son adımda hazine cüzdana çekim yapıyor ve başlangıçtaki bin TEST bakiyesi eksiksiz mutabık kalıyor.
+
+22
+00:02:12,458 --> 00:02:19,835
+On Foundry testi, on yedi Node testi, sıfır güvenlik açığı ve gerçek Fuji–Dispatch ile Aave V3 makbuzlarıyla AWIS uçtan uca doğrulandı.
+
+23
+00:02:20,023 --> 00:02:25,351
+Rezervini koruyan, net avantaj yoksa yerinde kalan deterministik Avalanche hazine altyapısı: AWIS.
