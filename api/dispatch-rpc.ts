@@ -36,10 +36,11 @@ export default {
     try {
       const result = await fetch(upstream, {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: text, signal: AbortSignal.timeout(5000)
+        body: text, cache: 'no-store', signal: AbortSignal.timeout(5000)
       });
       return new Response(await result.text(), {
-        status: result.status, headers: { 'content-type': 'application/json' }
+        status: result.status,
+        headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }
       });
     } catch {
       return new Response(null, { status: 502 });

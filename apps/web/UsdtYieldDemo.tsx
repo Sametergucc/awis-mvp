@@ -15,6 +15,7 @@ import type { AppView } from './ui';
 
 const AMOUNT_PRESETS = ['1000', '10000', '50000', '250000'] as const;
 const DAY_PRESETS = ['7', '30', '90', '365'] as const;
+const REFRESH_MS = 60_000;
 
 const money = (value: bigint) => `${formatUnits(value, 6).replace('.', ',')} USDT`;
 const signedMoney = (value: bigint) => `${value > 0n ? '+' : ''}${formatUnits(value, 6).replace('.', ',')} USDT`;
@@ -51,6 +52,7 @@ export function UsdtYieldDemo({ onNavigate }: { onNavigate?: (view: AppView) => 
   const [snapshot, setSnapshot] = useState<YieldSnapshot>();
   const [error, setError] = useState('');
   const [refresh, setRefresh] = useState(0);
+  const [loading, setLoading] = useState(true);
   const [now, setNow] = useState(wall);
 
   const go =
@@ -61,20 +63,29 @@ export function UsdtYieldDemo({ onNavigate }: { onNavigate?: (view: AppView) => 
 
   useEffect(() => {
     let active = true;
-    setSnapshot(undefined);
-    setError('');
-    readUsdtYields()
-      .then((value) => {
+    let timer: ReturnType<typeof setTimeout>;
+    async function update() {
+      setLoading(true);
+      try {
+        const value = await readUsdtYields();
         if (active) {
           setNow(wall());
           setSnapshot(value);
+          setError('');
         }
-      })
-      .catch(() => {
-        if (active) setError('Havuz verileri şu anda okunamıyor. Tekrar deneyin.');
-      });
+      } catch {
+        if (active) setError('Son yenilemede havuz verileri okunamadı. Otomatik olarak tekrar denenecek.');
+      } finally {
+        if (active) {
+          setLoading(false);
+          timer = setTimeout(update, REFRESH_MS);
+        }
+      }
+    }
+    void update();
     return () => {
       active = false;
+      clearTimeout(timer);
     };
   }, [refresh]);
 
@@ -103,7 +114,7 @@ export function UsdtYieldDemo({ onNavigate }: { onNavigate?: (view: AppView) => 
   const aaveMarket = snapshot?.markets.aave;
   const benqiMarket = snapshot?.markets.benqi;
 
-  const statusMsg = error || (!snapshot ? 'Avalanche C-Chain havuz verileri okunuyor…' : '');
+  const statusMsg = error || (!snapshot || loading ? 'Avalanche C-Chain havuz verileri okunuyor…' : '');
   const tone = statusTone(statusMsg);
 
   const orderedRows = comparison
@@ -139,6 +150,7 @@ export function UsdtYieldDemo({ onNavigate }: { onNavigate?: (view: AppView) => 
             <button
               type="button"
               className="btn btn-primary btn-lg"
+              disabled={loading}
               onClick={() => setRefresh((value) => value + 1)}
             >
               Havuz verisini yenile

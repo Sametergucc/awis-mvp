@@ -106,6 +106,7 @@ export async function readUsdtYields(url=rpc):Promise<YieldSnapshot> {
   const markets:YieldSnapshot['markets']={};
   if(aave.status==='fulfilled') markets.aave=aave.value;
   if(benqi.status==='fulfilled') markets.benqi=benqi.value;
+  if(!markets.aave&&!markets.benqi) throw Error('USDT havuz verileri okunamadı.');
   return {block:blockNumber,observed:head.timestamp,markets,gasQuote:gas.status==='fulfilled'?gas.value:undefined};
 }
 

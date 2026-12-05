@@ -28,6 +28,7 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
   const [stale, setStale] = useState(true);
   const [acct, setAcct] = useState('');
   const [reserve, setReserve] = useState('0');
+  const [returnMinimums, setReturnMinimums] = useState<Record<string, string>>({});
   const [tech, setTech] = useState(false);
   const [step, setStep] = useState<Step>();
   const [busy, setBusy] = useState(false);
@@ -110,9 +111,10 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
       if (!s || !tech || stale || !s.sourceHistoryComplete || !s.sourceFresh) return;
       if ((!s.targetFresh || !s.historyComplete) && pos?.phase !== 5) return;
       if (!/^\d+(\.\d{1,6})?$/.test(reserve)) throw Error('Rezerv için pozitif sayı veya sıfır girin.');
-      setStep(prepare(s, parseUnits(reserve, 6), pos));
+      setStep(prepare(s, parseUnits(reserve, 6), pos, pos ? returnMinimums[pos.id] : undefined));
       setError('');
     } catch (e) {
+      setStep(undefined);
       fail(e);
     }
   }
@@ -191,11 +193,13 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
     s?.liquidity ?? null
   );
 
+  const targetBlockTime = s?.targetBlockTime === undefined ? '' : new Date(Number(s.targetBlockTime) * 1000)
+    .toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' });
   const networkNotice = syncError || (s && !s.sourceFresh
     ? `Fuji son blok ${s.sourceBlock} eski. İmza adımları beklemede.`
     : s && s.targetBlock === undefined ? 'Dispatch verisi şu an alınamıyor. Fuji kayıtları gösteriliyor.'
     : s && !s.targetFresh
-      ? `Dispatch son blok ${s.targetBlock} eski. Yeni transferler beklemede.`
+      ? `Dispatch son blok ${s.targetBlock} eski (${targetBlockTime} TSİ). Dispatch işlemleri beklemede.`
       : s && !s.historyComplete ? 'Zincir geçmişi yükleniyor.' : '');
   const statusMessage = [networkNotice, error].filter(Boolean).join(' ');
   const tone = statusTone(statusMessage);
@@ -425,13 +429,20 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
 
                 <dl className="ticket-kv">
                   <div>
-                    <dt>İşlem tutarı</dt>
+                    <dt>{step.exit ? 'Yatırılan tutar' : 'İşlem tutarı'}</dt>
                     <dd>{val(step.units)} test USDC</dd>
                   </div>
-                  <div>
-                    <dt>Ödeme rezervi</dt>
-                    <dd>{reserve} test USDC</dd>
-                  </div>
+                  {step.exit ? (
+                    <div>
+                      <dt>Tahmini bozdurma tutarı</dt>
+                      <dd>{step.exit.estimatedReturn === undefined ? 'Okunamadı' : `${val(step.exit.estimatedReturn)} test USDC`}</dd>
+                    </div>
+                  ) : (
+                    <div>
+                      <dt>Ödeme rezervi</dt>
+                      <dd>{reserve} test USDC</dd>
+                    </div>
+                  )}
                   <div>
                     <dt>Asgari çıktı</dt>
                     <dd>{step.minimum}</dd>
@@ -549,6 +560,35 @@ export function LivePanel({ onNavigate }: { onNavigate?: (view: AppView) => void
                       <CopyButton value={pos.id} />
                     </div>
                     <PhaseStepper phase={pos.phase} />
+                    {tech && pos.phase === 3 && (
+                      <div className="ticket-section">
+                        <label className="field-label">
+                          Asgari dönüş tutarı
+                          <div className="input-shell">
+                            <input
+                              className="field-input"
+                              type="text"
+                              inputMode="decimal"
+                              placeholder="Örn. 0,095"
+                              value={returnMinimums[pos.id] ?? ''}
+                              disabled={busy}
+                              onChange={(e) => {
+                                const value = e.target.value;
+                                setReturnMinimums((current) => ({ ...current, [pos.id]: value }));
+                                setStep(undefined);
+                              }}
+                            />
+                            <span className="input-unit" aria-hidden="true">test USDC</span>
+                          </div>
+                        </label>
+                        <p className="ticket-field-note">
+                          {pos.estimatedReturn === undefined
+                            ? 'Bozdurma tahmini okunamadı.'
+                            : `Tahmini bozdurma tutarı ${val(pos.estimatedReturn)} test USDC.`}{' '}
+                          Sonuç girdiğiniz sınırın altında kalırsa işlem durur.
+                        </p>
+                      </div>
+                    )}
                     {[1, 4].includes(pos.phase) ? (
                       <p className="caution-note">Teslimat bekleniyor. Aynı transferi yeniden başlatmayın.</p>
                     ) : (

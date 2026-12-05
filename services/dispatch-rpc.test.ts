@@ -12,6 +12,9 @@ test('Dispatch proxy batches reads and rejects writes and unbounded logs', async
   assert.equal((await dispatch.fetch(request({ jsonrpc: '2.0', method: 'eth_getLogs', params: [{}] }))).status, 400);
   assert.equal(upstream.mock.callCount(), 0);
   const batch = [{ jsonrpc: '2.0', id: 1, method: 'eth_chainId', params: [] }];
-  assert.deepEqual(await (await dispatch.fetch(request(batch))).json(), { body: batch });
+  const response = await dispatch.fetch(request(batch));
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.equal(upstream.mock.calls[0].arguments[1]?.cache, 'no-store');
+  assert.deepEqual(await response.json(), { body: batch });
   assert.equal(upstream.mock.callCount(), 1);
 });

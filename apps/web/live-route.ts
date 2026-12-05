@@ -1,4 +1,4 @@
-import {createPublicClient,fallback,http,parseAbi,parseAbiItem,erc20Abi,erc4626Abi,zeroAddress,encodeFunctionData,keccak256,stringToHex} from 'viem';
+import {createPublicClient,fallback,http,parseAbi,parseAbiItem,erc20Abi,erc4626Abi,zeroAddress,encodeFunctionData,keccak256,stringToHex,formatUnits,parseUnits} from 'viem';
 import type {Address,Hex} from 'viem';
 import {abi,transition,labels} from './panel-chain';
 import deployments from './public/testnet-deployments.json';
@@ -17,6 +17,7 @@ export const client=(n:typeof fuji)=>createPublicClient({transport:n.id===fuji.i
 const peerAbi=parseAbi(['function peer() view returns(address)','function bind(address)']);
 const withdrawal=parseAbiItem('event Withdrawn(bytes32 indexed id,uint256 amount)');
 type Row={id:Hex;phase:number;amount:bigint;hash:Hex;url:string;network:string};
+type Position=Row & { estimatedReturn?: bigint };
 export function tracker(){
  const cursors=[fuji.from,dispatch.from];const rows:Row[]=[];
  const [f,d]=[client(fuji),client(dispatch)];
@@ -61,21 +62,42 @@ export function tracker(){
  const now=BigInt(Math.floor(Date.now()/1000));
  const positions=new Map<Hex,Row>();for(const r of rows)if(!positions.has(r.id)||positions.get(r.id)!.phase<r.phase)positions.set(r.id,r);
  const sourceHistoryComplete=cursors[0]>head.number;
+ const targetFresh=!!targetHead&&isRecentRouteBlock(targetHead.timestamp,now);
+ const activePositions=await Promise.all([...positions.values()].map(async (position):Promise<Position>=>{
+  if(position.phase!==3||!targetHead||!targetFresh)return position;
+  try {
+   const blockNumber=targetHead.number;
+   const [phase,,shares]=await d.readContract({address:dispatch.addr,abi,functionName:'positions',args:[position.id],blockNumber});
+   if(phase!==3||shares===0n)return position;
+   const estimatedReturn=await d.readContract({address:pool,abi:erc4626Abi,functionName:'previewRedeem',args:[shares],blockNumber});
+   return {...position,estimatedReturn};
+  } catch {
+   return position;
+  }
+ }));
  return {bound:validTarget!==null&&validTarget[2]!==zeroAddress,balance,allowance,shares:validTarget?.[4],
-  liquidity:validTarget?.[5],rows:[...rows],positions:[...positions.values()],
+  liquidity:validTarget?.[5],rows:[...rows],positions:activePositions,
   sourceHistoryComplete,historyComplete:sourceHistoryComplete&&!!targetHead&&cursors[1]>targetHead.number,
-  sourceFresh:isRecentRouteBlock(head.timestamp,now),targetFresh:!!targetHead&&isRecentRouteBlock(targetHead.timestamp,now),
-  sourceBlock:head.number,targetBlock:targetHead?.number};
+  sourceFresh:isRecentRouteBlock(head.timestamp,now),targetFresh,
+  sourceBlock:head.number,targetBlock:targetHead?.number,targetBlockTime:targetHead?.timestamp};
  };
 }
 export type Snapshot=Awaited<ReturnType<ReturnType<typeof tracker>>>;
-export type Step={name:string;n:typeof fuji;to:Address;data:Hex;minimum:string;units:bigint;expiry:number;requiresTarget?:boolean};
-export function prepare(s:Snapshot,reserve:bigint,pos?:Row):Step{
+export type Step={name:string;n:typeof fuji;to:Address;data:Hex;minimum:string;units:bigint;expiry:number;requiresTarget?:boolean;exit?:{estimatedReturn?:bigint}};
+export function prepare(s:Snapshot,reserve:bigint,pos?:Position,returnMinimum=''):Step{
  const expiry=Math.floor(Date.now()/1000)+300;
  const step=(name:string,n:typeof fuji,to:Address,data:Hex,minimum:string,units:bigint):Step=>({name,n,to,data,minimum,units,expiry});
  if(pos){
   if(pos.phase===2)return step('Havuza yatır',dispatch,dispatch.addr,encodeFunctionData({abi,functionName:'invest',args:[pos.id]}),'Kaynak komutundaki asgari pay',pos.amount);
-  if(pos.phase===3)return step('Payları bozdur ve geri gönder',dispatch,dispatch.addr,encodeFunctionData({abi,functionName:'returnFunds',args:[pos.id,amount]}),'0,1 test USDC',amount);
+  if(pos.phase===3){
+   const input=returnMinimum.trim().replace(',','.');
+   if(!/^\d{1,12}(\.\d{1,6})?$/.test(input))throw Error('Asgari dönüş için en fazla altı ondalık basamakla pozitif bir tutar girin.');
+   const minimum=parseUnits(input,6);
+   if(minimum===0n)throw Error('Asgari dönüş tutarı sıfırdan büyük olmalı.');
+   if(pos.estimatedReturn!==undefined&&minimum>pos.estimatedReturn)throw Error('Asgari dönüş tutarı güncel bozdurma tahminini aşıyor.');
+   const data=encodeFunctionData({abi,functionName:'returnFunds',args:[pos.id,minimum]});
+   return {...step('Payları bozdur ve geri gönder',dispatch,dispatch.addr,data,formatUnits(minimum,6).replace('.',',')+' test USDC',pos.amount),exit:{estimatedReturn:pos.estimatedReturn}};
+  }
   if(pos.phase===5)return step('Hazine cüzdanına çek',fuji,fuji.addr,encodeFunctionData({abi,functionName:'withdraw',args:[pos.id]}),'Teslim alınan bakiye',pos.amount);
   throw Error(labels[pos.phase]+'. Teslimat beklenirken yeniden gönderim yapılmaz.');
  }
