@@ -1,6 +1,15 @@
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
-const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true});
+async function launchBrowser(){
+ const channels=process.env.BROWSER_CHANNEL?[process.env.BROWSER_CHANNEL]:['chrome','msedge',undefined];
+ let lastError:unknown;
+ for(const channel of channels){
+  try{return await chromium.launch({...(channel?{channel}:{}),headless:true});}
+  catch(error){lastError=error;}
+ }
+ throw lastError;
+}
+const browser=await launchBrowser();
 try{
  for(const width of [1280,390]){
   const page=await browser.newPage({viewport:{width,height:850}});
@@ -8,7 +17,7 @@ try{
   const button=(name:string)=>page.getByRole('button',{name,exact:true});
   async function click(name:string){await button(name).first().click({timeout:18000});}
   try{
-   await page.goto(process.env.PANEL_URL||'http://127.0.0.1:5175');
+   await page.goto(process.env.PANEL_URL||'http://127.0.0.1:5175/?app');
    await click('Yerel test cüzdanını kullan');
    await click('Rotaları karşılaştır');
    await click('Harcama iznini imzala');
