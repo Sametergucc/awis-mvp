@@ -16,7 +16,8 @@
     <a href="https://awis-mvp.vercel.app/"><strong>Live App ↗</strong></a> ·
     <a href="https://awis-mvp.vercel.app/?usdt"><strong>Live C-Chain USDT Comparator ↗</strong></a> ·
     <a href="https://awis-mvp.vercel.app/?testnet"><strong>Fuji ↔ Dispatch Testnet ↗</strong></a> ·
-    <a href="https://awis-mvp.vercel.app/?app"><strong>Local Sandbox ↗</strong></a>
+    <a href="https://awis-mvp.vercel.app/?app"><strong>Local Sandbox ↗</strong></a> ·
+    <a href="docs/assets/awis-presentation-tr.mp4"><strong>Presentation Video (TR) ↗</strong></a>
   </p>
 
   <p>
@@ -296,6 +297,7 @@ awis-mvp/
 │   ├── startup.test.ts                            # Production build & HTTP serving smoke tests
 │   └── panel.browser.ts / phase9.browser.ts       # Playwright desktop (1280px) & mobile (390px) E2E suites
 ├── apps/web/                       # React 19 + Vite 6 + viem v2 Unified 4-View Frontend
+│   ├── vite.config.ts              # Vendor chunk splitting (vendor-react, vendor-web3)
 │   ├── main.tsx                    # Client router: / · ?usdt · ?testnet · ?app
 │   ├── LandingPage.tsx             # 5-act landing experience with live decide.ts simulator & contracts table
 │   ├── UsdtYieldDemo.tsx           # Live Avalanche C-Chain (43114) Aave V3 vs BENQI yield terminal
@@ -307,10 +309,10 @@ awis-mvp/
 │   ├── panel.css                   # Unified Alpine obsidian, Avalanche crimson & hairline terminal styles
 │   ├── components/ui/              # WebGL2 & interactive parallax/mosaic/optical-blinds components
 │   └── public/                     # Local brand assets (favicon.svg, awis-logo.svg, Alpine art, deployments JSON)
-└── docs/                           # Architecture, acceptance evidence, receipts & UI screenshots
+└── docs/                           # Architecture, acceptance evidence, receipts & media assets
     ├── ARCHITECTURE.md / PRODUCT.md / ROUTE.md / POOLS.md
     ├── TESTNET-RUN.md / MVP-ACCEPTANCE.md / HANDOFF.md
-    └── assets/                     # Brand banner & 4 live UI preview screenshots
+    └── assets/                     # Brand banner, 4 live UI preview screenshots & Turkish demo video (.mp4/.srt)
 ```
 
 ---
@@ -436,6 +438,8 @@ npm run test:route-operator
 Test ayrı şifreli fixture imzalayıcısı ile çalışır. Kaynak tahsisi zincire yazıldıktan sonra hedef teslimatı bekletilir ve yeni Node süreci aynı pozisyonu arar. Her koşum yeni yerel makbuzlar üretir. Fuji ve Dispatch ön kontrolü için `node --experimental-strip-types services/testnet-operator.ts --review --operator=<açık-adres>` salt okunur durum ve imzasız istekleri verir.
 
 ## 3-Minute Jury Demo Walkthrough
+
+> **Recorded Presentation (Turkish, 2:25):** [`docs/assets/awis-presentation-tr.mp4`](docs/assets/awis-presentation-tr.mp4) · Subtitles: [`docs/assets/awis-presentation-tr.srt`](docs/assets/awis-presentation-tr.srt)
 
 | Time | Screen | Key Talking Points & Proof |
 |---|---|---|
